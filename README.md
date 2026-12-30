@@ -4,7 +4,7 @@
 
 ![米多岚 v015：正面、左侧、背面、右侧](gallery/midolan_v015_views.png)
 
-[MITNC-1.1](LICENSE) · [浏览全部 17 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
+[MITNC-1.0 · NO CLAUDE](LICENSE) · [浏览全部 17 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
 
 ## 两套 Skill 怎么配合
 
@@ -103,6 +103,6 @@ node "$m/stage-pack.mjs" "$out.glb"
 
 ## 许可协议
 
-本仓库采用 [MITNC-1.1（MIT + No Capture）](LICENSE)。NC 指 No Capture，并非禁止商用。未被第 2 条排除的使用者可在遵守条款的前提下使用、修改、分发和销售作品。复制或再分发时请保留版权声明、完整协议及相关署名信息。
+本仓库采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。第 2 条列明针对 Anthropic 等主体的授权排除范围。复制或再分发时，请保留版权声明、许可声明与第 2 条排除条款。
 
 请以仓库根目录的 [LICENSE](LICENSE) 为准。第三方依赖沿用各自的许可证。
