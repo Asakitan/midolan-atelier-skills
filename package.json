@@ -1,5 +1,6 @@
 {
   "name": "midolan-atelier-skills",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "description": "Local dependencies for packaging the offline character viewer",
   "dependencies": {
