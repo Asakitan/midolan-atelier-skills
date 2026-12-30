@@ -1,0 +1,22 @@
+# Generated art, local builds and DCC caches
+/output/
+/artifacts/
+**/renders/
+**/views/
+*.blend
+*.blend[0-9]*
+*.glb
+*.fbx
+*.mp4
+__pycache__/
+*.py[cod]
+*.nb[ci]
+.venv/
+node_modules/
+.env
+.env.*
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+/input/

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>米多岚 · 造型台</title>
+<style>
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+:root{--paper:#f8f6f2;--ink:#302932;--soft:#706778;--line:#d7d0d7;--tint:#725878;--wine:#9b4053;--serif:Georgia,"Noto Serif SC",SimSun,serif;color-scheme:light}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:16px}
+main{width:min(100%,1260px,calc(100svh + 322px))}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:3px 0 13px;flex-wrap:wrap}
+h1{display:flex;align-items:center;gap:.55em;font:600 28px var(--serif);letter-spacing:.09em;margin:0}
+em{font:italic 16px Georgia,serif;color:var(--wine);letter-spacing:.06em}
+small{font-size:12px;letter-spacing:.09em;color:var(--soft)}
+header>div,footer{font-variant-numeric:tabular-nums}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(318px,27%);gap:clamp(24px,4vw,54px)}
+figure{position:relative;isolation:isolate;margin:0;overflow:hidden;min-height:460px;height:min(83svh,930px);background:radial-gradient(ellipse at 44% 35%,#f4f0f0 0%,#dadeea 49%,#b2b8ce 100%);border:1px solid #958fa42e}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-4px;cursor:grab}
+canvas:active{cursor:grabbing}
+figcaption{position:absolute;inset:0;display:grid;place-items:center;background:#e5e5ee;color:var(--ink)}
+[hidden]{display:none!important}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:13px;min-width:0;counter-reset:section}
+section{border-top:1px solid var(--line);padding-top:13px}
+h2{font:600 18px var(--serif);letter-spacing:.08em;margin:0 0 12px}
+h2:before{counter-increment:section;content:counter(section,decimal-leading-zero);font:italic 16px Georgia,serif;color:var(--wine);margin-right:.6em}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--tint)}
+button{background:none;border:1px solid var(--line);border-radius:2px;padding:7px 6px;min-width:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+button:hover{border-color:var(--tint);background:#f1edf5}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:disabled{opacity:.48}
+.group{display:grid;gap:6px;grid-template-columns:repeat(var(--columns,3),1fr)}
+.row>button{flex:1}
+fieldset{display:grid;min-width:0;gap:11px;padding:0;border:0;margin:15px 0 6px}
+label{display:grid;grid-template-columns:32px 1fr 46px;align-items:center;gap:12px;color:var(--soft);font-size:13px}
+input[type=range]{width:100%;margin:0}
+output{color:var(--tint);text-align:right;font:17px Georgia,serif}
+p{font-size:13px;line-height:1.7;color:var(--soft);min-height:3.4em;margin:10px 0 0}
+#relax{float:right;padding:1px 7px;font-size:12px;color:var(--tint)}
+#armsPanel fieldset{margin-bottom:0}
+#play{color:var(--wine);border-color:#e1c3c6}
+#play[aria-pressed=true]{background:var(--wine);color:white}
+.ink{display:flex;float:right;gap:6px;color:var(--tint);cursor:pointer}
+.ink input{margin:0;width:15px;height:15px}
+footer{border-top:1px solid var(--line);margin-top:15px;padding:8px 0 0;color:var(--soft);font-size:12px;flex-wrap:wrap}
+@media(max-height:850px) and (min-width:761px){body{padding:8px 12px}aside{gap:8px}section{padding-top:8px}h2{margin-bottom:7px}button{padding:4px}fieldset{margin:7px 0;gap:8px}p{margin-top:6px}figure{height:calc(100svh - 108px)}footer{margin-top:7px}}
+@media(max-width:760px){body{padding:10px}header{padding:2px 0 9px}h1{font-size:22px}header>div{font-size:12px}.workspace{display:block}figure{position:sticky;top:0;z-index:2;min-height:290px;height:min(53svh,100vw)}aside{margin-top:13px;gap:14px}h2{font-size:16px;margin-bottom:8px}section{padding-top:10px}button{padding:6px 3px}fieldset{margin-top:9px;gap:7px}p{min-height:0}footer{gap:6px}}
+@media(orientation:landscape) and (max-height:520px){body{padding:6px 12px}header,footer{display:none}.workspace{display:grid;grid-template-columns:1fr 302px;gap:12px}figure,aside{height:calc(100svh - 12px);min-height:0}aside{overflow:auto;justify-content:flex-start;gap:9px;margin:0}section{padding-top:7px}h2{font-size:15px;margin-bottom:6px}button{padding:3px;font-size:12px}fieldset{margin:6px 0;gap:5px}p{min-height:0}}
+@media(min-width:761px) and (min-height:521px) and (max-height:760px){
+  body{padding-block:5px}
+  header{padding-block:1px 8px}
+  aside{gap:6px}
+  fieldset{gap:6px}
+  footer{margin-top:6px;padding-top:5px}
+}
+</style>
+<main>
+  <header><h1><em>◆</em>米多岚 <small>造型台</small></h1><div><em>Midolan　VERSION</em>　<span id="stats"></span></div></header>
+  <div class="workspace">
+    <figure>
+      <canvas tabindex="0" aria-label="米多岚造型台" aria-describedby="gestures"></canvas>
+      <figcaption>正在展开内嵌模型…</figcaption>
+    </figure>
+    <aside>
+      <section><h2>取景</h2>
+        <div id="framing" class="group" style="--columns:5">
+          <button data-id="face">头像</button><button data-id="body">全身</button>
+          <button data-id="outfit">衣装</button><button data-id="hands">手部</button><button data-id="feet">袜面</button>
+        </div>
+      </section>
+      <section><h2>转面</h2>
+        <div id="pose">
+          <div id="portraitAngles" class="group">
+            <button data-id="study">原片角度</button><button data-id="front">正面</button><button data-id="quarter">斜侧 45°</button>
+            <button data-id="left">左侧 90°</button><button data-id="right">右侧 90°</button><button data-id="back">背面</button>
+          </div>
+          <div id="handAngles" class="group" hidden>
+            <button data-id="dorsal">手背</button><button data-id="knuckle">斜俯 24°</button><button data-id="palm">掌心</button>
+          </div>
+          <div id="fabricAngles" class="group" style="--columns:5" hidden>
+            <button data-id="toe">正面</button><button data-id="top">俯视</button><button data-id="side">侧视</button>
+            <button data-id="fold">斜底</button><button data-id="sole">底面</button>
+          </div>
+        </div>
+        <fieldset>
+          <label>水平 <input id="yaw" type="range" min="-180" max="180" step="1"><output></output></label>
+          <label>俯仰 <input id="pitch" type="range" min="-36" max="36" step="1"><output></output></label>
+          <label>侧倾 <input id="roll" type="range" min="-24" max="24" step="1"><output></output></label>
+          <label>缩放 <input id="zoom" type="range" min=".69" max="3.5" step=".01"><output></output></label>
+        </fieldset>
+        <p id="cut" hidden>仅显示原模型双足至脚踝的袜面，沿网格环截取，踝口留空。</p>
+      </section>
+      <section id="armsPanel" hidden>
+        <button id="relax">手臂归位</button><h2>双臂</h2>
+        <fieldset>
+          <label>肘部 <input id="elbow" type="range" min="-6" max="6" value="0" step=".5"><output>0°</output></label>
+          <label>手腕 <input id="wrist" type="range" min="-8" max="8" value="0" step=".5"><output>0°</output></label>
+        </fieldset>
+        <p id="construction"></p>
+      </section>
+      <section id="eyesPanel"><h2>视线</h2>
+        <div id="gaze" class="group">
+          <button data-id="rest">自然视线</button><button data-id="camera">看镜头</button><button data-id="target">看指针</button>
+        </div>
+        <p id="look"></p>
+      </section>
+      <section>
+        <label class="ink"><input id="ink" type="checkbox" checked>轮廓线</label>
+        <h2>表面</h2>
+        <div id="mode" class="group" style="--columns:5">
+          <button data-id="color">成稿</button><button data-id="pbr">光照</button><button data-id="clay">灰模</button><button data-id="zones">发区</button><button data-id="wire">布线</button>
+        </div>
+        <p id="notes"></p>
+      </section>
+      <div class="row"><button id="play" aria-pressed="false">自动转台</button><button id="hair" aria-pressed="false">收起前发</button><button id="reset">还原</button></div>
+    </aside>
+  </div>
+  <footer><span id="gestures">拖动转面　·　滚轮缩放　·　放大后按住 Shift 拖动平移　·　双指缩放和平移　·　双击复位</span><span>正交投影　／　独立眼轴　／　本地 GLB</span></footer>
+</main>
+<!--LICENSE-->
+<script type="application/octet-stream" id="model">BINARY</script>
+<script>JAVASCRIPT</script>
+</html>

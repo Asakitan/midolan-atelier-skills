@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绘画手记</title>
+<style>
+* {box-sizing:border-box}
+:root {
+  --ink:#33283f; --muted:#726978; --violet:#694d8a; --rose:#ad493e; --line:#d8d1d5;
+  --serif:"Noto Serif SC","Songti SC",SimSun,serif;
+  --number:Georgia,"Times New Roman",serif;
+  --page:clamp(488px,100svh - 212px,944px);
+  --side:clamp(332px,29vw,452px);
+  --gap:clamp(24px,3.1vw,50px);
+}
+body {
+  margin:0; min-height:100svh; display:grid; align-items:center;
+  background:#f7f5f2; color:var(--ink); font:14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+button, select, input {color:inherit; font:inherit; margin:0; cursor:pointer; accent-color:var(--violet)}
+button, select {border:0; background:none; padding:0}
+button {display:inline-flex; justify-content:center; align-items:center; gap:6px; white-space:nowrap; min-height:34px}
+button:hover, select:hover {color:var(--rose)}
+button:disabled {opacity:.35; cursor:default}
+:focus-visible {outline:2px solid var(--violet); outline-offset:2px}
+main {
+  width:min(94vw,calc(var(--page) + var(--gap) + var(--side))); margin:10px auto;
+  display:grid; grid-template-columns:minmax(0,1fr) var(--side); column-gap:var(--gap);
+}
+header, .row, .bar, .keys {display:flex; align-items:center; gap:12px}
+header {grid-column:1/-1; height:62px; gap:16px}
+header b {border-left:1px solid var(--line); padding-left:16px; font-weight:400; letter-spacing:.22em}
+h1,h2,p {margin:0}
+h1,h2 {font:700 clamp(21px,2vw,29px)/1.4 var(--serif); letter-spacing:.05em}
+.seal {width:34px; color:var(--rose)}
+.space {margin-left:auto}
+.icon {width:19px; height:19px; stroke:currentColor; stroke-width:1.6; fill:none; stroke-linejoin:round; stroke-linecap:round}
+.paper {position:relative; align-self:center; width:100%; aspect-ratio:1; background:white; box-shadow:0 3px 24px #34203c0d}
+.paper > svg {position:absolute; inset:0; display:block; width:100%; height:100%}
+.paper:after, .lens:after {content:""; position:absolute; inset:0; border:1px solid #38203b13; pointer-events:none}
+[data-folio-later], [data-folio-off] {display:none!important}
+aside {display:flex; flex-direction:column; justify-content:space-between; gap:14px; border-top:1px solid var(--line); padding-top:14px}
+.row {justify-content:space-between}
+.small, .pose, .stage p, .meter label, .clock {color:var(--muted)}
+.small, .meter label, .count, .clock {font-size:12px}
+.step {font-family:var(--number); font-size:15px; color:var(--violet); letter-spacing:.05em}
+.stage p {line-height:1.8; min-height:3.6em; margin-top:6px; text-wrap:pretty}
+.stage .keys {gap:0}
+.stage button {width:34px; min-height:28px}
+.lens {position:relative; flex:1; min-height:96px; max-height:calc(var(--side) * .65); background:white; overflow:hidden}
+.lens svg {position:absolute; inset:0; width:100%; height:100%}
+.pen {fill:none; stroke:white; stroke-width:3; vector-effect:non-scaling-stroke}
+.tip {stroke:var(--rose); stroke-width:1.6}
+.meter {display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,34px); align-items:center}
+.meter label {display:block; margin-bottom:4px}
+.meter strong {font:normal clamp(18px,1.7vw,26px)/1.1 var(--number)}
+.accent {color:var(--rose)}
+.dial {width:clamp(42px,4vw,56px); flex-shrink:0}
+.dial g {stroke:var(--violet); stroke-linecap:round; stroke-linejoin:round}
+.swatch {display:inline-block; width:12px; height:12px; border:1px solid #35114420; vertical-align:-1px; margin-right:6px}
+code {font:13px Consolas,monospace; letter-spacing:.02em}
+.pressure svg {display:block; width:100%; height:clamp(52px,8vh,88px); overflow:visible; margin:9px 0 4px}
+.pressure path {vector-effect:non-scaling-stroke}
+.deck {grid-column:1/-1; padding-top:14px; user-select:none}
+nav {display:flex; justify-content:space-between; gap:4px}
+nav button {flex:1; gap:9px; color:var(--muted); border-top:2px solid var(--line); font-size:14px; min-height:37px}
+nav i {font:italic 14px var(--number)}
+nav button[aria-current] {color:var(--violet); border-color:var(--violet); font-weight:700}
+.scrub {display:block; width:100%; height:20px; appearance:none; background:transparent; touch-action:pan-y; --at:100%}
+.scrub::-webkit-slider-runnable-track {height:3px; background:linear-gradient(to right,var(--violet) var(--at),var(--line) var(--at))}
+.scrub::-webkit-slider-thumb {appearance:none; width:13px; height:13px; border-radius:50%; margin-top:-5px; background:var(--violet)}
+.scrub::-moz-range-track {height:3px; background:var(--line)}
+.scrub::-moz-range-progress {height:3px; background:var(--violet)}
+.scrub::-moz-range-thumb {border:none; background:var(--violet)}
+.bar {justify-content:space-between; height:56px; gap:8px}
+.bar > div {flex:1}
+.bar > .keys {justify-content:center; gap:22px}
+.count {display:flex; align-items:center; line-height:1.1; white-space:nowrap}
+.count strong {font:24px var(--number); color:var(--violet)}
+.fills {display:block; font-size:11px; color:var(--muted)}
+.clock {margin-left:18px}
+.options {display:flex; align-items:center; gap:22px; justify-content:flex-end}
+.options select {min-height:34px; padding:0 3px}
+.go {width:42px; min-height:42px; border-radius:50%; color:white; background:var(--violet)}
+.go:hover {background:var(--ink); color:white}
+.go .icon {fill:currentColor; stroke-width:1.4}
+.solo {overflow:hidden}
+.solo .paper {position:fixed; inset:0; margin:auto; width:min(100vw,100svh); height:min(100vw,100svh); z-index:2}
+.solo header > :not(.expand) {visibility:hidden}
+.solo .expand {position:fixed; z-index:3; right:12px; top:12px; background:#fffefce8; padding:3px 10px}
+.solo aside, .solo .deck {display:none}
+@media (max-width:960px) {
+  :root {--side:314px; --gap:20px}
+  .bar > .keys, .options, .meter {gap:10px}
+  .clock {margin-left:6px}
+  .stage p {font-size:13px}
+}
+@media (max-width:800px) and (orientation:portrait), (max-width:659px) {
+  :root {--side:min(94vw,560px)}
+  main {width:var(--side); grid-template-columns:1fr; margin:0 auto 26px}
+  header {gap:8px; height:52px; font-size:12px}
+  header b, .bar button span, nav i, .clock, .expand span {display:none}
+  .seal {width:26px}
+  .expand {width:34px}
+  .paper {width:min(100%,52svh); justify-self:center}
+  .deck {grid-row:3; padding-top:10px}
+  .bar {gap:3px; height:50px}
+  .bar > .keys {gap:6px}
+  .bar button {min-width:32px}
+  .go {width:38px; min-height:38px}
+  .count strong {font-size:17px}
+  .options {gap:3px; font-size:13px}
+  .options select {padding:0}
+  aside {grid-row:4; gap:12px; padding-top:8px}
+  .stage p {min-height:0; margin-top:2px}
+  .lens {min-height:calc(var(--side) * .44)}
+  nav button {min-height:33px; font-size:13px}
+  .solo .expand {width:auto}
+}
+@media (max-height:650px) and (min-width:660px) and (orientation:landscape) {
+  :root {--page:clamp(224px,100svh - 136px,508px); --side:clamp(302px,40vw,368px); --gap:20px}
+  main {margin:2px auto; font-size:12px}
+  header {height:42px}
+  .seal {width:25px}
+  h1, h2 {font-size:18px}
+  aside {gap:5px; padding-top:3px}
+  .stage p {margin-top:0; font-size:12px; min-height:2.85em; line-height:1.42}
+  .stage button {min-height:22px}
+  .stage .icon {width:15px; height:15px}
+  .lens {min-height:56px}
+  .dial {width:33px}
+  .meter label {margin-bottom:0; font-size:11px}
+  .meter strong {font-size:16px}
+  .pressure svg {height:34px; margin:3px 0}
+  .deck {padding-top:5px}
+  nav button {min-height:27px; font-size:12px}
+  .bar {height:38px}
+  .bar > .keys,.options {gap:10px}
+  .clock,.bar button span {display:none}
+  .go {min-height:32px; width:32px}
+  .count strong {font-size:18px}
+}
+</style>
+<main>
+  <header>
+    <svg class="seal" aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M4 32C6 25 6 20 6 14L20 8L28 16L22 30C16 30 11 30 4 32Z M4 32L14 22 M22 4L32 14 M23 1L35 13"/>
+      <path d="M16.5 13Q17 19 23 19.5Q17 20 16.5 26Q16 20 10 19.5Q16 19 16.5 13" fill="currentColor" stroke="none"/>
+    </svg>
+    <h1 id="f-name"></h1><b>绘画手记</b>
+    <span class="space pose" id="f-pose"></span>
+    <button class="expand" id="f-expand" title="放大或还原画布（Esc 还原）" aria-label="放大或还原画布" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg><span>画布</span>
+    </button>
+  </header>
+  <div class="paper">
+    <!--ART-->
+    <svg id="f-cursor" aria-hidden="true">
+      <defs>
+        <mask id="f-sweep" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
+          <path id="f-trace" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+        </mask>
+      </defs>
+      <circle class="pen"/><circle class="pen tip"/>
+    </svg>
+  </div>
+  <aside>
+    <div class="stage">
+      <div class="row">
+        <div class="small">阶段　<span id="f-phase" class="step"></span></div>
+        <div class="keys">
+          <button id="f-before" title="上一阶段（Shift + ←）" aria-label="上一阶段">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M16 5L9 12L16 19"/></svg>
+          </button>
+          <button id="f-after" title="下一阶段（Shift + →）" aria-label="下一阶段">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 5L15 12L8 19"/></svg>
+          </button>
+        </div>
+      </div>
+      <h2 id="f-title" aria-live="polite"></h2>
+      <p id="f-note"></p>
+    </div>
+    <div class="lens">
+      <svg id="f-loupe" aria-label="笔尖局部放大" preserveAspectRatio="xMidYMid slice">
+        <use href="#art"></use><circle class="pen"/><circle class="pen tip"/>
+        <g id="f-vector" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M0 0H23M16 -5L23 0L16 5" stroke="white" stroke-width="4"/>
+          <path d="M0 0H23M16 -5L23 0L16 5" stroke="#664581" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+    <div class="meter">
+      <svg class="dial" viewBox="-25 -25 50 50" aria-hidden="true">
+        <circle r="23" stroke="#c1b6cc" fill="none"/>
+        <path d="M0 -23V-20M23 0H20M0 23V20M-23 0H-20" stroke="#93809e"/>
+        <g id="f-arrow" stroke-width="2" fill="none"><path d="M-12 0H15M8 -5L15 0L8 5"/></g>
+        <circle r="2.3" fill="#694d8a"/>
+      </svg>
+      <div><label>行笔方向</label><strong id="f-angle"></strong></div>
+      <div><label>模拟笔压</label><strong id="f-force" class="accent"></strong></div>
+      <div><label>笔宽 / px</label><strong id="f-size"></strong></div>
+    </div>
+    <div class="pressure">
+      <div class="row small"><span id="f-info">笔压随弧长变化</span><span><i id="f-chip" class="swatch"></i><code id="f-hex"></code></span></div>
+      <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="当前笔的模拟笔压曲线">
+        <defs><clipPath id="f-progress"><rect id="f-portion" y="-2" width="300" height="64"/></clipPath></defs>
+        <path stroke="#ded8da" d="M0 0H300M0 30H300M0 60H300"/>
+        <path id="f-curve" fill="none" stroke="#c9adb0" stroke-width="1.4"/>
+        <path id="f-ink" fill="none" stroke="#ad493e" stroke-width="2" clip-path="url(#f-progress)"/>
+        <path id="f-head" stroke="#ad493e" stroke-width="1" stroke-dasharray="2 2" d="M0 0V60"/>
+      </svg>
+    </div>
+  </aside>
+  <div class="deck">
+    <nav id="f-tabs" aria-label="按工序跳转"></nav>
+    <input class="scrub" id="f-time" type="range" min="0" max="150" step="any" aria-label="绘制进度">
+    <div class="bar">
+      <div class="count">
+        <div>
+          <strong id="f-position"></strong> / <span id="f-total"></span> 笔
+          <span class="fills">填色 <span id="f-fills"></span> / <span id="f-nfill"></span></span>
+        </div>
+        <span class="clock" id="f-clock"></span>
+      </div>
+      <div class="keys">
+        <button id="f-prev" title="上一笔或填色（←）" aria-label="上一步">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 5V19M19 5L9 12L19 19Z"/></svg><span>上一步</span>
+        </button>
+        <button id="f-play" class="go" title="播放或暂停（空格）" aria-label="播放">
+          <svg class="icon" viewBox="0 0 24 24"><path id="f-symbol"/></svg>
+        </button>
+        <button id="f-next" title="下一笔或填色（→）" aria-label="下一步">
+          <span>下一步</span><svg class="icon" viewBox="0 0 24 24"><path d="M19 5V19M5 5L15 12L5 19Z"/></svg>
+        </button>
+      </div>
+      <div class="options">
+        <select id="f-rate" aria-label="回放速度">
+          <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+        </select>
+        <button id="f-finish" title="查看成稿（End）" aria-label="查看成稿">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 4H21V20H3Z M3 16L8 11L12 15L16 10L21 15"/><circle cx="9" cy="8" r="1"/></svg>
+          <span>成稿</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+'use strict';
+const book = /*BOOK*/null;
+const {marks, stages} = book;
+const $ = key => document.getElementById('f-' + key);
+const pad = n => String(n).padStart(2, '0');
+if (book.seconds) $('time').max = book.seconds;
+const total = marks.length, duration = +$('time').max;
+const art = document.getElementById('art'), frame = art.viewBox.baseVal;
+const loupe = $('loupe'), pointer = $('cursor'), paper = art.parentElement;
+const attr = (el, attrs) => {for (const key in attrs) el.setAttribute(key, attrs[key])};
+const clock = t => Math.floor(t / 60) + ':' + pad(Math.floor(t % 60));
+document.title = book.title + ' · 绘画手记';
+$('name').textContent = book.title;
+$('pose').textContent = book.pose;
+pointer.setAttribute('viewBox', art.getAttribute('viewBox'));
+attr(loupe.querySelector('use'), {x:frame.x, y:frame.y, width:frame.width, height:frame.height});
+
+// Time follows travelled length, not the density of the Bézier samples.
+const ends = new Float64Array(total+1), fills = new Uint32Array(total+1), first = [];
+const phases = new Float64Array(stages.length+1);
+let weight = 0;
+marks.forEach((m,i) => {
+  m.el = document.getElementById(m.id);
+  fills[i+1] = fills[i] + (m.kind==='fill' ? 1 : 0);
+  m.s = new Float64Array(m.xy.length);
+  for (let j=1; j<m.xy.length; j++) {
+    const [x,y] = m.xy[j], [a,b] = m.xy[j-1];
+    m.s[j] = m.s[j-1] + Math.hypot(x-a, y-b);
+  }
+  m.length = m.s.at(-1);
+  first[m.stage] ??= i;
+  const travel = Math.sqrt(m.length / frame.width);
+  m.weight = m.kind==='fill' ? .55 : .24 + 1.8 * travel;
+  weight += m.weight;
+});
+$('total').textContent = total - fills[total];
+$('nfill').textContent = fills[total];
+// A stage may just retire a guide or change opacity: give it time but never invent a mark.
+const holds = stages.map((s,i) => first[i]===undefined || s.section!==stages[i+1]?.section ? 1.25 : .35);
+const holdTotal = holds.reduce((a,b)=>a+b,0), budget = Math.min(holdTotal,duration*.25);
+let elapsed = 0, markIndex = 0;
+holds.forEach((hold,i) => {
+  phases[i] = elapsed;
+  while (marks[markIndex]?.stage===i) {
+    const m = marks[markIndex++];
+    m.start = elapsed;
+    elapsed += (duration-budget)*m.weight/weight;
+    ends[markIndex] = elapsed;
+  }
+  elapsed += budget*hold/holdTotal;
+});
+phases[stages.length] = duration;
+function locate(edges, value) {
+  let lo=0, hi=edges.length-1;
+  while (hi-lo > 1) {
+    const mid = (hi+lo) >> 1;
+    if (edges[mid] < value) lo=mid; else hi=mid;
+  }
+  return lo;
+}
+
+// Visibility and stacking are independent: strokes stay in their original SVG groups.
+const layers = Array.from(art.querySelectorAll('[data-from],[data-to],[data-fade]'), el => ({
+  el, from:+(el.dataset.from ?? 0), to:+(el.dataset.to ?? stages.length),
+  opacity:el.style.opacity,
+  fades:el.dataset.fade ? el.dataset.fade.split(',').map(pair => pair.split(':').map(Number)) : []
+}));
+const tabs = new Map();
+stages.forEach(({section},i) => {
+  if (tabs.has(section)) return;
+  const button = document.createElement('button'), number = document.createElement('i');
+  number.textContent = pad(tabs.size+1);
+  button.append(number, section);
+  button.onclick = () => jump(i);
+  tabs.set(section,button);
+  $('tabs').append(button);
+});
+function changeStage(index) {
+  const s = stages[index];
+  for (const l of layers) {
+    l.el.toggleAttribute('data-folio-off', index < l.from || index > l.to);
+    if (l.fades.length) {
+      let opacity = l.opacity;
+      for (const [at,alpha] of l.fades) if (at<=index) opacity=alpha;
+      l.el.style.opacity = opacity;
+    }
+  }
+  for (const [name,button] of tabs) {
+    if (name===s.section) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+  }
+  $('phase').textContent = pad(index+1) + ' / ' + pad(stages.length);
+  $('title').textContent = s.title;
+  $('note').textContent = s.note;
+  $('before').disabled = index===0;
+  $('after').disabled = index===stages.length-1;
+}
+
+// Reveal the recorded pressure-shaped artwork itself. Never replace it with a uniform line.
+const mask = $('sweep'), trace = $('trace');
+let masked = null;
+function removeMask() {
+  if (!masked) return;
+  if (masked.old === null) masked.el.removeAttribute('mask');
+  else masked.el.setAttribute('mask',masked.old);
+  masked = null;
+}
+function sweep(m,t) {
+  if (masked?.el !== m.el) {
+    removeMask();
+    if (!t || t===1 || m.kind==='fill' || !m.length) return;
+    const w = m.width + 1.5;
+    // The sampled line is in page coordinates. Map it back inside nested transformed groups.
+    let inv = new DOMMatrix();
+    for (let el=m.el; el!==art; el=el.parentElement) {
+      const list = el.transform.baseVal;
+      for (let i=list.numberOfItems-1; i>=0; i--) inv.multiplySelf(list[i].matrix.inverse());
+    }
+    let x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity;
+    for (const [x,y] of m.xy) {
+      const a = inv.a*x+inv.c*y+inv.e, b = inv.b*x+inv.d*y+inv.f;
+      x0=Math.min(x0,a); x1=Math.max(x1,a); y0=Math.min(y0,b); y1=Math.max(y1,b);
+    }
+    const dx=w*Math.hypot(inv.a,inv.c), dy=w*Math.hypot(inv.b,inv.d);
+    attr(mask,{x:x0-dx, y:y0-dy, width:x1-x0+2*dx, height:y1-y0+2*dy});
+    attr(trace,{transform:inv.toString(), d:'M'+m.xy.join('L'), 'stroke-width':w});
+    masked = {el:m.el, old:m.el.getAttribute('mask')};
+    m.el.setAttribute('mask','url(#f-sweep)');
+  }
+  if (!t || t===1) removeMask();
+  else trace.setAttribute('stroke-dasharray', (m.length*t) + ' ' + (m.length+1));
+}
+
+// The loupe uses the original drawing. Only its viewing window moves.
+let lensRatio = 2, paperWidth = frame.width;
+function focus(x,y,done,r,angle) {
+  let width = frame.width*.31;
+  if (done && book.focus) {
+    const [left,top,w,h] = book.focus;
+    width = Math.max(w, h*lensRatio); x=left+w/2; y=top+h/2;
+  }
+  const height = width/lensRatio;
+  const left = Math.max(frame.x, Math.min(x-width/2, frame.x+frame.width-width));
+  const top = Math.max(frame.y, Math.min(y-height/2, frame.y+frame.height-height));
+  loupe.setAttribute('viewBox',[left,top,width,height].join(' '));
+  const radius = Math.max(r,5*frame.width/paperWidth);
+  for (const el of [pointer,loupe]) {
+    for (const dot of el.children) if (dot.localName==='circle') {
+      attr(dot,{cx:x,cy:y,r:done ? 0 : radius});
+    }
+  }
+  $('vector').style.visibility = done || angle===null ? 'hidden' : 'visible';
+  if (!done && angle!==null) {
+    $('vector').setAttribute('transform','translate('+x+' '+y+') rotate('+angle+') translate('+radius+' 0) scale('+width/330+')');
+  }
+}
+let lastMark;
+function readPen(m,t,done) {
+  if (!m) {
+    lastMark = null;
+    for (const id of ['vector','head','arrow']) $(id).style.visibility = 'hidden';
+    for (const id of ['angle','force','size','hex']) $(id).textContent = '—';
+    for (const id of ['curve','ink']) $(id).setAttribute('d','');
+    $('chip').style.backgroundColor = 'transparent';
+    $('info').textContent = '图层切换 · 无新增笔触';
+    focus(frame.x+frame.width/2,frame.y+frame.height/2,true,0,null);
+    return;
+  }
+  const distance = m.length*t;
+  let i = locate(m.s,distance);
+  while (i<m.s.length-2 && m.s[i]===m.s[i+1]) i++;
+  const [a,b] = m.xy[i], [c,d] = m.xy[i+1] ?? m.xy[i];
+  const u = m.length ? (distance-m.s[i]) / (m.s[i+1]-m.s[i]) : 0;
+  const x=a+(c-a)*u, y=b+(d-b)*u;
+  const fill = m.kind==='fill';
+  const p = fill ? 0 : m.p[i] + ((m.p[i+1] ?? m.p[i])-m.p[i])*u;
+  const angle = (360 + Math.round(Math.atan2(d-b,c-a)*180/Math.PI)) % 360;
+  $('arrow').style.visibility = fill || !m.length ? 'hidden' : 'visible';
+  $('arrow').setAttribute('transform','rotate('+angle+')');
+  $('angle').textContent = fill ? '填色' : !m.length ? '点笔' : angle+'°';
+  $('force').textContent = fill ? '—' : Math.round(100*p)+'%';
+  $('size').textContent = fill ? '—' : (m.width*p).toFixed(2);
+  if (m!==lastMark) {
+    lastMark=m;
+    let color=m.color;
+    const gradient = /^url\(#([^)]+)\)$/.exec(color);
+    if (gradient) {
+      const stops = document.getElementById(gradient[1]).children;
+      color = stops[Math.floor(stops.length/2)].getAttribute('stop-color');
+    }
+    $('chip').style.backgroundColor = color;
+    $('hex').textContent = (gradient ? '色标 ' : '') + color.toUpperCase();
+    $('info').textContent = fill ? '区域填色 · 无笔压' : '笔压随弧长变化';
+    const curve = m.length ? m.p.map((q,j)=>[300*m.s[j]/m.length,60*(1-q)]) : [[0,60*(1-p)],[300,60*(1-p)]];
+    for (const id of ['curve','ink']) $(id).setAttribute('d',fill ? '' : 'M'+curve.join('L'));
+    $('head').style.visibility = fill ? 'hidden' : 'visible';
+  }
+  $('portion').setAttribute('width',t*300);
+  $('head').setAttribute('transform','translate('+t*300+' 0)');
+  focus(x,y,done,m.width*p/2,fill || !m.length ? null : angle);
+}
+let time=duration, count=total, stage=-1, playing=false, raf, previous;
+function render(at) {
+  time = Math.min(duration,Math.max(0,at));
+  const done = time===duration, i = locate(ends,time), next = locate(phases,time);
+  const visible = time>marks[i].start ? i+1 : i;
+  while (count < visible) marks[count++].el.removeAttribute('data-folio-later');
+  while (count > visible) marks[--count].el.setAttribute('data-folio-later','');
+  if (next!==stage) changeStage(stage=next);
+  const m = marks[Math.max(0,count-1)];
+  const part = count ? Math.min(1,(time-m.start)/(ends[count]-m.start)) : 0;
+  sweep(m,part);
+  readPen(first[stage]===undefined ? null : m,part,done);
+  $('position').textContent = count - fills[count];
+  $('fills').textContent = fills[count];
+  $('clock').textContent = clock(time)+' / '+clock(duration);
+  $('time').value = time;
+  $('time').style.setProperty('--at', 100*time/duration+'%');
+  $('time').setAttribute('aria-valuetext','第 '+count+' 步，共 '+total+' 步');
+  $('prev').disabled = time===0;
+  $('next').disabled = done;
+}
+function tick(now) {
+  const elapsed = Math.max(0,now-previous);
+  previous = now;
+  render(time+elapsed*$('rate').value/1000);
+  if (time===duration) setPlaying(false);
+  else raf = requestAnimationFrame(tick);
+}
+function setPlaying(play) {
+  cancelAnimationFrame(raf);
+  playing = play;
+  if (play) {
+    if (time===duration) render(0);
+    previous = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  $('symbol').setAttribute('d',playing ? 'M6 5H10V19H6ZM14 5H18V19H14Z' : 'M7 4L20 12L7 20Z');
+  $('play').setAttribute('aria-label',playing ? '暂停' : '播放');
+}
+function seek(t) {setPlaying(false); render(t)}
+function jump(to) {
+  if (to<0 || to>=stages.length) return;
+  seek(first[to]===undefined ? (phases[to]+phases[to+1])/2 : ends[first[to]+1]);
+}
+function step(delta) {seek(count+delta>=total ? duration : ends[Math.max(0,count+delta)])}
+function expand() {
+  const on = document.body.classList.toggle('solo');
+  $('expand').setAttribute('aria-pressed',on);
+  $('expand').querySelector('span').textContent = on ? '还原' : '画布';
+}
+$('play').onclick = () => setPlaying(!playing);
+$('time').oninput = e => seek(+e.target.value);
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('before').onclick = () => jump(stage-1);
+$('after').onclick = () => jump(stage+1);
+$('finish').onclick = () => seek(duration);
+$('expand').onclick = expand;
+document.addEventListener('keydown',e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('select')) return;
+  if (e.key==='Escape' && document.body.classList.contains('solo')) expand();
+  else if (e.code==='Space') {
+    if (e.target.matches('button')) return;
+    setPlaying(!playing);
+  } else if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+    const delta = e.key==='ArrowLeft' ? -1 : 1;
+    if (e.shiftKey) jump(stage+delta); else step(delta);
+  } else if (e.key==='Home') seek(0);
+  else if (e.key==='End') seek(duration);
+  else return;
+  e.preventDefault();
+});
+document.addEventListener('visibilitychange',() => {if (document.hidden) setPlaying(false)});
+const size = new ResizeObserver(items => {
+  for (const {target,contentRect:r} of items) {
+    if (!r.width || !r.height) continue;
+    if (target===paper) paperWidth = r.width;
+    else lensRatio = r.width/r.height;
+  }
+  render(time);
+});
+size.observe(paper); size.observe(loupe.parentElement);
+seek(duration);
+</script>
+</html>

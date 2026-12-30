@@ -1,0 +1,9 @@
+{
+  "name": "midolan-atelier-skills",
+  "private": true,
+  "description": "Local dependencies for packaging the offline character viewer",
+  "dependencies": {
+    "three": "0.187.0",
+    "esbuild": "0.25.12"
+  }
+}
