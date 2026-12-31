@@ -130,7 +130,12 @@ class Portrait:
             depth+=np.where(np.cos(angle)>=0,f[:,None]*support,0.)
         depth+=np.where(np.cos(angle)>=0,self.ridge(q)[:,None]*
                         np.exp(-(x/self.relief_width(q)[:,None])**2),0.)
-        return np.stack((x,np.broadcast_to(y[:,None],x.shape),depth),axis=-1)
+        rings=np.stack((x,np.broadcast_to(y[:,None],x.shape),depth),axis=-1)
+        if 'ridge_field' in self.style:
+            # The caller must convert its pin distance to these chart units.
+            from .ridges import shift
+            rings=shift(rings,q,**self.style['ridge_field'])
+        return rings
 
     @cached_property
     def arch(self):

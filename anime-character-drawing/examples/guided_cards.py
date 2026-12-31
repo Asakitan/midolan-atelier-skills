@@ -13,19 +13,23 @@ from charfit.guides import distinct_samples
 GROUPS={'H':('H01','H02','H07','H18','H19','H21','H27','H32'),
         'J':('J03','J13')}
 SAMPLE=sum(GROUPS.values(),())
+RAILS={'U':('U08','U09','U12','U13','U15','U24','U26','U28'),'V':('V08','V10')}
 GAUGE={'pupil.R','pupil.L','nose'}
 CHECK={'up.R','low.R','up.L','low.L'}
 GAP=.09
 OBS=HERE/'series_guided.json'
 
 
-def solve(views,shape,cfg):
+def solve(views,shape,cfg,*,groups=GROUPS,missing=None):
     """Two camera estimates. No color support and no lid-height or floor clicks."""
-    if (tuple(v['id'] for v in views)!=SAMPLE or cfg['edition']!='B'
-            or set(SAMPLE)&(set(cfg['training'])|set(cfg['reserved']))):
-        raise ValueError('Use the frozen H and J cohorts, not the earlier N plates')
+    sample=sum(groups.values(),())
+    absent=dict(missing or {})
+    wanted=tuple(k for k in sample if k not in absent)
+    if (tuple(v['id'] for v in views)!=wanted or cfg['edition']!='B' or set(absent)-set(sample)
+            or set(sample)&(set(cfg['training'])|set(cfg['reserved']))):
+        raise ValueError('Check the fixed cohort, skipped controls and enrolled subjects')
     model=Portrait(shape,cfg['style'])
-    rows,sparse,cameras,absent=[],[],{},{}
+    rows,sparse,cameras=[],[],{}
     for v in views:
         key=v['id']
         if v['role']!='test':
@@ -46,7 +50,7 @@ def solve(views,shape,cfg):
         sparse.append(dict(v,pose=c['seed']))
         rows.append(dict(v,role='aligned',register=c['input_marks'],glb_frame=107+10*len(rows),
                          pose=c['pose'],look_deg=c['look_deg']))
-    return dict(schema='aim-study/1',shape=shape,groups=GROUPS,gap_D=GAP,
+    return dict(schema='aim-study/1',shape=shape,groups=groups,gap_D=GAP,
                 cameras=cameras,views=rows,sparse=sparse,unregistered=absent,
                 scope='Aster fixed. Camera and two-axis gaze only. Matched withheld samples.')
 
@@ -55,13 +59,24 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('study',type=Path)
     cli.add_argument('--out',type=Path,required=True)
+    cli.add_argument('--rails',action='store_true',help='New U/V cohort: issue ONE camera set on A only')
     args=cli.parse_args()
     cfg=read(args.study/'recipe.json')
     shape=read(args.study/'solution.json')['stages']['joint']['params']
-    table=read(OBS)
-    if table['schema']!='plate-guides/1':
-        cli.error('Use the measured H and J guide set')
-    result=solve(table['views'],shape,cfg)
+    if args.rails:
+        if 'ridge_field' in read(args.study/'plan.json')['design']:
+            cli.error('Use only the unmodified Aster to issue the frozen cameras')
+        table=read(HERE/'series_rails.json')
+        if table['schema']!='plate-rails/1':
+            cli.error('Use the U and V observation table')
+        result=solve(table['views'],shape,cfg,groups=RAILS,missing=table['unregistered'])
+        result['scope']='One Aster registration, identical pose and gaze in all geometry variants.'
+        result.pop('sparse')
+    else:
+        table=read(OBS)
+        if table['schema']!='plate-guides/1':
+            cli.error('Use the measured H and J guide set')
+        result=solve(table['views'],shape,cfg)
     args.out.mkdir(exist_ok=False,parents=True)
     issue(args.out/'cards.json',result)
     draw_curves(args.out,shape,cfg['style'],result['views'])

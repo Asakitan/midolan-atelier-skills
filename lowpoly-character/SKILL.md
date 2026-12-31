@@ -12,6 +12,7 @@ description: "按二次元角色设定和同尺原画制作、修整可编辑的
 - 输入：确认过的同尺正侧、关键角度和表情，局部基、尺度、分层笔形、裁片、需独立控制的部位、动作和目标设备预算。标明观测、推定与锁定项。先读[从原画到工程](references/transfer.md)。
 - **原画比旧模型优先。** 数据首选用户认可的米多岚原画、四视图和原画参数；新角色用本人的观测定身份。其次才用来源与用途明确的日式动画设定图，按画法与体型分组。没有可信样本就保留先验范围，不虚构统一动漫标准。旧模型的错误和合成自测成绩均非真值。[私有标点与证据边界](../anime-character-drawing/references/measurement.md)
 - **只有人设或原图** → 先用 [anime-character-drawing](../anime-character-drawing/SKILL.md) 画眼型、颅面、体块与关键动作。没有侧图就明确深度先验和候选；不要凭单张彩图直接堆几何。
+- **正侧合格但斜脸显宽** → 先看[独立棱线画板](../anime-character-drawing/references/ridges.md)，再做[固定镜头的几何对照](references/ridges.md)。检查连续转面、真实遮挡下的近远眼宽比与新图误差；局部收窄不等于更像原画。
 - **已有工程** → 只读重开，记故障镜位、时刻和归属面。沿用已批准部分，独立出修订；先比较关材质、关描线和关跟动的同帧，再决定改哪一层。保留原件、旧版本、图例与脚本。
 - **新人物** → 在 `scripts/charbuild/` 选几何与验收接口，按该人物重写装配、裁片、控制名和阈值。**米多岚**才用下方历代工序。**Kite** 是转移比例、重新设计的全身样例，另有合成头肩对照；两者都不是通用模板。
 - 输出：有命名层和独立控制的源工程、可追溯贴图与参数、与需求相符的 GLB/动作、实渲对照和验证记录。说明采样范围、推定项和未覆盖部分。按目标平台分别计本体、外扩壳与额外层；没有通用的固定面数、骨数、色值或贴图规格。
@@ -29,6 +30,7 @@ description: "按二次元角色设定和同尺原画制作、修整可编辑的
 ## 可执行入口
 
 - **主线：[共同脸型与实际原画](references/editions.md)** → [三种姿态与手部近景](references/reach.md) → [实测与未通过项](references/field-results.md)。主体只有一个三维形状，不按相机重捏。用[同一原画尺](../anime-character-drawing/references/editions.md)对照解析线、白模、实物墨线和成片。保留原始测试；事后用原图重解相机或换组合必须另记为登记试验。新图能标出眼角和部分颊线时，按[同点成对复核](references/guides.md)隔离控制点与验收点；口颏间距超出投影上限时先停下查原画。
+- [可运行的 A / J / B 几何试验](references/ridge-run.md)：保留原工程与相机，只改局部 X。先看正侧、双向 30/45/60°、俯仰的白模/墨线/平涂，再分别读原画误差与 A/B 变化。
 - [初次实测基线](references/measured.md)。先检视实测眼稿、双视头稿和全身板，再运行 [studio.py](examples/kite/studio.py)。[重投影](examples/kite/reproject.py)、[眼部](examples/kite/audit.py)、[全身截面](examples/kite/bodycheck.py)、[肩袖与裙摆](examples/kite/seams.py)各验不同问题。读[实测结果与反例](references/results.md)，包括留出角度失配。原画、白模、线稿、成片必须同尺，正面、侧面、斜视、俯仰与表情逐张实看。
 - [合成头肩工程](references/kite.md)用于眼型迁移和旧版对照；示范的头眼四骨、表情和静态身体校形不是全身动作绑定。完整步态与衣发流程见下方历史示例。[公共函数与个案边界](references/lessons.md)。
 - 一般自包含三角 GLB，从本 Skill 根运行 `python -B scripts/charbuild/delivery.py INPUT.glb --out NEW.json`。按合同加 `--require-uv`、`--require-skin` 等。退出 0 仅代表已选数据检查合格；动作、遮挡和视觉另验。

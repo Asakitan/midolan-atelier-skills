@@ -39,6 +39,8 @@ $obs = "$d/examples/atelier_measurements.json"
 
 **如何读成绩。** [初次实测](lowpoly-character/references/results.md)中 I07 转面的颌线和眼角偏离明显。联合版以它作为返修材料，六张登记图共享同一脸型；它不再算盲测。另取的同人分镜仍有失配，按[镜位和画法](anime-character-drawing/references/editions.md)区分重新登记的收益与瞳色轮廓的代价。对照[倾斜原画的独立复核](lowpoly-character/references/guides.md)，可看到同一网格何时更接近原画、何时反被错认的下巴带偏。完整十指、走跑和衣发动画仍由下方米多岚案例示范。
 
+**三分之四脸怎么修。** [原画侧的三条独立棱线](anime-character-drawing/references/ridges.md)与[实物 A/B 和独立图成绩](lowpoly-character/references/ridges.md)把镜头、尺度和眼姿锁住，分别检验后颌和前颊的横向修形。含[先画后建、逐度转面和实色眼宽的复现命令](lowpoly-character/references/ridge-run.md)。正侧轮廓守住了，部分斜面的重叠增加，但新图通过数没有增加；不要将收窄当作通用美化规则。
+
 [此前的合成眼部与头肩对照](lowpoly-character/references/kite.md)继续可跑，用于核对单位、视线、校正键与导出，不是独立美术验收。新工具 `charfit`、`charbuild` 在右手系工作，图右 +X、向上 +Y、朝前 +Z；原画像素向下的 Y 只转换一次。换角色时重做观测表与适配器，不把 `charfit.plan/1` 当作自动整模服务。
 
 ## 两套 Skill 怎么配合（米多岚全身例）

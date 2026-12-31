@@ -139,7 +139,11 @@ def comparison(root,out,measurements,views,*,sources=None,old=None,only=None,dra
                     panels.append(('2D curves   /   isolated',flat(pic)))
             if old:
                 with Image.open(old/(k+'-beauty.png')) as control:
-                    panels.append((report.get('control_caption','Before   /   synthetic control'),flat(control)))
+                    title=('A   /   same pose' if report.get('schema')=='frozen-ridge/1'
+                           else report.get('control_caption','Before   /   synthetic control'))
+                    if control.size!=tuple(window['size']):
+                        raise ValueError('Control canvas size differs: '+k)
+                    panels.append((title,flat(control)))
             header=f"KITE    /    {k.upper()}"
             ruler='inferred ruler' if ref['role']=='conditional' else 'source ruler'
             tag=f"{ref['role'].upper()}    /    {ruler} {ref['ruler_px']:.2f} px"

@@ -11,7 +11,7 @@ from charbuild.lidfit import blink_keys
 from charbuild.orbit import socket, cup
 
 
-def head(plan, sides=144):
+def head(plan, sides=144, *, layout=None):
     rings, quads = loft(plan['design']['head_sections'],sides,subdivisions=3)
     y0, _, split, width, front, _ = measure_sections(rings).T
     height = y0[-1]-y0[0]
@@ -39,6 +39,14 @@ def head(plan, sides=144):
     if 'brow_plane' in plan['design']:
         delta=orbital_support(x/(.5*width[:,None]),y,**plan['design']['brow_plane'])
         z+=front[:,None]*delta*(np.cos(np.arange(sides)*2*np.pi/sides)>1e-8)
+    if 'ridge_field' in plan['design']:
+        # The unposed drawing uses eye row 0 and the last inferior ring
+        # as the chin station. Neither side profile nor sockets are re-cut.
+        from charfit.ridges import shift
+        spec=plan['design']['ridge_field']
+        if spec['cheek']['band'][0]<-29./y0[0] or spec['jaw']['band'][0]<=0.:
+            raise ValueError('Keep the measured orbital windows clear')
+        rings=shift(rings,y0/y0[0],**spec)
     points = [rings.reshape(-1,3)]
     ang = [np.tile(np.arange(sides)*2*np.pi/sides,len(rings))]
     # These chart limits are measured on Kite's cage, not on another head.
@@ -235,6 +243,9 @@ def head(plan, sides=144):
     used = np.unique(np.concatenate(faces))
     new_id = np.full(len(vertices),-1)
     new_id[used] = np.arange(len(used))
+    if layout is not None:
+        # -1 identifies discarded chart vertices, not a wrapped array index.
+        layout.update(rings=rings.copy(),ids=new_id[:len(rings)*sides].reshape(-1,sides))
     keys = {name:(new_id[start:end], levels, shifts)
             for name,(start,end,levels,shifts) in spans.items()}
     return vertices[used],[new_id[f] for f in faces],uv,materials,keys
