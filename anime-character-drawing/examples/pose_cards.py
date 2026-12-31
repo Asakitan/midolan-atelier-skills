@@ -12,6 +12,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'scripts'))
 from charfit.posing import register_with_gaze,ink_support
 from charfit.camera import rotation
+from charfit.guides import select
 from charfit.eyes import iris_frame
 from charfit.sections import Portrait
 from charfit.inverse import report_view
@@ -41,7 +42,7 @@ def pigment(model,shot,cam):
     return np.asarray(terms)
 
 
-def fit(view,rule,model,*,use_ink):
+def fit(view,rule,model,*,use_ink,stations=(.20,.58)):
     # Do not send center-column eyelid heights, new pigment columns or
     # whole arcs into the optimizer. These are not independent pictures.
     pair=chord(view)
@@ -49,21 +50,15 @@ def fit(view,rule,model,*,use_ink):
     prior=pair.register(dot,rule['drop'],rule['depth'],deviation=np.hypot(sd,rule['proxy_sigma']),
                         tilt_prior=rule['tilt_prior'],scale_prior=rule['scale_prior'])
     allowed={'pupil.R','pupil.L','nose','chin','mouth','in.R','in.L','out.R','out.L'}
-    packet=dict(pose=prior['pose'],marks={},traces={})
-    for k,(p,sd,kind) in view['marks'].items():
-        if k in allowed:
-            # Relative registration costs, not measured precision.
-            d={'disc_centre_proxy':.023,'tint_proxy':.050}.get(kind,.031)
-            packet['marks'][k]=[p,d,kind]
-    indices={}
-    for k,row in view['traces'].items():
-        xy=np.asarray(row['xy'])
-        ds=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
-        ids=[int(np.argmin(abs(ds-t*ds[-1]))) for t in (.20,.58)]
-        if ids[0]==ids[1] or row['kind']!='skin':
-            raise ValueError('Use distinct controls on visible cheek segments')
-        indices[k]=ids
-        packet['traces'][k]=dict(xy=xy[ids].tolist(),kind='skin',effective=2.,sigma=.025)
+    packet,indices=select(view,mark_names=allowed & view['marks'].keys(),
+                          arc_fractions={k:stations for k in view['traces']})
+    packet['pose']=prior['pose']
+    # Relative design weights only. Do not change reported reading uncertainty.
+    for k,(p,sd,kind) in packet['marks'].items():
+        d={'disc_centre_proxy':.023,'tint_proxy':.050}.get(kind,.031)
+        packet['marks'][k]=[p,d,kind]
+    for row in packet['traces'].values():
+        row['sigma']=.025
     if use_ink:
         packet['iris']=view['iris']
     aligned=register_with_gaze(model,packet,camera_radii=[.17,.16,.21,28.,28.,9.],

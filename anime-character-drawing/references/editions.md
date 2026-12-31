@@ -71,3 +71,30 @@
 - [对照任意两张或多张图](../scripts/contrast_views.py)按同样的读点表取 `pupil.R,pupil.L,nose,chin`，可一次报告所有配对。结果只用作冲突定位，不接到训练集选择器。解不一致先核对摄影视角、视线和画法；别自动挑掉最难的一张。
 
 [同一头模如何重现](../../lowpoly-character/references/editions.md) · [实物与未通过项](../../lowpoly-character/references/field-results.md)
+
+## 先验算控制点能否共存
+
+转头、俯仰和侧倾同时出现时，**画面最低点不一定是解剖颏点**。先画双眼弦和垂线；回到头局部，分别标颊转折、下颌角、颏尖和下巴被头发截断的位置。看鼻、唇与下颏是否能在同一个转动的正中面上。不确定就保留可见边界，把隐藏点留空。眼弦只是对照尺，眼动、装饰和颅面不对称均可能使它偏离头局部横轴。
+
+设同一刚体的对应点为 §A,B§（U），两点纸面距离为 §d§（px），正交放大率不超过 §s_max§（px/U）。旋转不改长度，二维正交投影的算子范数为一，所以预测距离至多为 §s_max ‖A−B‖§。设两点读取半径及点名代理的额外容许半径合计为 §ε§（px），由三角不等式：
+
+§max(两点剩余位置误差) ≥ max(0, d − ε − s_max ‖A−B‖)/2§。
+
+这是一条**必要条件**。正值说明至少一个点的位置差消不掉，不代表整幅图的 RMS 至少这么大；零也不是配得上的充分条件。物理点可从交付网格读出；点名代理是同一点位的绘画偏移，不能凭感觉把读图标准差当作绝对半径。尺度上界要在测试前锁定，透视镜头、正在张口的嘴与下颏、同一手指跨两个活动关节均不能直接套用。若尺度和距离都以同一眼弦归一，约定按测得的弦长固定，另测眼弦读数变化的敏感性。
+
+[分离控制和验收的接口](../scripts/charfit/guides.py)只处理点、折线和单位，不带人名、眼型或数值门槛。先选画面上可辨认的标志，再填最小登记包：
+
+§§§python
+from charfit.guides import projected_span, select, distinct_samples
+
+# 此处点名和分数由本次分镜协议给定；数据量纲须统一。
+bound = projected_span(A, B, view["marks"][a], view["marks"][b],
+                       max_scale=scale_ceiling, extra=(proxy_a, proxy_b))
+packet, indices = select(view, mark_names=controls,
+                         arc_fractions={label: fractions for label in visible_arcs})
+held = distinct_samples(view, indices, shared_marks=also_on_arc, gap=gap)
+§§§
+
+§select§ 取离指定可见弧长分位最近的**实测**点，不插出被遮挡的脸。每段以同一个约定的端点起笔。弧长分位的选择本身使用了轮廓信息；应称**有辅助标点的配准**，不可称裸图自动预报。§held§ 是避开所有轮廓控制点和共用点邻域的原始点号，缺样不计零，断段不跨空隙连线。拟合函数只吃 §packet§ 和相机先验。比较不同方法时按同一组未参与两种配准的点计分，另报全弧、全部地标、真实色块与不可见项。
+
+[倾斜分镜实测](../../lowpoly-character/references/guides.md)里，H18 的颌角错认和 H21 的画法差异都触发了上界。去掉可疑输入只能作为另一次诊断，不会把原失败变成通过。

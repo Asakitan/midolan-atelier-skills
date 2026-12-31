@@ -58,6 +58,12 @@ def annotate(image,crop,view,measured):
         curve=measured['traces'][key]['curve']
         d.line([tuple(x) for x in pix(curve)],fill=RED,width=3)
         d.line([tuple(x) for x in pix(ref['xy'])],fill=TEAL,width=3)
+        for i in measured.get('guide_indices',{}).get(key,[]):
+            pt=pix(ref['xy'][i])
+            d.rectangle((*tuple(pt-5),*tuple(pt+5)),fill=PAPER,outline=BLUE,width=3)
+        for i in measured.get('held',{}).get('samples',{}).get(key,[]):
+            pt=pix(ref['xy'][i])
+            d.ellipse((*tuple(pt-3),*tuple(pt+3)),fill=TEAL)
     for k,record in measured['marks'].items():
         a=pix(view['marks'][k][0])
         b=pix(record['xy'])
@@ -140,7 +146,22 @@ def comparison(root,out,measurements,views,*,sources=None,old=None,only=None,dra
             s=(f"{m['n_free']} free marks RMS {m['rms_px']:.2f} px    |    skin P95 {m['p95_px']:.2f} px"
                f"    |    mean arc-band IoU {m['mean_arc_iou']:.3f}    |    geometric outline without hair or ink")
             t='Teal = observed    /    blue = camera anchor    /    red = delivered geometry or UV ink    /    projected iris chord is a proxy'
-            if ref['role']=='aligned':
+            if report.get('sample') in ('guided','disputed'):
+                held=m['held']
+                tag='GUIDED    /    '+ruler+'    /    '+f"{ref['ruler_px']:.2f} px"
+                def px(a):
+                    return '-' if a is None else f"{a*ref['ruler_px']:.2f} px"
+                s=(f"{held['n_marks']} lid stations RMS {px(held['rms_D'])}    |    "
+                   f"{held['n_samples']} held skin samples P95 {px(held['p95_D'])}    |    "
+                   f"whole arc-band IoU {m['mean_arc_iou']:.3f}    |    "
+                   f"iris edges RMS {px(m['colour']['matched_edge_rms_D'])} "
+                   f"({len(m['colour']['missing'])} missing rows)")
+                t='Blue = pose hints, squares = cheek hints. Teal dots = withheld skin. Red = delivered mesh. One head; camera and gaze only.'
+                if report['sample']=='disputed':
+                    tag='POST-STUDY    /    TWO ANCHORS OMITTED'
+                    t='Sensitivity only. Mouth and chin excluded from pose. Identical masking distance. Not an independent test.'
+                    s=s.replace('held skin','matched skin')
+            elif ref['role']=='aligned':
                 s=s.replace('free marks','non-gauge registration marks')
                 t=('Post-study diagnostic. Blue = initial controls. Horizontal ink supplied; vertical cuts are regression data.' if report.get('uses_horizontal') else
                    'Post-study pose registration. Blue = initial controls. Additional lid and paint cuts were not used to set the pose.')

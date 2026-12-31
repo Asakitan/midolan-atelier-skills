@@ -28,7 +28,7 @@ description: "按二次元角色设定和同尺原画制作、修整可编辑的
 
 ## 可执行入口
 
-- **主线：[共同脸型与实际原画](references/editions.md)** → [三种姿态与手部近景](references/reach.md) → [实测与未通过项](references/field-results.md)。主体只有一个三维形状，不按相机重捏。用[同一原画尺](../anime-character-drawing/references/editions.md)对照解析线、白模、实物墨线和成片。保留原始测试；事后用原图重解相机或换组合必须另记为登记试验。
+- **主线：[共同脸型与实际原画](references/editions.md)** → [三种姿态与手部近景](references/reach.md) → [实测与未通过项](references/field-results.md)。主体只有一个三维形状，不按相机重捏。用[同一原画尺](../anime-character-drawing/references/editions.md)对照解析线、白模、实物墨线和成片。保留原始测试；事后用原图重解相机或换组合必须另记为登记试验。新图能标出眼角和部分颊线时，按[同点成对复核](references/guides.md)隔离控制点与验收点；口颏间距超出投影上限时先停下查原画。
 - [初次实测基线](references/measured.md)。先检视实测眼稿、双视头稿和全身板，再运行 [studio.py](examples/kite/studio.py)。[重投影](examples/kite/reproject.py)、[眼部](examples/kite/audit.py)、[全身截面](examples/kite/bodycheck.py)、[肩袖与裙摆](examples/kite/seams.py)各验不同问题。读[实测结果与反例](references/results.md)，包括留出角度失配。原画、白模、线稿、成片必须同尺，正面、侧面、斜视、俯仰与表情逐张实看。
 - [合成头肩工程](references/kite.md)用于眼型迁移和旧版对照；示范的头眼四骨、表情和静态身体校形不是全身动作绑定。完整步态与衣发流程见下方历史示例。[公共函数与个案边界](references/lessons.md)。
 - 一般自包含三角 GLB，从本 Skill 根运行 `python -B scripts/charbuild/delivery.py INPUT.glb --out NEW.json`。按合同加 `--require-uv`、`--require-skin` 等。退出 0 仅代表已选数据检查合格；动作、遮挡和视觉另验。
