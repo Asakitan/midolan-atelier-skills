@@ -8,14 +8,47 @@
 
 **v016b · 从同一张画稿到两个立绘姿势。** 闭眼时内外眼角一起落下，眉毛只画在额头。刘海挡住的地方不透眉，发缝里保留原来的笔画。对照[眼睑分解](gallery/midolan_v016b_paper_eyelids.png)、[模型近景](gallery/midolan_v016b_eyes.png)与[正背发层](gallery/midolan_v016b_layers.png)，或查看[计算和复查方法](lowpoly-character/references/ink.md)。
 
-## 两套 Skill 怎么配合
+## 换角色，从哪一步开始
+
+**迁移造型方法，不迁移固定脸和骨架。** 两套 Skill 都以米多岚的精确线条、眼角转折、发束层次与赛璐璐平涂为美术基准。先画出能独立成立的二次元原画，再由可编辑曲面承载。角色像橡皮人，或只在正面像，数值达标也要返修。
+
+| 手里有什么 | 用什么 | 交给下一步 |
+|---|---|---|
+| 文字设定、单图、多视图 | [开工单](anime-character-drawing/references/brief.md)和[相机标定](anime-character-drawing/references/calibration.md) | 人物锁定项、观测与先验、同尺原画和留出镜位 |
+| 眼部标点、转面、眨眼 | [眼睛的几何](anime-character-drawing/references/eyes.md)和[眶口绑定](lowpoly-character/references/eye-rig.md) | 中性角点、眼窝、球心与半径、独立视线、动睑与开口检查 |
+| 全身与衣发 | [头身截面](anime-character-drawing/references/volumes.md)、[结构装配](lowpoly-character/references/transfer.md) | 控制笼、关节、裁片与蒙皮；再做[布料](lowpoly-character/references/cloth.md)和[步态](lowpoly-character/references/motion.md) |
+| 导出文件、难看的局部或动作帧 | [视觉退回表](anime-character-drawing/references/style.md)、[历次返修](lowpoly-character/references/lessons.md)和[GLB 读回](lowpoly-character/references/delivery.md) | 同相机对照、首命中归属、问题位置与修前修后证据 |
+
+### 实测示范：Kite 短发飞行员
+
+[从原图标点](anime-character-drawing/references/measurement.md) · [解脸部曲面](anime-character-drawing/references/inverse.md) · [全身尺度和不确定性](anime-character-drawing/references/body-data.md) · [联合版运行步骤](lowpoly-character/references/editions.md) · [结果、反例与未通过项](lowpoly-character/references/field-results.md)
+
+**先量，不套模板。** 使用经认可的米多岚头像、四视图和多张立绘的数值观测，设计有自己眼型、短发、制服、掌指与鞋的另一位角色。角色的具体尺寸、头身、发束与骨骼预算都不是统一标准。找其他资料时先确认出处、授权与角度，再按画法和体型分组。公开部分不附私有原图，也不从历史模型反推画稿真值。
+
+完成下方环境准备后，在仓库根运行。第一次看 `observed.csv` 是图像读数，`sections.csv` 是估计的三维截面；再看 `board.png`、`draft.png` 和 `uniform/figure.png`。先把设计画对，再进入 Blender。
+
+```powershell
+$d = "anime-character-drawing"
+$obs = "$d/examples/atelier_measurements.json"
+& $py -B "$d/scripts/fit_portrait.py" $obs --out output/kite-measured/fit
+& $py -B "$d/scripts/score_portrait.py" $obs output/kite-measured/fit/solution.json --out output/kite-measured/scores --band .020
+& $py -B "$d/examples/combined_fit.py" output/kite-measured/fit/solution.json --out output/kite-measured/aster-study
+```
+
+按[后续命令](lowpoly-character/references/editions.md)可生成全身工程、头眼动作 GLB、[三张独立定格和手部对照](lowpoly-character/references/reach.md)、同镜位解析曲线、白模、墨线、平涂和离线观察镜。若已运行上面三条命令，复用结果，从联合版装配起步，不要把旧解和新画板混用。
+
+**如何读成绩。** [初次实测](lowpoly-character/references/results.md)中 I07 转面的颌线和眼角偏离明显。联合版以它作为返修材料，六张登记图共享同一脸型；它不再算盲测。另取的同人分镜仍有失配，按[镜位和画法](anime-character-drawing/references/editions.md)区分重新登记的收益与瞳色轮廓的代价。完整十指、走跑和衣发动画仍由下方米多岚案例示范。
+
+[此前的合成眼部与头肩对照](lowpoly-character/references/kite.md)继续可跑，用于核对单位、视线、校正键与导出，不是独立美术验收。新工具 `charfit`、`charbuild` 在右手系工作，图右 +X、向上 +Y、朝前 +Z；原画像素向下的 Y 只转换一次。换角色时重做观测表与适配器，不把 `charfit.plan/1` 当作自动整模服务。
+
+## 两套 Skill 怎么配合（米多岚全身例）
 
 | 入口 | 输入 | 输出 |
 | --- | --- | --- |
 | [anime-character-drawing](anime-character-drawing/) | 角色比例、头部角度、视线和姿态 | SVG、PNG、逐笔回放页面、人体透视画板与裁片参数 |
 | [lowpoly-character](lowpoly-character/) | 同一版的中性曲线和 `midolan_plan.json` | 可编辑的 Blender 工程、贴图、带动作的 GLB 和离线预览页 |
 
-两边共用一套坐标。比如，眉眼随颅球转面，虹膜按独立视轴投影；走跑时先画世界坐标里的脚印，再由腿长解膝盖。这样可以在建模之前发现比例或支撑问题。
+这个例子按同一版画稿转换坐标。比如，眉眼随颅球转面，虹膜按独立视轴投影；走跑时先画世界坐标里的脚印，再由腿长解膝盖。这样可以在建模之前发现比例或支撑问题。
 
 示例角色是米多岚。换角色时请重新标定脸型、衣装、骨轴和幅度。这里提供的是可修改的参数化示例，并非把任意照片自动转成模型的服务。
 
@@ -121,7 +154,7 @@ node "$m/stage-pack.mjs" "$out.glb"
 
 [人体与手足](anime-character-drawing/references/formulas.md) · [四视图定尺](anime-character-drawing/references/tailoring.md) · [肩袖与十指](lowpoly-character/references/acting.md) · [步态、发束与接触检查](lowpoly-character/references/kinetics.md) · [双立绘、发影与遮眉](anime-character-drawing/references/ink.md)
 
-仓库包含 Skill、配套脚本和示例图片。历史对照章节中提到的原始参考图、旧工程、字体和预生成模型不在仓库内。
+仓库包含 Skill、配套脚本和示例图片。历史对照章节中提到的原始参考图、旧工程、字体和预生成模型不在仓库内。新增的跨渲染器自动实拍步骤单独使用 Playwright 和本地 Chromium，不是绘图、建模或人工看离线页的前置条件。
 
 ## 许可协议
 

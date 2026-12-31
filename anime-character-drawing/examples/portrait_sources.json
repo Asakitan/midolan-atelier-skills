@@ -1,0 +1,88 @@
+{
+  "schema": "portrait-sources/1",
+  "companion": "portrait-marks/1",
+  "subject": "Midolan",
+  "frame": {
+    "pixel": "Uncropped source; top-left pixel centre (0,0), u right, v down.",
+    "xy": "Subtract the view origin and divide both components by ruler_px D. Keep screen axes and roll. Positive roll is clockwise.",
+    "sides": "Paired codes and values are character R then L, screen left then right in front. Profile sides follow the visible eye. Trace suffixes are local labels.",
+    "cross": "Origin at the midpoint of two drawn crosses; D is their Euclidean separation. Drawn crosses are observed pupil proxies. Use the tabulated rounded anchors.",
+    "single": "Origin at one visible cross. D is the sheet front horizontal cross span, not profile eye-to-chin height.",
+    "shut": "Take each lid's two-terminal midpoint. D is the distance between midpoints. Origin is their mean shifted up 0.087 D in screen y. This offset is a convention.",
+    "use": "Only fit views inform shape. Registration controls are not test points. Reading radii are approximate, not confidence intervals. Camera seeds, bounds and priors are not image measurements."
+  },
+  "sources": {
+    "portrait": {"art": "face-midolan", "size_px": [750,1024], "medium": "JPG portrait"},
+    "sheet": {"art": "sheet-midolan", "size_px": [1774,887], "medium": "JPG four-view sheet"},
+    "angled": {"art": "I04", "size_px": [1037,1516], "medium": "Edited PNG, not the smaller cel"},
+    "open": {"art": "I07", "size_px": [832,1216], "medium": "WebP cel"},
+    "closed": {"art": "I00", "size_px": [832,1216], "medium": "WebP cel"}
+  },
+  "availability": {
+    "codes": {"V":"Visible mark or boundary", "P":"Proxy, not anatomy", "F":"Fragment or contact only", "H":"Hidden", "N":"No distinct or recorded evidence"},
+    "columns": ["pupils","inner_corners","outer_corners","brows","nose_root","nose_tip","nose_base","mouth_centre","mouth_corners","cheek_turn","chin","ears","neck_edge"],
+    "rows": {
+      "portrait":   ["PP","PP","PP","VV","N","N","N","V","PP","HH","V","VV","V"],
+      "turnaround": ["PP","PP","PP","NN","N","N","N","V","NN","HH","V","FF","V"],
+      "side":       ["HP","HP","HF","HH","V","V","N","P","NN","HH","V","HV","F"],
+      "reverse":    ["PH","PH","FH","HH","V","V","N","P","NN","HH","V","VH","F"],
+      "turn":       ["PP","PP","PH","FF","N","P","N","V","PP","HH","V","HV","F"],
+      "hold-turn":  ["PP","PP","PP","FF","N","P","N","V","NN","HH","V","VH","F"],
+      "hold-shut":  ["HH","PP","PP","FF","N","P","N","V","NN","HH","V","VV","V"]
+    },
+    "limits": "Eye corners use lash terminals. Mouth corners use ink ends only. A nasal tint is a proxy only; the base has no separate mark. Ears refer to tips, not attachments. Visible cheek seams or jaw returns do not identify the malar turn.",
+    "unresolved": {"bare_vertex":null,"cranial_centre":null,"ear_roots":null,"neck_root":null,"globe_depth":null},
+    "reason": "Hair hides the bare crown and ear insertions. Collar and hair hide the neck root. Skull centre and globe depth have no direct mark."
+  },
+  "views": {
+    "portrait": {
+      "source":"portrait", "role":"fit", "frame":"cross", "ruler_px":176.1827,
+      "brow_peak_xy_D":[[-0.43616,-0.6111],[0.40388,-0.6111]], "brow_reading_radius_xy_px":[3,1],
+      "ear_tip_span_D":3.83522, "fringe_to_shadow_drop_D":0.0789,
+      "note":"Brow ink crosses the fringe. No isolated nasal stroke. Hair peaks bound the coiffure only."
+    },
+    "turnaround": {
+      "source":"sheet", "role":"test", "frame":"cross", "ruler_px":44.93028,
+      "exposed_ear_arc_span_D":3.33851, "hair_to_chin_D":2.83105,
+      "note":"Front panel. Shape held out, but its scale is shared with both profiles. Outer lashes meet hair. Ear tips unresolved."
+    },
+    "side": {
+      "source":"sheet", "role":"fit", "frame":"single", "ruler_px":44.93,
+      "ear_tip_xy_D":[1.61875,0.06633], "ear_reading_radius_px":1.5,
+      "root_to_tip_advance_D":0.15817, "root_to_tip_drop_D":0.22257,
+      "note":"Faces screen left. Nose advance is positive toward the nose. Mouth marks a branch of the outline, not a lip midpoint. Chin is the bottom shelf."
+    },
+    "reverse": {
+      "source":"sheet", "role":"mirror", "frame":"single", "ruler_px":44.93,
+      "ear_tip_xy_D":[-1.6079,0.07353], "ear_reading_radius_px":1.5,
+      "root_to_tip_advance_D":0.16022, "paired_rows":45, "reflected_contour_rms_px":0.178,
+      "note":"Faces screen right. Independently read but near-mirrored. Diagnostic only, not another depth baseline."
+    },
+    "turn": {
+      "source":"angled", "role":"fit", "frame":"cross", "ruler_px":88.19368,
+      "visible_L_ear_tip_xy_D":[1.8668,0.86089], "L_outer_contact_xy_D":[0.63542,0.06605], "L_outer_corner":null,
+      "brow_samples_xy_D":[[-0.28982,-0.62901],[0.0957,-0.53665]], "brow_reading_radius_px":1.5,
+      "opening_along_eye_normal_D":[0.321,0.32791], "opening_reading_radius_px":2.5,
+      "note":"Screen-left turn. Brow samples lie on short visible strokes, not full brow peaks. The near outer lash disappears into hair. Chin turn and lowest row differ."
+    },
+    "hold-turn": {
+      "source":"open", "role":"test", "frame":"cross", "ruler_px":54.42767,
+      "visible_disc_width_D":[0.45933,0.32153], "visible_R_ear_tip_xy_D":[-2.34339,0.22241],
+      "note":"Screen-right turn. Use rounded cross readings as in the marks table, not dark centroids. The far ear and far neck edge are hidden."
+    },
+    "hold-shut": {
+      "source":"closed", "role":"test", "frame":"shut", "ruler_px":59.48657,
+      "white_lid_peak_y_D":[-0.14162,-0.05757], "white_lid_lower_y_D":[0.08364,0.18114], "pupil_spacing":null,
+      "note":"Expression check only. Lower extrema lie on shallow plateaus. No gaze or visible iris height."
+    }
+  },
+  "style_only": {
+    "fit":false,
+    "use":"Head detail comparisons only. Not camera, identity, shape or holdout data. Never pool with the seven views.",
+    "frame":"PNG, 1467 by 2144. D is cross separation. Unlike the main table, rotate into the eye frame, x along the crosses and y clockwise normal.",
+    "columns":"Visible dark height excludes the white wing and is not anatomical aperture. Mouth span is ink length. Chin drop ends at the outer ink turn.",
+    "availability":["PP","PP","FF","FF","N","P","N","V","PP","HH","V","NN","N"],
+    "c1s1":{"ruler_px":186.299,"roll_deg":-35.24,"dark_height_D":[0.1518,0.18873],"mouth_span_D":0.03902,"chin_drop_D":0.91315,"note":"Partly shut. Exclude the inner chin echo."},
+    "c1s2":{"ruler_px":185.946,"roll_deg":-12.15,"dark_height_D":[0.31966,0.33795],"mouth_span_D":0.06736,"chin_drop_D":0.90543,"note":"Two isolated cheek dots per side. A faint nasal dab is inconclusive."}
+  }
+}

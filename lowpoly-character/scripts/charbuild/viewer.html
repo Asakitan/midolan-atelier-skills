@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>正交观察镜</title>
+<style>
+:root{
+  color-scheme:light;--paper:#f9f8f5;--ink:#292531;--soft:#696571;--edge:#d6d1d4;--wine:#91384f;
+  font:14px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:var(--paper);
+  font-variant-numeric:tabular-nums;accent-color:var(--wine);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0}
+main{
+  height:100vh;height:100dvh;max-width:1760px;margin:auto;padding:16px clamp(14px,2.4vw,42px);
+  display:grid;grid-template:"bar bar" auto "frame tools" minmax(0,1fr) / minmax(0,1fr) clamp(300px,26vw,368px);
+  gap:14px clamp(20px,2.6vw,42px);
+}
+header,.row,.line,footer{display:flex;align-items:center;gap:10px}
+header{grid-area:bar}
+svg{flex:none;color:var(--wine)}
+h1,h2{margin:0;font:600 28px/1.24 Georgia,"Songti SC",SimSun,serif}
+h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subtitle,em{font:italic 15px Georgia,serif;color:var(--wine)}
+.subtitle{font-style:normal;letter-spacing:.14em;white-space:nowrap;flex:none}
+button,input,select{font:inherit;color:inherit;margin:0}
+button,select,input[type=number]{
+  border:1px solid var(--edge);background:transparent;border-radius:4px;padding:5px 7px;height:34px;
+}
+input[type=number]{width:100%;text-align:right;font-family:Consolas,monospace;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+input[type=range]{width:100%;height:26px;cursor:pointer}
+button,select{cursor:pointer;white-space:nowrap}
+button:disabled,input:disabled{opacity:.46;cursor:default}
+button:hover:enabled{border-color:var(--wine)}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+#reset{margin-left:auto;flex:none}
+#save,#play{background:var(--wine);color:white;border-color:var(--wine);flex:none;padding-inline:13px}
+#save:hover:enabled,#play:hover:enabled{background:#782d42}
+#view{grid-area:frame;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:9px}
+figure{margin:0;display:grid;place-items:center;container-type:size;background:#e9e7e6;overflow:hidden}
+canvas{
+  display:block;width:min(100cqw,calc(100cqh * var(--aspect,1)));height:auto;
+  background:#f2f1f2;cursor:grab;touch-action:none;outline-offset:-2px
+}
+canvas:active{cursor:grabbing}
+#message{margin:1em;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
+footer,.muted{font-size:12px;color:var(--soft)}
+footer{justify-content:space-between}
+#scale{font:13px Consolas,monospace}
+aside{grid-area:tools;overflow:auto;scrollbar-width:thin;padding:0 4px 4px;margin-inline:-4px}
+section{display:grid;gap:10px;border-top:1px solid var(--edge);padding:13px 0 18px}
+h2{font-size:19px}
+em{margin-right:10px}
+label{display:block}
+.row>*{flex:1}
+label input[type=number]{margin-top:4px}
+.row label{font-size:13px;color:var(--soft)}
+.row input[type=number]{color:var(--ink)}
+.line{display:grid;grid-template-columns:3em 1fr 5.6em}
+#angles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#angles button{padding-inline:2px}
+select{width:100%;background:var(--paper)}
+#selection{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+#selection label{display:flex;align-items:center;gap:5px}
+#time{margin:0;font-size:13px}
+#transport{display:grid;grid-template-columns:auto 1fr}
+#duration{margin-left:auto;font:13px Consolas,monospace}
+@media(max-height:730px){
+  main{padding-block:9px;row-gap:9px} section{gap:7px;padding:9px 0 12px} button,select,input[type=number]{height:31px}
+}
+@media(max-width:735px) and (orientation:portrait){
+  main{grid-template:"bar" auto "frame" minmax(0,49dvh) "tools" minmax(0,1fr) / 1fr;gap:10px;padding:10px 12px}
+  h1{font-size:24px} .subtitle,footer span{display:none} header{gap:8px}
+  #save{padding-inline:8px} button,select,input[type=number]{height:38px}
+  #view{gap:5px} footer{justify-content:center}
+}
+@media(orientation:landscape) and (max-height:570px){
+  main{grid-template-columns:minmax(0,1fr) 266px;gap:8px 14px;padding:7px 10px}
+  footer span,.subtitle{display:none} h1{font-size:21px} #angles button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg aria-hidden="true" width="25" height="30" viewBox="0 0 25 30" stroke="currentColor" fill="none" stroke-width="1.5">
+      <path d="M1 9V2h7m9 0h7v7m0 12v7h-7m-9 0H1v-7M5 15l7.5-9 7.5 9-7.5 9Z"/>
+      <path d="M8 15h9m-4.5-5v10"/>
+    </svg>
+    <h1 id="name">观察镜</h1><span class="subtitle">正交观察镜</span>
+    <button id="reset" disabled>复位</button>
+    <button id="save" disabled title="保存当前原生画幅，不含界面和衬纸">保存 PNG</button>
+  </header>
+  <div id="view">
+    <figure>
+      <p id="message" role="status">正在读取模型…</p>
+      <canvas hidden tabindex="0" aria-label="角色观察窗，拖动转面，滚轮缩放，空格播放或暂停"></canvas>
+    </figure>
+    <footer><span>拖动转面　滚轮缩放　Shift 拖动平移</span><output id="scale"></output></footer>
+  </div>
+  <aside aria-label="镜位与动作" inert>
+    <section>
+      <h2><em>01</em>视角</h2>
+      <select id="views" aria-label="已登记镜位" hidden></select>
+      <div id="angles" role="group" aria-label="正交方向"></div>
+      <div class="line"><label for="yaw">水平</label><input type="range" id="yawRange" min="-180" max="180" step=".1" aria-label="拖动水平角"><input type="number" id="yaw" step="any" title="水平角（度）"></div>
+      <div class="line"><label for="pitch">俯仰</label><input type="range" id="pitchRange" min="-180" max="180" step=".1" aria-label="拖动俯仰角"><input type="number" id="pitch" step="any" title="俯仰角（度）"></div>
+      <div class="line"><label for="roll">侧倾</label><input type="range" id="rollRange" min="-180" max="180" step=".1" aria-label="拖动侧倾角"><input type="number" id="roll" step="any" title="侧倾角（度）"></div>
+    </section>
+    <section>
+      <h2><em>02</em>同尺取景</h2>
+      <div class="row" aria-label="画面中心的世界坐标">
+        <label>X · 米<input type="number" id="x" step="any"></label>
+        <label>Y · 米<input type="number" id="y" step="any"></label>
+        <label>Z · 米<input type="number" id="z" step="any"></label>
+      </div>
+      <div class="row">
+        <label>长边 · 米<input type="number" id="span" step="any"></label>
+        <label>宽 · px<input type="number" id="width" min="1"></label>
+        <label>高 · px<input type="number" id="height" min="1"></label>
+      </div>
+    </section>
+    <section>
+      <div class="row"><h2><em>03</em>动作</h2><output id="duration" class="muted" style="text-align:right"></output></div>
+      <div class="row" id="selection">
+        <select id="clip" aria-label="动作片段"></select>
+        <label><input id="time" type="number" min="0" step="any" aria-label="精确秒数" title="glTF 时间（秒）">s</label>
+      </div>
+      <div class="row" id="transport">
+        <button id="play">播放</button>
+        <input id="scrub" type="range" min="0" step="any" aria-label="时间轴">
+      </div>
+    </section>
+  </aside>
+</main>
+<!--
+@@LICENSE@@
+-->
+<script type="application/json" id="parameters">@@PARAMS@@</script>
+<script type="application/octet-stream" id="model">@@MODEL@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "schema": "art-iris/1",
+  "views": {
+    "hold-turn": {
+      "R": [
+        [[-0.73151, 0.001658], [-0.316444, -0.068333]],
+        [[-0.739933, 0.043643], [-0.304697, -0.029749]],
+        [[-0.742575, 0.084654], [-0.296673, 0.009462]],
+        [[-0.741911, 0.125106], [-0.290739, 0.049027]],
+        [[-0.728842, 0.163467], [-0.295532, 0.0904]],
+        [[-0.715487, 0.20178], [-0.30286, 0.1322]],
+        [[-0.697628, 0.239333], [-0.316871, 0.175127]],
+        [[-0.672259, 0.27562], [-0.336253, 0.21896]],
+        [[-0.646158, 0.311783], [-0.363479, 0.264116]]
+      ],
+      "L": [
+        [[0.356494, -0.141244], [0.660993, -0.192591]],
+        [[0.345988, -0.098908], [0.663135, -0.152387]],
+        [[0.336675, -0.056773], [0.662444, -0.111706]],
+        [[0.340896, -0.01692], [0.653265, -0.069594]],
+        [[0.34667, 0.022671], [0.638901, -0.026607]],
+        [[0.356961, 0.061501], [0.622752, 0.016681]],
+        [[0.373913, 0.099207], [0.598722, 0.061298]],
+        [[0.402413, 0.134966], [0.560278, 0.108345]]
+      ]
+    },
+    "turn": {
+      "R": [
+        [[-0.569121, -0.277043], [-0.376328, -0.211803]],
+        [[-0.578511, -0.237993], [-0.381421, -0.171299]],
+        [[-0.591655, -0.157984], [-0.397085, -0.092143]],
+        [[-0.591154, -0.115586], [-0.408362, -0.053731]],
+        [[-0.587202, -0.072021], [-0.423166, -0.016512]],
+        [[-0.573258, -0.025074], [-0.443642, 0.018787]]
+      ],
+      "L": []
+    },
+    "C1": {
+      "R": [
+        [[-0.556615, 0.393183], [-0.250781, 0.177147]],
+        [[-0.51714, 0.414271], [-0.235887, 0.215599]],
+        [[-0.467767, 0.428369], [-0.232995, 0.262529]]
+      ],
+      "L": []
+    },
+    "C2": {
+      "R": [
+        [[-0.703554, 0.069606], [-0.363646, -0.003558]],
+        [[-0.69957, 0.109664], [-0.345064, 0.033358]],
+        [[-0.686403, 0.147746], [-0.331844, 0.071429]],
+        [[-0.66718, 0.184525], [-0.324662, 0.110799]],
+        [[-0.638396, 0.219245], [-0.323421, 0.151448]],
+        [[-0.596934, 0.251237], [-0.330945, 0.193983]],
+        [[-0.530579, 0.27787], [-0.367207, 0.242705]]
+      ],
+      "L": [
+        [[0.296517, -0.186573], [0.622627, -0.256767]],
+        [[0.292198, -0.144727], [0.649296, -0.221592]],
+        [[0.296733, -0.104787], [0.667199, -0.184529]],
+        [[0.323689, -0.028757], [0.677167, -0.104842]],
+        [[0.345621, 0.007438], [0.670825, -0.062561]],
+        [[0.37826, 0.041329], [0.654295, -0.018087]],
+        [[0.434143, 0.070216], [0.616854, 0.030888]]
+      ]
+    }
+  },
+  "notes": {
+    "coordinates": "Training observations, not model predictions. Each endpoint is (native pixel centre - chart origin) / D, before any rotation. D is the separation of the two drawn crosses. Screen +u right, +v down; R is character right (image left).",
+    "sampling": "Use the pupil.R to pupil.L unit vector e and the image-down normal n = (-e_y, e_x). Rows parallel to e are sorted by increasing signed offset from the respective cross along n. Each pair runs from image left to image right.",
+    "grid_D": [-0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16, 0.2],
+    "selection": "Read the visible dark-to-light boundary at half local contrast in bilinearly sampled source luminance. Require both endpoints on the dark disc. Omit lid, hair, highlight and off-disc cuts; [] means no complete pair. A crossing highlight is acceptable only when both limits remain distinct.",
+    "hold-turn": "The L uppermost cut merges into the red lash return. The centre rows retain visible limits on both sides.",
+    "turn": "R loses the uppermost cut at the inner lash, its centre to the bright bar and its last cut below the disc. The L outer limit joins a foreground lock; the lock is not a disc edge.",
+    "C1": "Narrow opening. Only the R centre and two positive rows have both visible limits. L loses its outer side to fringe or upper ink.",
+    "C2": "The R uppermost cut touches the lid. The L centre bar obscures one limit. Both last cuts lie below the discs."
+  }
+}

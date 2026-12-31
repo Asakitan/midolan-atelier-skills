@@ -1,0 +1,355 @@
+{
+  "schema": "kite.cuff-readings/1",
+  "views": {
+    "F": {
+      "size_px": [1774, 887],
+      "sides": {
+        "R": {
+          "join": [[176, 404], [183, 406], [192, 408.5], [200, 411.5], [208, 415]],
+          "lip": [
+            [147.5, 441],
+            [153, 450],
+            [165, 459],
+            [172, 461],
+            [181, 461],
+            [187, 463],
+            [195, 464],
+            [203, 462.5],
+            [208, 460]
+          ],
+          "join_angle_deg": 18.97,
+          "lip_angle_deg": 17.43,
+          "lip_low_v": 464,
+          "forearm": [
+            [334, 193, 232],
+            [345, 191, 229.5],
+            [360, 186, 225.5],
+            [375, 181.5, 221.5],
+            [390, 176.5, 217],
+            [400, 175.5, 214.5]
+          ],
+          "hand": {
+            "tip": [181, 502],
+            "tips": [[181, 502], [184.5, 499.5], [187.5, 485]],
+            "thumb": [187.5, 485],
+            "passage": [[171, 464], [191.5, 464]],
+            "width_px": 20.5,
+            "drop_px": 38.0,
+            "lean_deg": -0.38,
+            "scans": [
+              [478, [[171, 176], [178, 181], [186, 189]]],
+              [479, [[171, 176], [178, 181], [186, 188]]],
+              [480, [[171, 176], [178, 181], [186, 188]]]
+            ],
+            "tip_unc_px": 1.5,
+            "scan_u_half_open": [170, 193],
+            "width_unc_px": 2,
+            "drop_unc_px": 2
+          },
+          "edge_unc_px": 1.5
+        },
+        "L": {
+          "join": [[336, 415], [344, 412], [351.5, 408.5], [361, 406], [367, 404]],
+          "lip": [
+            [336, 460],
+            [342, 462.5],
+            [352, 464],
+            [358, 463],
+            [363, 461],
+            [370, 461],
+            [378, 459],
+            [390, 450],
+            [395.5, 441]
+          ],
+          "join_angle_deg": -19.54,
+          "lip_angle_deg": -17.71,
+          "lip_low_v": 464,
+          "forearm": [
+            [334, 311.5, 348.5],
+            [345, 314.5, 352.5],
+            [360, 318.5, 357],
+            [375, 322.5, 361.5],
+            [390, 327, 367],
+            [400, 329.5, 368]
+          ],
+          "hand": {
+            "tip": [362, 502],
+            "tips": [[356, 485], [359, 499.5], [362, 502]],
+            "thumb": [356, 485],
+            "passage": [[352.5, 464], [373, 464]],
+            "width_px": 20.5,
+            "drop_px": 38.0,
+            "lean_deg": -1.13,
+            "scans": [
+              [478, [[355, 358], [362, 366], [368, 373]]],
+              [479, [[355, 358], [362, 366], [368, 373]]],
+              [480, [[355, 357], [362, 366], [368, 372]]]
+            ],
+            "tip_unc_px": 1.5,
+            "scan_u_half_open": [352, 374],
+            "width_unc_px": 2,
+            "drop_unc_px": 2
+          },
+          "edge_unc_px": 1.5
+        }
+      },
+      "pair": null,
+      "window_px": [136, 328, 405, 511]
+    },
+    "SL": {
+      "size_px": [1774, 887],
+      "sides": {
+        "L": {
+          "join": [[562.5, 404], [572, 405], [584, 407.5], [598, 412.5], [606, 413.5]],
+          "lip": [
+            [537.5, 442.5],
+            [544, 452],
+            [556, 460],
+            [563, 462.5],
+            [570, 462.5],
+            [577, 465.5],
+            [587, 466.5],
+            [595, 466.5],
+            [603, 465.5],
+            [617, 459]
+          ],
+          "join_angle_deg": 12.32,
+          "lip_angle_deg": 11.73,
+          "lip_low_v": 466.5,
+          "forearm": [
+            [334, 577.5, 625],
+            [345, 574, 624],
+            [360, 569.5, 622],
+            [375, 564.5, 620],
+            [390, 560.5, 618],
+            [400, 560.5, 617]
+          ],
+          "hand": {
+            "tip": [569.5, 502],
+            "tips": [[558.5, 483], [564.5, 500], [569.5, 502], [574, 499], [580.5, 492]],
+            "thumb": [558.5, 483],
+            "passage": [[559, 467], [587, 467]],
+            "width_px": 28.0,
+            "drop_px": 35.0,
+            "lean_deg": -5.71,
+            "scans": [
+              [478, [[558, 559], [562, 566], [569, 573], [575, 579], [581, 585]]],
+              [479, [[558, 559], [562, 566], [569, 572], [575, 579], [581, 584]]],
+              [480, [[558, 559], [562, 566], [569, 572], [575, 579], [581, 584]]]
+            ],
+            "tip_unc_px": 1.5,
+            "scan_u_half_open": [557, 588],
+            "width_unc_px": 2,
+            "drop_unc_px": 2
+          },
+          "edge_unc_px": 1.5
+        }
+      },
+      "pair": null,
+      "window_px": [533, 328, 631, 511]
+    },
+    "SR": {
+      "size_px": [1774, 887],
+      "sides": {
+        "R": {
+          "join": [[1556, 413.5], [1567, 412], [1577, 407.5], [1590, 405], [1598.5, 404]],
+          "lip": [
+            [1546, 459],
+            [1558, 465.5],
+            [1566, 466.5],
+            [1576, 466.5],
+            [1585, 465.5],
+            [1593, 462.5],
+            [1600, 462.5],
+            [1606, 460],
+            [1618, 452],
+            [1624.5, 442.5]
+          ],
+          "join_angle_deg": -12.6,
+          "lip_angle_deg": -11.87,
+          "lip_low_v": 466.5,
+          "forearm": [
+            [334, 1536.5, 1583.5],
+            [345, 1538, 1587.5],
+            [360, 1540, 1592],
+            [375, 1542, 1597.5],
+            [390, 1544, 1601],
+            [400, 1545.5, 1600.5]
+          ],
+          "hand": {
+            "tip": [1593, 502.5],
+            "tips": [[1581, 492], [1588, 499], [1593, 502.5], [1597.5, 500], [1603, 483]],
+            "thumb": [1603, 483],
+            "passage": [[1575.5, 467], [1603.5, 467]],
+            "width_px": 28.0,
+            "drop_px": 35.5,
+            "lean_deg": 5.63,
+            "scans": [
+              [478, [[1577, 1580], [1583, 1586], [1589, 1593], [1596, 1599], [1602, 1603]]],
+              [479, [[1577, 1580], [1583, 1586], [1589, 1593], [1596, 1600], [1603, 1603]]],
+              [480, [[1578, 1580], [1583, 1587], [1589, 1593], [1596, 1600], [1603, 1603]]]
+            ],
+            "tip_unc_px": 1.5,
+            "scan_u_half_open": [1574, 1606],
+            "width_unc_px": 2,
+            "drop_unc_px": 2
+          },
+          "edge_unc_px": 1.5
+        }
+      },
+      "pair": null,
+      "window_px": [1531, 328, 1629, 511]
+    },
+    "I00": {
+      "size_px": [832, 1216],
+      "sides": {
+        "R": {
+          "join": [[385.5, 609.5], [391, 606.5], [400, 606.5], [407, 603.5], [418, 603], [423, 600], [426, 597]],
+          "lip": [[362.5, 656.5], [370, 659], [379, 660.5], [388, 662], [395, 663.5], [402, 664], [408, 660.5]],
+          "join_angle_deg": -17.15,
+          "lip_angle_deg": 5.02,
+          "lip_low_v": 664,
+          "forearm": [
+            [525, 375.5, 403.5],
+            [540, 375, 411],
+            [555, 373.5, 419.5],
+            [565, 372.5, 425.5],
+            [570, 371.5, 429],
+            [575, 371.5, 432],
+            [590, 368, 429]
+          ],
+          "hand": null,
+          "edge_unc_px": 2.5
+        },
+        "L": {
+          "join": [[438.5, 603], [445, 605.5], [455, 606.5], [462, 608.5], [470, 606.5], [480, 608.5]],
+          "lip": [[445, 662], [452, 665.5], [460, 667], [477, 668], [485, 665], [492, 662], [501, 659]],
+          "join_angle_deg": 7.55,
+          "lip_angle_deg": -3.07,
+          "lip_low_v": 668,
+          "forearm": [
+            [525, 462.5, 491.5],
+            [540, 454.5, 490.5],
+            [555, 445.5, 490.5],
+            [565, 440, 491.5],
+            [570, 437, 491.5],
+            [575, 434, 492],
+            [590, 435, 495]
+          ],
+          "hand": null,
+          "edge_unc_px": 2.5
+        }
+      },
+      "pair": {
+        "white_rows": [
+          [622, 380, 485],
+          [625, 378, 486],
+          [630, 376, 488],
+          [635, 373, 490],
+          [640, 371, 492],
+          [645, 368, 494],
+          [650, 366, 496],
+          [655, 364, 498],
+          [658, 369, 499],
+          [660, 378, 492],
+          [662, 391, 480]
+        ],
+        "join_dx_px": 53.5,
+        "span_px": 134,
+        "gap_px": 0,
+        "mask_u_half_open": [353, 506],
+        "edge_unc_px": 2.5,
+        "span_unc_px": 5
+      },
+      "window_px": [345, 520, 514, 685]
+    },
+    "I04": {
+      "size_px": [1037, 1516],
+      "sides": {
+        "R": {
+          "join": [[318.5, 623], [328, 621], [343, 619.5], [358, 620.5], [370, 626], [381.5, 633.5]],
+          "lip": [
+            [263, 698.5],
+            [271, 714],
+            [280, 722],
+            [286, 738],
+            [296, 746],
+            [312, 748],
+            [329, 752],
+            [353, 758],
+            [373, 750],
+            [386, 734]
+          ],
+          "join_angle_deg": 9.46,
+          "lip_angle_deg": 16.1,
+          "lip_low_v": 758,
+          "forearm": [
+            [546, 378, 409.5],
+            [556, 367.5, 410.5],
+            [568, 356.5, 412.5],
+            [580, 345, 413.5],
+            [590, 334.5, 414.5],
+            [604, 321.5, 414.5],
+            [615, 318.5, 413]
+          ],
+          "hand": null,
+          "edge_unc_px": 2.5
+        },
+        "L": {
+          "join": [[416, 625.5], [425, 628], [434, 631], [448, 633], [463, 636.5]],
+          "lip": [[386, 734], [395, 741], [412.5, 755], [434, 751], [454, 753], [476, 752], [489, 758], [505.5, 743]],
+          "join_angle_deg": 13.17,
+          "lip_angle_deg": 4.31,
+          "lip_low_v": 758,
+          "forearm": [
+            [546, 539, 600.5],
+            [556, 517, 599.5],
+            [568, 493, 591.5],
+            [580, 471, 582.5],
+            [590, 454, 574.5],
+            [604, 434, 562.5]
+          ],
+          "hand": null,
+          "edge_unc_px": 2.5
+        }
+      },
+      "pair": {
+        "white_rows": [
+          [640, 291, 465],
+          [650, 287, 477],
+          [660, 280, 486],
+          [670, 269, 497],
+          [680, 268, 501],
+          [690, 268, 501],
+          [695, 266, 500],
+          [698, 265, 500],
+          [700, 265, 500],
+          [710, 271, 498],
+          [720, 281, 501],
+          [730, 285, 502],
+          [734, 286, 503],
+          [738, 288, 503],
+          [740, 290, 504],
+          [742, 292, 504]
+        ],
+        "join_dx_px": 89.5,
+        "span_px": 235,
+        "gap_px": 0,
+        "mask_u_half_open": [259, 511],
+        "edge_unc_px": 2.5,
+        "span_unc_px": 5
+      },
+      "window_px": [247, 536, 612, 776]
+    }
+  },
+  "notes": {
+    "coordinates": "Uncropped native pixel centres. u right, v down, (0,0) at the top left. Width is right minus left, not sample count.",
+    "sides": "F: R image left, L image right. SL and SR: only the near side in the left-facing and right-facing profiles. I00 and I04 use visible sleeve positions, not hidden hand assignments.",
+    "cloth": "Join and lip are visible traces ordered from screen left to screen right. Angles are their endpoint chords atan2(dv,du), clockwise from right. Forearm rows [v,u0,u1] span visible cloth, not anatomical widths. The black region stops at the visible piping where it crosses the torso.",
+    "hand": "Tip is the lowest distinct finger group. Tips are ordered by u, not joint identity. Thumb is the short radial tip candidate only. Passage is a stable full hand cut just below the cuff. Lean is atan2(du,dv) from passage midpoint to tip; drop is dv. Width includes the short lateral projection, not a metacarpal width. Lowest means maximum v, not assumed middle finger.",
+    "scans": "[v,[[u0,u1],...]] includes bright runs at luma >= 160. Adjacent runs may be separated by ink alone. Do not infer air gaps from these intervals.",
+    "pair": "White rows are [v,u0,u1] bright extremes across both cuffs at luma >= 224, alpha >= 200. Span is the widest listed row. Join dx uses the two chord midpoints. Zero gap means no continuous background channel in projection.",
+    "missing": "Null hand means there is no unambiguous hand contour. I00 converging pale marks and I04 folded white facets are not fingertip landmarks. Uncertainties are reading tolerances, not confidence intervals.",
+    "window": "window_px=[u0,v0,u1,v1] bounds the plotted crop in original coordinates, both ends included. Scan and mask intervals instead exclude the upper u endpoint."
+  }
+}

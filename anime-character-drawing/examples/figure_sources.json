@@ -1,0 +1,225 @@
+{
+  "schema": "figure-sources/1",
+  "for_schema": "figure-study/1",
+  "source_character": "Midolan",
+  "display_character": "Kite",
+  "scope": "Companion to uniform.json. Midolan supplies the measurements. Kite borrows proportions, not identity or a verified skeleton. The station arrays are design seeds, not measurements.",
+  "plates": {
+    "size_columns": ["width_px", "height_px"],
+    "sheet": [1774, 887],
+    "views": {
+      "F": "front",
+      "SL": "facing image left",
+      "B": "back",
+      "SR": "facing image right"
+    },
+    "panels": "R and L denote the subject side. FR and FL are arms on F (image left and right). SL and SR show the nearer arm and a merged leg outline. Profiles nearly mirror each other; they are not independent calibrated cameras.",
+    "portrait": [750, 1024],
+    "portrait_limit": "Independent neck check: visible width at v=654 is 65.95 +/-2 px. The painted bust stops near v=942, above the waist. Do not infer stature or shoulder scale from the crop.",
+    "I00": [832, 1216],
+    "I04": [1037, 1516],
+    "role": "Only the standing sheet supplies body controls. I00 (hands together) and I04 (turned, tilted, arms across body) are separate pose checks; neither is another neutral view."
+  },
+  "coordinates": {
+    "samples": "Original pixel centres: top left (0,0), u right and v down. A span is the difference, not the inclusive count. Read each plate before cropping or scaling.",
+    "grid": "One U is one sheet pixel for this study, not a physical length. X=u_F-271.5, Z=634-u_SL, positive towards the face front. The origins are registration choices, not anatomy. For upright (X,Y,Z), Y=135-v. On F, +X is subject left.",
+    "registration": "Equal v is a working alignment only. Preserve each view origin and baseline. Profile spans use differences; do not reuse the SL origin for SR or substitute an ankle-relative depth origin.",
+    "uncertainty": "Errors are absolute readout half-widths in source px unless labelled as design choices. Intervals are [low, high]. Add endpoint allowances without assuming independence. Neither pose uncertainty nor a probability is implied.",
+    "missing": "A null measurement means hidden, missing or not reliably separable, never zero. A null limit leaves that end open. Ranges marked conditional depend on the stated visibility assumption."
+  },
+  "frame": {
+    "columns": ["source_px", "error_px", "landmark"],
+    "anchors": {
+      "eye": [135.04, 0.6, "F mean cross v, rounded to the working eye row"],
+      "floor": [860.94, 0.8, "F lower sole ink centre, rounded to the grid"],
+      "ruler": [44.93, 1.2, "F horizontal distance between the two eye crosses, not head width"],
+      "hair_top": [41.54, 0.8, "F higher hair crest, excluding horns"],
+      "chin": [168.74, 0.9, "F lowest chin stroke centre"],
+      "profile_eye_z": [596.369771, 0.6, "SL iris cross u; apply 634-u, then round to two decimals"]
+    },
+    "cranial_inset_prior": "[min,max] U down from hair crest to a proposed bare crown. Unseen. Its range drives the bare-head sensitivity calculation, not the measured hair-height ratio.",
+    "anchor_units": "Only profile_eye_z starts from a profile u; eye, floor, hair_top and chin start from front v. The ruler is a horizontal span."
+  },
+  "controls": {
+    "stage": "Top-level design seeds before fitting. Stations increase down the sheet. X and Z are grid coordinates; half widths are transverse. Front and rear Z are absolute positions, not radii.",
+    "joint": ["X", "v", "Z"],
+    "torso": ["v", "half_width", "front_Z", "rear_Z"],
+    "skirt": ["v", "half_width", "front_Z", "rear_Z"],
+    "leg": ["v", "center_X", "center_Z", "half_width", "front_Z", "rear_Z"],
+    "limits": "Model one +X side. Joint entries seam and lip guide cloth. The middle entry is a candidate longest fingertip, not verified finger identity. Back depth, hidden thigh, skirt rise, cloth clearance and section centres are design choices."
+  },
+  "evidence": {
+    "spans": {
+      "columns": ["working_span_px", "working_error_px", "label"],
+      "key": "Use the companion values for design. Bounds below use original readout errors before rounding or widening a working tolerance. Null bounds mark a design-only target.",
+      "source_columns": ["lower_px", "upper_px", "definition"],
+      "source": {
+        "hair_height": [817.8, 821, "F hair crest to lower sole, no horns"],
+        "head_with_hair": [125.5, 128.9, "F crest to chin; source allowance 1.7 vs working 1.9"],
+        "neck": [16.12, 19.32, "F median skin width over v=168..172, 17.72 before rounding"],
+        "neck_window": [6.56, 10.96, "F chin down to centre collar V, not neck length"],
+        "shoulder_trim": [93, 105, "F separation of sleeve cap trims at v=204"],
+        "shoulder_clothed": [102.22, 107.02, "F outer dark sleeves at v=210, luminance 120 crossing"],
+        "inner_sleeve_window": [85.52, 90.72, "F inner seam centres at v=240, includes dark side panels"],
+        "blouse_white": [68.46, 72.66, "F white window at v=240, including placket and trim"],
+        "belt_height": [45.5, 49.1, "F centre top to lower V; side bottoms lie near v=319.1"],
+        "waist": [69.89, 74.69, "F visible belt between sleeves at v=300"],
+        "waist_depth": [54.03, 60.83, "SL belt to hair contact at v=300; SR reads 56.63 +/-3.4"],
+        "hip_visible": [106.96, 111.76, "F skirt opening between sleeves at v=390, not hip width"],
+        "sleeve_drop": [null, null, "Working drop only. Seam chord midpoint to deepest lip on F is 54 +/-2.5; lip varies across the cuff."],
+        "hand_seen": [36, 40, "F first complete hand row v=464 to tip v=502, not lip to tip"],
+        "foot_length": [74.31, 78.35, "Median projected heel-to-toe u span; two profile readout bands pooled"],
+        "foot_width": [28.7, 32.51, "Median of four stocking spans on F and B. Use pooled bounds, not a symmetric anatomical tolerance."],
+        "chest_sag": [4.73, 9.73, "SL main white panel at v=250 ahead of its v=230..274 chord"],
+        "front_hem": [234.63, 239.43, "F widest single row at v=575, allowing peak selection"],
+        "rear_hem": [246, 250.8, "B widest single row at v=575; not a repeat of F"]
+      }
+    },
+    "blouse": {
+      "columns": ["v", "SL_main_panel_front_Z"],
+      "endpoint_error_px": 1.25,
+      "low_confidence_error_px": {
+        "226": 2.15,
+        "240": 1.8
+      },
+      "limits": "SL seam behind the projecting ruffle, not the outermost trim. At v=226 the ornament overlaps; at v=240 strokes merge. Both are weak hints, not hard targets. The rear edge is hidden.",
+      "comparison_columns": ["view", "main_panel_to_sleeve_px", "extra_ruffle_px", "sag_px"],
+      "at_v250": [
+        ["SL", 29.01, 5.98, 7.23],
+        ["SR", 27.88, 6.1, 6.74]
+      ],
+      "comparison_errors_px": {
+        "main_panel_to_sleeve": 2.5,
+        "extra_ruffle": 2.3,
+        "sag": 2.5
+      },
+      "sag": "Main panel relative to the chord connecting its v=230 and v=274 positions, measured forward at v=250. This cancels a constant origin, not foreshortening."
+    },
+    "exposure": {
+      "columns": ["v", "F_span_px"],
+      "span_error_px": {
+        "clothed_outer": 4,
+        "blouse_window": 2.1,
+        "inner_sleeves": 2.6
+      },
+      "limits": "Outer dark envelope includes both sleeves. Two light rules enclose the exposed garment; the white insert is narrower. Use the inner opening as a lower bound only if the garment continues behind the arms. At v=250 and 270 hair meets the outer edge; avoid using these to estimate sleeve thickness.",
+      "threshold": "Dark envelopes and white interior use luminance 128. Inner rules use local bright centres. Different cutoffs explain small differences from garment and shoulder_clothed."
+    },
+    "garment": {
+      "columns": ["v", "F_outer_width", "B_outer_width", "F_opening", "F_sleeve_pair_width", "SL_apparent_depth", "SR_apparent_depth"],
+      "source": "Half contrast at 127.5 for large dark areas; local contrast centres for narrow rules. Allow 1 px vertical registration error between views, more at crossings.",
+      "error_columns": ["first_v", "last_v", "F_outer_width", "B_outer_width", "F_opening", "F_sleeve_pair_width", "SL_apparent_depth", "SR_apparent_depth"],
+      "span_error_px": [
+        [225, 270, null, null, 2.4, 3, null, null],
+        [283, 300, null, null, 2.4, 3, 3.4, 3.4],
+        [325, 405, null, null, 2.4, 3, null, null],
+        [420, 450, null, null, 3, null, null, null],
+        [465, 465, null, null, 3, null, 3.6, 3.6],
+        [490, 490, null, null, 3, null, null, null],
+        [505, 505, 2.7, null, null, null, null, null],
+        [510, 510, 2.7, 2.7, null, null, 3.6, 3.6],
+        [520, 520, 2, 2, null, null, null, null],
+        [535, 535, 2, 2, null, null, 2.4, 2.4],
+        [550, 575, 2, 2, null, null, 2, 2]
+      ],
+      "limits": "Apply bands only to listed rows. Through v=405 the opening is between sleeve rules. Then cuffs (420,450) and fingers (465,490) limit it. F skirt edges clear at 505; B edges at 510 with hair still crossing the middle through 560. Profile belt and early skirt edges abut hair. A visible cut is not a back surface.",
+      "conditional_F": "For a continuous garment hidden only by sleeves, bracket its projected width by opening minus error and sleeve pair width plus error. With no outer bound, keep only the lower limit. At v=390 this gives [106.96,194.29], not a pelvic measurement. Beyond peak hem width a horizontal cut intersects scallops."
+    },
+    "draped_depth_intervals": {
+      "columns": ["v", "SL_lower_px", "SL_upper_px"],
+      "endpoint_error_px": 1.8,
+      "conditional": "SL only. Assume the hidden skirt front lies between sleeve front and rear rule. The span limits already include 3.6 px for both endpoints. Hair over the rear leaves only a lower bound from visible ink; v=420 also loses the front rule. Do not fit midpoints."
+    },
+    "sleeve": {
+      "columns": ["v", "FL_outer_X", "SL_front_Z", "SL_rear_rule_Z"],
+      "error_per_edge_px": 1.5,
+      "limits": "FL outer dark edge and SL near sleeve band. The rear rule separates clothing layers. A 3 px span allowance covers two edges, not the hidden diameter of an arm.",
+      "hand_columns": ["panel", "seam_mid_v", "deepest_lip_v", "clear_hand_v", "clear_width_px", "longest_tip_v", "lip_to_tip_at_tip_u_px", "tip_groups"],
+      "hands": [
+        ["FR", 409.5, 463.5, 464, 20.5, 502, 41, 3],
+        ["FL", 409.5, 463.5, 464, 20.5, 502, 40.6, 3],
+        ["SL", 408.5, 466.5, 467, 28, 502, 39.5, 5],
+        ["SR", 408.5, 466.5, 467, 28, 502.5, 40, 5]
+      ],
+      "hand_error_px": {
+        "seam_mid_v": 1.5,
+        "deepest_lip_v": 1,
+        "clear_hand_v": 1,
+        "clear_width_px": 2,
+        "longest_tip_v": 1,
+        "lip_to_tip_at_tip_u_px": 2.5
+      },
+      "hand_limits": "Seam midpoint is the midpoint of the endpoint chord, not the lowest point. Clear hand is the first row unobscured by the cuff. Tip groups count separable silhouettes, not digits. Wrist crease, thumb origin, individual joint depths and flattened hand length are not visible."
+    },
+    "shank": {
+      "columns": ["v", "F_half_center_spacing", "F_mean_single_width", "SL_front_Z", "SL_rear_Z", "B_subject_left_width", "SR_merged_depth"],
+      "method": "v is a fixed row, not a joint. Stocking ink centres use luminance below 180 and local contrast weights. F spacing uses the two individual centres, not a fixed torso axis. B samples only the subject left leg. Each profile merges two limbs; do not infer far-leg depth.",
+      "limits": "The first common clear row is 611. Above it the hem truncates the leg contours. No station fixes the knee. The narrow shank is not an ankle pivot.",
+      "foot_width_columns": ["view", "subject_side", "v", "width_px"],
+      "width_checks": [
+        ["F", "R", 846, 30.2],
+        ["F", "L", 847, 30.39],
+        ["B", "L", 847, 30.73],
+        ["B", "R", 847, 31.01]
+      ],
+      "foot_length_columns": ["view", "heel_u", "heel_v", "toe_u", "toe_v", "horizontal_length_px", "lowest_sole_v"],
+      "length_checks": [
+        ["SL", 659.42, 838, 582.57, 852, 76.85, 859.65],
+        ["SR", 1500.33, 839, 1576.14, 852, 75.81, 859.64]
+      ],
+      "extremum_columns": ["view", "heel_first_v", "heel_last_v", "toe_first_v", "toe_last_v"],
+      "profile_plateaus": [
+        ["SL", 833, 842, 850, 852],
+        ["SR", 832, 842, 850, 852]
+      ],
+      "foot_limits": "Foot widths are raw spans at three-row smoothed peaks. Profile length is horizontal separation of extrema on different rows. Each endpoint allows 0.75 px, each span 1.5 px. Pooled limits cover all constituent readouts. Metatarsal position, load and contact remain unknown.",
+      "error_by_column_px": [0, 0.75, 1.5, 0.75, 0.75, 1.5, 1.5]
+    },
+    "joint_boxes": {
+      "columns": ["X_range", "v_range", "Z_range"],
+      "axes": "Each range is [minimum,maximum] U. Independent working boxes, not pixel uncertainty. For shoulder, elbow, wrist and mcp use FL for X, SL for Z and the enclosing vertical band across both.",
+      "shoulder": "Sleeve band centre at v=220, perturbed by 8 px on F and 10 on SL. Cape, collar and hair hide the clavicle and shoulder socket.",
+      "elbow": "Try 0.45 to 0.65 of shoulder-to-wrist vertical drop. Permit 0.30 of the local sleeve width either side of its centre.",
+      "wrist": "Try 0.20 to 0.80 of the seam-to-clear-hand segment with an extra 5 px horizontal offset.",
+      "mcp": "Try 0.35 to 0.60 of wrist to longest tip with 2 px horizontal slack; constrain by the visible cleft. A cleft is not a joint.",
+      "middle": "Working band around the longest visible tip, not a measured middle phalanx.",
+      "lower_chain": "Hip, knee and ankle boxes are explicit design priors. No pixel isolates these hinges under the skirt and stockings."
+    },
+    "lengths": {
+      "columns": ["start_joint", "end_joint"],
+      "scope": "Names address candidate joint stations. Compute Euclidean spans in the common grid. Box extrema need not occur simultaneously; neither the 3D spans nor the projections are measured bone lengths."
+    },
+    "sheet_heights": {
+      "axis": "v on F. Anchor registration at hair crown and lowest sole, not the horn tips or border of a crop.",
+      "direct_error_px": {
+        "crown": 0.8,
+        "chin": 0.9,
+        "collar": 1.3,
+        "outer_shoulder": 1.5,
+        "belt_top": 0.9,
+        "belt_lower": 0.9,
+        "tip": 1,
+        "hem": 1.2,
+        "floor": 0.8
+      },
+      "proxy": "Outer shoulder v=202 is a sleeve reveal, not the trim at 204 or width at 210. Seam and lip are working rows; use the sleeve table for observed chord midpoint and deepest lip. Hem is the lowest sampled scallop, not the widest row."
+    },
+    "poses": {
+      "axis": "Heights are source v, not U. Average both visible shoulder cloth corners. Seam uses subject right only. Floor is the lowest opaque stocking edge (alpha at least 128), not an ankle.",
+      "error_columns": ["pose", "crown", "chin", "collar", "outer_shoulder", "belt_top", "belt_lower", "seam", "hem", "floor", "hem_span"],
+      "error_px": [
+        ["I00", 1.5, 1.5, 2, 2.5, 1.5, 2, 4, 2, 2, 4],
+        ["I04", 2, 2, 2, 2.5, 2, 2, 6, 2, 2, 4]
+      ],
+      "occlusion": "I00 shows the lower belt V. I04 exposes only a far corner at v=601; its centre is missing. Exclude that corner from centre comparisons. A tilted head or cropped hair and toes bias crown-to-floor registration. A displaced cuff is not evidence of a changed arm length.",
+      "hem_columns": ["pose", "leftmost_u", "left_v", "rightmost_u", "right_v", "peak_single_row_v", "peak_single_row_span_px"],
+      "hem_checks": [
+        ["I00", 268, 785, 577, 789, 784, 307],
+        ["I04", 253, 1057, 709, 1044, 1043, 453]
+      ],
+      "hem_span": "Difference between extreme u values across rows. The largest same-row dark run (alpha >=128, mean RGB <55) is shorter. Inclusive pixel counts add one.",
+      "floor_note": "Lowest opaque segment: I00 subject right u=415..417; I04 subject left u=501..514. Thresholding discards faint tails. The selected row is a proxy, and a flat toe does not have a unique u."
+    },
+    "unavailable": "Unseen does not mean zero. Clavicle endpoints, posterior neck, bare rib width and depth, natural waist and pelvis need unobscured aligned views or explicit anatomical and garment-ease priors. Bound only projected cloth where supported. No camera calibration, metric scale or contact state is recovered."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "kite.reach-reserve/1",
+  "id": "L061",
+  "size_px": [832, 1216],
+  "hands": {
+    "R": {
+      "tip": [132, 644.5],
+      "tips": [[138, 638.5], [132, 644.5], [133, 652.5], [143, 655.5]],
+      "lip": [[152, 586.5], [263.5, 714]],
+      "lip_width_px": 169.38,
+      "lip_angle_deg": 48.83,
+      "tip_unc_px": 1.5,
+      "lip_unc_px": 3.0,
+      "thumb": null,
+      "wrist": null,
+      "observability": "Four distinguishable terminal groups. The lower stepped tip shares a contour with its neighbour. A pale shape below the lip is not a finger."
+    },
+    "L": {
+      "tip": [699, 575],
+      "tips": [[691, 563], [699, 575], [693, 585]],
+      "lip": [[653, 532], [607, 671]],
+      "lip_width_px": 146.41,
+      "lip_angle_deg": 108.31,
+      "tip_unc_px": 1.5,
+      "lip_unc_px": 3.0,
+      "thumb": null,
+      "wrist": null,
+      "observability": "Three distinct terminal groups; a line within the lower one has no independently separated end. Do not assign finger names."
+    }
+  },
+  "hem": {
+    "centre": [415, 826],
+    "shell": [415, 810.5],
+    "unc_px": 1.5,
+    "central_window_u": [365, 425],
+    "tie_u": [410, 420],
+    "notch": [395, 820],
+    "notch_shell": [395, 815.5]
+  },
+  "legs": [
+    {"v": 845, "R": [319, 358], "L": [437, 475], "unc_px": 1.0},
+    {"v": 890, "R": [314, 346], "L": [450, 480], "unc_px": 1.0},
+    {"v": 940, "R": [305, 327], "L": [466, 488], "unc_px": 1.0}
+  ],
+  "notes": {
+    "role": "Held-out scoring observations only. Never use these coordinates to pose, register or tune the figure.",
+    "chart": "Original pixel centres; u increases right and v down. R is image left. Null is hidden or unresolved, not a measured zero.",
+    "tip": "Most outward horizontal visible fingertip; ties use the centre of the tied rows. Tips are distinguishable groups ordered by increasing v, not named digits.",
+    "lip": "Outermost opposing flare turns, upper then lower. The image chord need not pass through the hidden wrist. Angle is atan2(dv,du) clockwise from right in degrees. The lower corner of the image-right bell is folded and somewhat ambiguous.",
+    "hem": "Centre is the lowest visible underskirt in the inclusive central window, using the central u of the longest contiguous tied alpha plateau. Shell is the lower dark layer at that u. The notch is a separate central inward turn, not the low.",
+    "legs": "In each fixed row the two distinct alpha >= 128 runs give inclusive left/right pixel centres; use the midpoint for each leg centre and subtract endpoints for span.",
+    "errors": "Reading tolerances in pixels apply per coordinate, not statistical confidence or acceptance thresholds. Compare composites of several points with propagated uncertainty."
+  }
+}

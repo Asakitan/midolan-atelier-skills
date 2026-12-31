@@ -1,0 +1,648 @@
+{
+  "schema": "kite-poses/1",
+  "poses": {
+    "I00": {
+      "yaw_deg": -0.60224,
+      "head_view": "hold-shut",
+      "seam": {
+        "L": [
+          24.93758,
+          384.39299
+        ],
+        "R": [
+          -34.48815,
+          383.8624
+        ]
+      },
+      "ankles": {
+        "L": [
+          57.30338,
+          778.61903
+        ],
+        "R": [
+          -31.83521,
+          780.74138
+        ]
+      },
+      "hem_span": 325.78034,
+      "confidence": {
+        "yaw_readout_deg": [
+          -3.45845,
+          2.25239
+        ],
+        "yaw_scenario_deg": [
+          -15.29603,
+          13.80199
+        ],
+        "control_readout_B": {
+          "seam": 4.24469,
+          "ankles": 2.12235,
+          "hem_span": 3.18352
+        },
+        "held_readout_B": {
+          "shoulder": {
+            "L": 3.18352,
+            "R": 2.12235
+          },
+          "lip": 3.18352,
+          "studs": 1.59176,
+          "belt": 2.65293,
+          "hem_bottom": 2.12235,
+          "leg_emergence": 2.12235,
+          "legs": 1.59176,
+          "clothed_upper": 2.12235
+        }
+      },
+      "held": {
+        "shoulder": {
+          "L": [
+            64.20101,
+            208.76873
+          ],
+          "R": [
+            -70.56805,
+            201.34052
+          ]
+        },
+        "lip": {
+          "L": [
+            [
+              10.08115,
+              446.47165
+            ],
+            [
+              68.44571,
+              441.16578
+            ]
+          ],
+          "R": [
+            [
+              -77.99627,
+              439.04344
+            ],
+            [
+              -23.87641,
+              442.22696
+            ]
+          ]
+        },
+        "studs": {
+          "1": {
+            "R": [
+              -29.35588,
+              295.27074
+            ],
+            "L": [
+              14.97418,
+              296.35773
+            ]
+          },
+          "2": null
+        },
+        "belt_top": [
+          -6.89763,
+          283.0509
+        ],
+        "belt_edge": {
+          "L": [
+            31.30463,
+            291.54029
+          ],
+          "R": [
+            -39.79402,
+            288.35676
+          ]
+        },
+        "placket_at_belt": [
+          -5.83646,
+          283.0509
+        ],
+        "belt_bottom_center": [
+          -2.65293,
+          338.23193
+        ],
+        "belt_bottom_far": null,
+        "sleeve_contact": [
+          -3.71411,
+          354.14954
+        ],
+        "belt_cut_by_sleeve": null,
+        "hem_bottom": [
+          -1.06117,
+          630.05471
+        ],
+        "leg_emergence": {
+          "L": [
+            38.73284,
+            624.74884
+          ],
+          "R": [
+            -42.97754,
+            626.87119
+          ]
+        },
+        "legs": {
+          "650": {
+            "R": [
+              -66.32336,
+              -23.87641
+            ],
+            "L": [
+              22.81524,
+              66.32336
+            ]
+          },
+          "700": {
+            "R": [
+              -65.26219,
+              -24.93758
+            ],
+            "L": [
+              35.54932,
+              74.81275
+            ]
+          },
+          "750": {
+            "R": [
+              -51.46693,
+              -23.87641
+            ],
+            "L": [
+              45.09988,
+              70.56805
+            ]
+          }
+        },
+        "layers": [
+          {
+            "near": "cape",
+            "far": "shirt",
+            "at": [
+              [
+                -41.91636,
+                224.68634
+              ],
+              [
+                -22.81524,
+                228.93103
+              ],
+              [
+                16.44819,
+                232.11456
+              ],
+              [
+                37.67167,
+                227.86986
+              ]
+            ]
+          },
+          {
+            "near": "sleeves",
+            "far": "belt",
+            "at": [
+              [
+                -36.61049,
+                297.90733
+              ],
+              [
+                -27.05993,
+                314.88611
+              ],
+              [
+                -18.57054,
+                329.74254
+              ],
+              [
+                -3.71411,
+                354.14954
+              ],
+              [
+                11.14232,
+                329.74254
+              ],
+              [
+                19.63171,
+                314.88611
+              ],
+              [
+                28.1211,
+                297.90733
+              ]
+            ]
+          },
+          {
+            "near": "frills",
+            "far": "skirt",
+            "at": [
+              [
+                -77.99627,
+                439.04344
+              ],
+              [
+                -23.87641,
+                442.22696
+              ],
+              [
+                10.08115,
+                446.47165
+              ],
+              [
+                68.44571,
+                441.16578
+              ]
+            ]
+          },
+          {
+            "near": "skirt",
+            "far": "stockings",
+            "at": [
+              [
+                -42.97754,
+                626.87119
+              ],
+              [
+                38.73284,
+                624.74884
+              ]
+            ]
+          }
+        ],
+        "clothed_upper": [
+          [
+            213.01343,
+            -69.50688,
+            64.20101
+          ],
+          [
+            245.90981,
+            -67.38453,
+            61.01749
+          ],
+          [
+            261.82742,
+            -66.32336,
+            59.95632
+          ],
+          [
+            306.39672,
+            -64.20101,
+            57.83397
+          ]
+        ]
+      },
+      "head_registration": {
+        "local_origin_xv_B": [
+          4.32428,
+          119.86855
+        ],
+        "B_per_image_ruler": 63.125591
+      }
+    },
+    "I04": {
+      "yaw_deg": -29.78648,
+      "head_view": "turn",
+      "seam": {
+        "L": [
+          -34.18761,
+          348.65628
+        ],
+        "R": [
+          -90.04773,
+          345.29857
+        ]
+      },
+      "ankles": {
+        "L": [
+          24.41972,
+          781.80114
+        ],
+        "R": [
+          -70.8172,
+          772.64375
+        ]
+      },
+      "hem_span": 276.55338,
+      "confidence": {
+        "yaw_readout_deg": [
+          -31.92529,
+          -27.69423
+        ],
+        "yaw_scenario_deg": [
+          -59.43448,
+          -13.52177
+        ],
+        "control_readout_B": {
+          "seam": 3.66296,
+          "ankles": 1.22099,
+          "hem_span": 1.83148
+        },
+        "held_readout_B": {
+          "shoulder": {
+            "L": 1.22099,
+            "R": 1.83148
+          },
+          "lip": 2.44197,
+          "studs": 0.91574,
+          "belt": 1.52623,
+          "hem_bottom": 1.22099,
+          "leg_emergence": 1.22099,
+          "legs": 0.91574,
+          "clothed_upper": 1.22099
+        }
+      },
+      "held": {
+        "shoulder": {
+          "L": [
+            45.48174,
+            200.0012
+          ],
+          "R": [
+            -42.42927,
+            193.89627
+          ]
+        },
+        "lip": {
+          "L": [
+            [
+              -50.36568,
+              421.6102
+            ],
+            [
+              5.18919,
+              414.89478
+            ]
+          ],
+          "R": [
+            [
+              -143.16064,
+              387.42259
+            ],
+            [
+              -88.21625,
+              424.66267
+            ]
+          ]
+        },
+        "studs": {
+          "1": {
+            "R": [
+              -46.14933,
+              289.95047
+            ],
+            "L": [
+              -10.04594,
+              286.01244
+            ]
+          },
+          "2": {
+            "R": [
+              -43.53458,
+              309.58806
+            ],
+            "L": [
+              -10.28763,
+              306.61168
+            ]
+          }
+        },
+        "belt_top": [
+          -10.68363,
+          276.31284
+        ],
+        "belt_edge": {
+          "L": [
+            19.23053,
+            279.36531
+          ],
+          "R": [
+            -55.24963,
+            283.63876
+          ]
+        },
+        "placket_at_belt": [
+          -37.54533,
+          279.36531
+        ],
+        "belt_bottom_center": null,
+        "belt_bottom_far": [
+          -48.5342,
+          328.81525
+        ],
+        "sleeve_contact": null,
+        "belt_cut_by_sleeve": [
+          -33.27187,
+          326.37328
+        ],
+        "hem_bottom": [
+          -9.1574,
+          635.89329
+        ],
+        "leg_emergence": {
+          "L": [
+            31.4404,
+            634.6723
+          ],
+          "R": [
+            -61.35456,
+            633.45131
+          ]
+        },
+        "legs": {
+          "650": {
+            "R": [
+              -88.21625,
+              -42.42927
+            ],
+            "L": [
+              8.85215,
+              54.63913
+            ]
+          },
+          "700": {
+            "R": [
+              -91.26872,
+              -51.58667
+            ],
+            "L": [
+              10.68363,
+              52.19716
+            ]
+          },
+          "750": {
+            "R": [
+              -83.9428,
+              -58.30209
+            ],
+            "L": [
+              13.7361,
+              40.59779
+            ]
+          }
+        },
+        "layers": [
+          {
+            "near": "hair",
+            "far": "neck and shoulder",
+            "at": [
+              [
+                11.29412,
+                171.91852
+              ],
+              [
+                0.30525,
+                189.01233
+              ],
+              [
+                26.55645,
+                195.72775
+              ]
+            ]
+          },
+          {
+            "near": "cape",
+            "far": "shirt",
+            "at": [
+              [
+                -5.79968,
+                223.19994
+              ],
+              [
+                5.18919,
+                218.92649
+              ],
+              [
+                16.78856,
+                208.54811
+              ]
+            ]
+          },
+          {
+            "near": "L sleeve",
+            "far": "belt lower right",
+            "at": [
+              [
+                10.07314,
+                302.56405
+              ],
+              [
+                -13.7361,
+                315.9949
+              ],
+              [
+                -33.27187,
+                326.37328
+              ],
+              [
+                -48.5342,
+                340.41462
+              ]
+            ]
+          },
+          {
+            "near": "frills",
+            "far": "skirt",
+            "at": [
+              [
+                -88.21625,
+                424.66267
+              ],
+              [
+                -50.36568,
+                421.6102
+              ],
+              [
+                5.18919,
+                414.89478
+              ]
+            ]
+          },
+          {
+            "near": "skirt",
+            "far": "stockings",
+            "at": [
+              [
+                -61.35456,
+                633.45131
+              ],
+              [
+                31.4404,
+                634.6723
+              ]
+            ]
+          }
+        ],
+        "clothed_upper": [
+          [
+            200.0012,
+            -46.09223,
+            43.65026
+          ],
+          [
+            242.73572,
+            -70.51195,
+            54.63913
+          ],
+          [
+            254.94558,
+            -67.45949,
+            57.08111
+          ],
+          [
+            285.47024,
+            -63.79653,
+            61.96505
+          ]
+        ]
+      },
+      "head_registration": {
+        "local_origin_xv_B": [
+          -16.44668,
+          126.11627
+        ],
+        "B_per_image_ruler": 53.841632
+      }
+    }
+  },
+  "source": {
+    "subject": "Midolan",
+    "application": "Kite",
+    "basis": "Four-view standing design, independent full-length drawings I00 and I04. Screen measurements only, no mesh-derived or imputed marks.",
+    "I00": "Near frontal, eyes closed. Sleeves meet in front.",
+    "I04": "Oblique, head tilted. Left sleeve crosses the front of the belt.",
+    "independence": "The head uses a separate pose reference. I04 contributed to that head fit. These are pose-conditioned checks, not new views of an unseen identity."
+  },
+  "grid": {
+    "unit": "B: one standing drawing division. Screen [x,v] with x right and v down. Character L appears screen right.",
+    "neck_xvz": [
+      0,
+      173.75,
+      11
+    ],
+    "floor_v": 860.86,
+    "eye_v": 135,
+    "register": "Center the two neck-entry marks. s = (mean lowest stocking row - neck row) / 687.11. x = (u - neck_u)/s; v = 173.75 + (row - neck_row)/s. Same isotropic scale on both axes.",
+    "projection": "Unrotated mesh (X,Y,Z) = (x,135-v,z). Screen (X cos(t) + (Z-11) sin(t), 135-Y); t is yaw_deg converted to radians. Negative turns toward screen left."
+  },
+  "limits": {
+    "controls": [
+      "yaw_deg",
+      "seam",
+      "ankles",
+      "hem_span"
+    ],
+    "seam": "Visible dark sleeve / light cuff seam midpoint, not a wrist or whole cuff axis.",
+    "ankles": "Stocking center on the narrow local section (5-row median). Surface proxy only. No recovered hinge, plantar contact or depth.",
+    "hem_span": "Largest x-right minus x-left on a single visible skirt row. Not the distance between independent tangencies.",
+    "yaw_deg": "Conditional torso heading: arcsin of signed shirt-button offset from visible white interval center divided by a 42.695 B panel radius. Not the head angle. Studs are not used.",
+    "confidence": "Readout values are approximate measurement tolerances, not pose errors or pass thresholds. Yaw readout varies reading and registration; scenario varies visibility and depth priors, not a confidence interval.",
+    "held": "Validation after pose freeze only. Null means hidden or not applicable; never fill it by symmetry. No measured shoulder bones, elbows, wrists, fingers, hand ordering, knees or heels.",
+    "shoulder": "Visible garment corners under hair. I04 far R is partly covered.",
+    "lip": "Two visible frill edge points per side, ordered by increasing screen x.",
+    "studs": "Rows 1 and 2 top down. I00 lower pair interrupted by sleeve trim.",
+    "belt": "Visible upper tangent, lateral ends or cuts, and separate seam at bottom button x. In I04 the lower center is occluded.",
+    "legs": "Keys are absolute nominal v. Values are [x_min,x_max] per anatomical side at the nearest source row; compare separate stocking silhouettes. Not knee locations.",
+    "layers": "Near/far local garment order around sample points, not a statement of contact or a global depth ordering."
+  },
+  "clothed_upper": "Per held row [v, screen x min, screen x max]; shoulder, chest, lower chest, sleeves at waist. One edge tolerance in grid units.",
+  "head_registration": "Placement control only, not additional validation. Heading, roll, tilt and iris centres are estimated independently of the upright silhouette."
+}

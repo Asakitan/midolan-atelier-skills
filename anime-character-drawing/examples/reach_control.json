@@ -1,0 +1,51 @@
+{
+  "schema": "kite.reach/1",
+  "id": "L061",
+  "size_px": [
+    832,
+    1216
+  ],
+  "origin_px": [
+    394.0,
+    447.5
+  ],
+  "px_per_B": 0.8916544656,
+  "yaw_deg": 0.0,
+  "seam": {
+    "R": [
+      -193.46059,
+      381.55419
+    ],
+    "L": [
+      217.57307,
+      331.08621
+    ]
+  },
+  "ankles": {
+    "R": [
+      -90.84236,
+      744.92365
+    ],
+    "L": [
+      95.32841,
+      739.31609
+    ]
+  },
+  "hem_span": 280.37767,
+  "head_deg": [
+    0.0,
+    -14.0,
+    0.0
+  ],
+  "hand_dir": {
+    "R": [
+      -0.9063078,
+      0.4226183
+    ],
+    "L": [
+      0.9961947,
+      0.0871557
+    ]
+  },
+  "notes": "Drawing L061. Neck-entry midpoint maps to [0,178]; mean lowest stocking row maps to v=861. B has x right and v down. Character R is screen left. Use visible sleeve-to-frill chord midpoints, narrow stocking centers and largest single-row skirt span as surface proxies only. Directions are rough outward [dx,dv] unit vectors, not wrist or fingertip measurements. Frontal body and head [yaw,pitch,roll] with a slight lift are pose assumptions; no recovered depth."
+}
