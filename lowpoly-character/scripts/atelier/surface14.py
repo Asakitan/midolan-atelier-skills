@@ -15,7 +15,7 @@ from refit14 import vertices
 from ruler14 import rise
 
 
-def _blocks(ob, size, chart=None):
+def _blocks(ob, size, chart=None, *, whole=False):
     """Rasterize original loop UVs at 2x2 samples per pixel, in bounded blocks."""
     me = ob.data
     me.calc_loop_triangles()
@@ -26,7 +26,7 @@ def _blocks(ob, size, chart=None):
         raise ValueError(f'{ob.name}: ribbons do not match the painting chart')
     block, count = [], 0
     for tri in me.loop_triangles:
-        if ob.name=='Legs' and min(xyz[i,2] for i in tri.vertices)>=46.:
+        if not whole and ob.name=='Legs' and min(xyz[i,2] for i in tri.vertices)>=46.:
             continue
         corners = uv[list(tri.loops)]
         x0, y0 = np.floor(corners.min(0)).astype(int)
@@ -68,10 +68,10 @@ def _blocks(ob, size, chart=None):
         yield np.vstack(block)
 
 
-def _apply(ob, pixels, size, brush, chart=None):
+def _apply(ob, pixels, size, brush, chart=None, *, whole=False):
     """Resolve only covered samples. Store compact sums for the clothing and neck."""
     reduced = []
-    for samples in _blocks(ob, size, chart):
+    for samples in _blocks(ob, size, chart, whole=whole):
         ids = samples[:,0].astype(np.int32)
         original = pixels[ids,:3]
         points = samples[:,1:4]
@@ -134,6 +134,33 @@ def blouse(rgb, points, normals, j):
     return rgb*(1.-lap)+lap*(linen/255.)
 
 
+def _bangs15(rgb, points, normals, s, v, h, key):
+    """Do not carry a duplicate brow from old v012 atlases into v015.
+
+    Re-evaluate the original silver undercoat only under its old footprint
+    (0.88 nib + 0.49 feather + 2 units of resolve margin in the head chart).
+    The current flat edition has its own full-island hair paint.
+    """
+    import filament
+    import hair_dye15
+    from complexion import BROW_LINE
+    from master import M
+    from proportions import STANDING
+    from ruler14 import inverse
+    q = STANDING.local(inverse(points))
+    x, y = BROW_LINE[:, :2].T
+    a = np.abs(q[:, 0])
+    band = ((a > x[0]-2.) & (a < x[-1]+2.) & (q[:, 2] > 96.)
+            & (np.abs(q[:, 1]-np.interp(a, x, y)) < 3.37))
+    if band.any():
+        u = np.where(h[band] < 0., 1.-.5*s[band], .5*s[band])
+        rgb = rgb.copy()
+        silver = np.empty_like(rgb[band])
+        filament.PAINT['Bangs'](silver, 'hair', *M.sheet(q[band]).T, u, v[band])
+        rgb[band] = silver
+    return hair_dye15.shade('Bangs', rgb, points, normals, s, v, h, key)
+
+
 def paint(scene, plan, pixels):
     size = 4096
     if pixels.shape!=(size*size,4):
@@ -155,11 +182,17 @@ def paint(scene, plan, pixels):
         brushes.update(Torso=linen, Neck=partial(yoke_fit15.shade,'Neck'))
         for key in ('Placket','Collar','Jabot','Cuffs','Sleeves'):
             brushes[key]=partial(couture_ink15.shade,key)
-        for key in ('HairBack','HairFront','Bangs','HairShell','HairSilk'):
+        for key in ('HairBack','HairFront','HairShell','HairSilk'):
             brushes[key]=partial(hair_dye15.shade,key)
+        brushes['Bangs']=_bangs15
         charts={key:hair_dye15.chart(key) for key in ('HairBack','HairFront','Bangs')}
+    whole=plan.get('atelier_edition')==16
+    if whole:
+        import surface16
+        brushes,charts=surface16.separate(brushes,charts)
+        surface16.ink_columns(scene.objects['HairBack'], charts['HairBack'])
     for key, brush in brushes.items():
-        ids, changed = _apply(scene.objects[key],pixels,size,brush,charts.get(key))
+        ids, changed = _apply(scene.objects[key],pixels,size,brush,charts.get(key),whole=whole)
         occupied.append(ids)
         edited.append(changed)
         print('LOCAL DYE',key,len(changed),'of',len(ids),'covered pixels',flush=True)

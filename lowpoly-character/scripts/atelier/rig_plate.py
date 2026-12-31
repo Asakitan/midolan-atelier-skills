@@ -34,9 +34,12 @@ class View:
         self.z, self.scale = z, scale
         self.right = cos(radians(yaw)), -sin(radians(yaw))
         with Image.open(source) as im:
-            if im.mode != 'RGBA' or im.size != ((720, 1200) if hand else (971, 1800)):
+            cel=not hand and im.size==(1040,1900)
+            if cel:
+                self.origin=(0,34,438)
+            if im.mode != 'RGBA' or not cel and im.size != ((720, 1200) if hand else (971, 1800)):
                 raise ValueError(f'Unexpected rig camera frame: {source} {im.mode} {im.size}')
-            pixels = im.height / (100 if hand else 890)
+            pixels = im.height / (100 if hand else 950 if cel else 890)
             step = pixels / scale
             x0 = (im.width - w * step) / 2
             y0 = (im.height - h * step) / 2 + (self.origin[2] - z) * pixels
@@ -88,7 +91,8 @@ def body(page, folder, bones):
     g = ImageDraw.Draw(page)
     for side, key, yaw, x in [('正面', 'front', 0, 44), ('左侧', 'side', -90, 675)]:
         caption(g, x, 155, '01' if yaw == 0 else '02', side)
-        v = View(page, folder/f'full-{key}.png', yaw, (x, 192, 590, 1312), 418, 1.50)
+        framing=(437,1.344) if (folder/'folio-portrait.png').is_file() else (418,1.50)
+        v = View(page, folder/f'full-{key}.png', yaw, (x, 192, 590, 1312), *framing)
         if yaw == 0:
             # Keep the face clear in front; profile shows the head axis.
             v.draw([bones[k] for k in ('Pelvis', 'Spine', 'Chest', 'Neck')], RED)
@@ -116,10 +120,12 @@ def body(page, folder, bones):
         g.text((x+55, 1554), label, font=font(24), fill=INK, anchor='lm')
 
 
-def fingers(page, folder, bones):
+def fingers(page, folder, bones, fitted=False):
     g = ImageDraw.Draw(page)
     caption(g, 1340, 155, '03', '左手　／　五指分节')
     center = (107, -26, 399) if 'CuffEdge.00.L' in bones else (104, -3, 397)
+    if fitted:
+        center = tuple(x+d for x,d in zip(bones['Hand.L']['tail'],(-1.,1.,-3.)))
     v = View(page, folder/'rig-hand.png', -64, (1340, 211, 414, 601), center[2]-1, 6.0, 1.,center)
     v.draw([bones['Hand.L']], TEAL)
     columns = (2060, 2202, 2344, 2486)
@@ -199,7 +205,7 @@ def plate(rig, render, out):
     g.line((1340, 848, 2516, 848), fill=RULE, width=2)
     g.line((1934, 875, 1934, 1576), fill=RULE)
     body(page, render, bones)
-    fingers(page, render, bones)
+    fingers(page, render, bones, fitted=(render/'folio-portrait.png').is_file())
     secondary(page, render, bones)
     out.parent.mkdir(parents=True, exist_ok=True)
     page.save(out)

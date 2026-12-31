@@ -108,7 +108,22 @@ def measure():
                                 caudal=p[:,1].max(),front=p[:,1].min()))
         result['neck_shoulder']=dict(width_at_683_5=np.ptp(neck[:,0]),depth_at_683_5=np.ptp(neck[:,1]),
             standing_tip=stand[:,2].max(),centre_top=rim[:,2].max(),exposed_to_chin=jaw,sections=balance)
-        if not (17.<np.ptp(neck[:,0])<19.5 and 7.<jaw<12. and 6.2<result['heads_with_hair']<6.6):
+        if rig.get('atelier_edition')==16:
+            import hymme16
+            # H = chin + S*(crown - chin). The cels measure 5.25 and
+            # 5.42 incl. hair; preserve the approved face aspect and width ratio.
+            from mathutils import Vector
+            pupils=[]
+            for name in ('EyeLeft','EyeRight'):
+                ob=bpy.data.objects[name]
+                pupils.append(ob.matrix_world @ Vector((0.,-ob['iris_distance'],0.)))
+            span=float((pupils[1]-pupils[0]).length/SCALE)
+            result['performance_cels']=dict(head_ratio=[5.25,5.42],scale=hymme16.GAIN,
+                IPD=span,foot_to_hem_ratio=result['hem_min']/hair)
+            accepted=5.25<=result['heads_with_hair']<=5.45 and abs(span-44.1*hymme16.GAIN)<.02
+        else:
+            accepted=6.2<result['heads_with_hair']<6.6
+        if not (17.<np.ptp(neck[:,0])<19.5 and 7.<jaw<12. and accepted):
             raise ValueError('Reconcile fitted collar, throat, and portrait with drawing')
     return result
 

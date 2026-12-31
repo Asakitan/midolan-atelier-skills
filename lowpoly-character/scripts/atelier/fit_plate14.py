@@ -39,6 +39,11 @@ VIEWS = {key:(1,yaw,4.,(0.,56. if abs(yaw)==90 else 0.,418.),384.,768,1792)
          for key,yaw in [('anter',0),('left',-90),('rear',180),('right',90)]}
 
 
+# Same physical density; the enlarged portrait and outer fans need a wider gate.
+VIEWS16={key:(1,yaw,4.,(0.,53. if abs(yaw)==90. else -8.,434.),480.,960,1920)
+         for key,(_,yaw,*_) in VIEWS.items()}
+
+
 def render(folder,only):
     """Use the saved animation and material, never move or repose a part."""
     sys.dont_write_bytecode = True
@@ -53,7 +58,8 @@ def render(folder,only):
     lens.settings(final=True)
     meshes = [(ob,ob.hide_render) for ob in scene.objects if ob.type=='MESH']
     try:
-        for name,(frame,yaw,pitch,centre,span,w,h) in {**SHOTS,**VIEWS}.items():
+        views=VIEWS16 if scene.objects['ArmGuide'].get('atelier_edition')==16 else VIEWS
+        for name,(frame,yaw,pitch,centre,span,w,h) in {**SHOTS,**views}.items():
             if only and name not in only:
                 continue
             scene.frame_set(frame)
@@ -133,18 +139,23 @@ def plate(before,after,out):
 def turnaround(folder,out,version='v014'):
     from PIL import Image, ImageDraw
     from plates import INK, MUTE, PAPER, RED, font, heading
-    sheet=Image.new('RGB',(4*768+88,2038),PAPER)
+    w,h=(960,1920) if version=='v016' else (768,1792)
+    sheet=Image.new('RGB',(4*w+88,h+246),PAPER)
     heading(sheet,'米多岚　／　四面立姿',version+'     ·     全身同尺　　俯角 4°')
     pen=ImageDraw.Draw(sheet)
     for i,(name,title) in enumerate(zip(VIEWS,('正面','左向','背面','右向'))):
-        x=44+768*i
+        x=44+w*i
         with Image.open(folder/(name+'.png')) as img:
-            if img.size!=(768,1792) or img.mode!='RGBA':
+            if img.size!=(w,h) or img.mode!='RGBA':
                 raise ValueError(f'Check the four-view lens: {name}')
+            if version=='v016':
+                l,t,r,b=img.getchannel('A').getbbox()
+                if min(l,t,w-r,h-b)<12:
+                    raise ValueError(f'{name}: allow clearance around the hair and hem')
             sheet.paste(img,(x,126),img)
-        pen.line((x+32,1930,x+736,1930),fill='#dbd6dc',width=2)
-        pen.text((x+317,1971),f'0{i+1}',font=font(26,'number'),fill=RED,anchor='rm')
-        pen.text((x+342,1970),title,font=font(28,'title'),fill=INK,anchor='lm')
+        pen.line((x+32,h+138,x+w-32,h+138),fill='#dbd6dc',width=2)
+        pen.text((x+w//2-67,h+179),f'0{i+1}',font=font(26,'number'),fill=RED,anchor='rm')
+        pen.text((x+w//2-42,h+178),title,font=font(28,'title'),fill=INK,anchor='lm')
     sheet.save(out)
 
 

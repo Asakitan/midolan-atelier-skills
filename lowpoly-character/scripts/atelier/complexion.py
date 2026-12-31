@@ -3,7 +3,6 @@ from functools import lru_cache
 
 import numpy as np
 
-import filament
 import fringe
 from master import (M, BROW, FRECKLES, OPEN_IN, OPEN_OUT, TIP_X, TIP_Y,
                     TIP_RX, TIP_RY, TIP_TILT, blade, ease, lids, spline)
@@ -183,9 +182,5 @@ def globe(c,m,x,y,z,u,v):
         sclera(c,b*M.iris_radius)
 
 
-def bangs(c,m,x,y,z,u,v):
-    filament.PAINT['Bangs'](c,m,x,y,z,u,v)
-    brow(c,np.abs(x)/M.k,M.eye_y+(M.sheet_eye_z-z)/M.k,.86*ease(y,-32,-54))
-
-
-PAINT={'Head':head,'Neck':neck,'Lashes':lashes,'Bangs':bangs,**dict.fromkeys(EYES,globe)}
+# The fringe keeps filament's own shader. Only the skin carries a brow.
+PAINT={'Head':head,'Neck':neck,'Lashes':lashes,**dict.fromkeys(EYES,globe)}

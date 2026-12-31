@@ -64,7 +64,9 @@ def plate(render,out):
     if (render/'Turn.png').exists():
         from fit_plate14 import turnaround
         takes=TAKES+(('Walk','走路'),('Run','跑步'),('Turn','转身'))
-        turnaround(render,out.with_name(out.stem.removesuffix('_actions')+'_views.png'),'v015')
+        leaf=out.stem.removesuffix('_actions')
+        edition='v016' if (render/'folio-portrait.png').is_file() else 'v015'
+        turnaround(render,out.with_name(leaf+'_views.png'),edition)
     columns = [(key,name,render/f'{key}.png',render/f'{key}-detail.png') for key,name in takes]
     page = compose(columns,'米多岚　／　动作一览','上排同尺度全身　·　下排独立近景')
     out.parent.mkdir(parents=True,exist_ok=True)

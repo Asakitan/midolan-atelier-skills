@@ -46,21 +46,29 @@ class HeadPens(Paper):
 
 
 def draw_head(page, project, *, ruler=None, locks=None):
-    p=HeadPens(page,project,ruler)
+    pattern=getattr(page,'cut',None)
+    chart=getattr(pattern,'hymme16',ruler)
+    p=getattr(page,'head_pens',HeadPens)(page,project,chart)
     band=M.band(project.yaw,project.pitch,0.)
     rot=frame(band)
     def standing(q,name='HairBack'):
         fitted=shape(q.reshape(-1,3),name).reshape(q.shape)
         if ruler is not None:
-            fitted=ruler.hair(fitted)
+            fitted=ruler.portrait(fitted) if name=='Bangs' else ruler.hair(fitted)
             if locks:
                 fitted=locks(name,fitted)
-            fitted=ruler.inverse(fitted)
+            fitted=chart.inverse(fitted)
         return STANDING.local(fitted)@rot.T
-    ornaments(p,band,standing=True)
+    ornaments(p,band,standing=True,recut=getattr(pattern,'portrait_recut',None))
     skin=visage(p,band,{'rest':True})
-    temple=(lambda q:standing(q,'HairFront')) if locks else None
-    hair(p,band,skin,standing,temple=temple)
+    if pattern:
+        def project_bank(points, name):
+            return STANDING.local(chart.inverse(points))@rot.T
+        hair(p,band,skin,standing,dressed=pattern.paper_locks(project_bank),
+             shell_projection=lambda q:standing(q,'HairShell'))
+    else:
+        temple=(lambda q:standing(q,'HairFront')) if locks else None
+        hair(p,band,skin,standing,temple=temple)
 
 
 def arm(p,view,side,stage,layer):

@@ -57,6 +57,11 @@ def build(rig, plan):
                 bone.use_connect = segment > 1
                 bone.use_deform = True
                 palm = Vector(palm_axis(digit, side, segment))
+                if plan.get('atelier_edition')==16:
+                    from carriage16 import links
+                    # The symbol for curl is still local X after rolling the
+                    # resting glove into view. Never straighten a posed digit.
+                    palm = Vector(links(sign)[0][2] @ np.asarray(palm))
                 direction = (bone.tail-bone.head).normalized()
                 bone.align_roll((palm-direction*palm.dot(direction)).normalized())
                 parent = bone

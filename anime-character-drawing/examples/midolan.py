@@ -51,7 +51,8 @@ def identity():
     layers.extend(Layer(oval(across, below, 2.25, 2.25), LINE, follow='skin') for across, below in ((128, 27), (117, 32)))
     eyes = Eye((MODEL.distance / 2, 0), upper, lower, layers, slide=7, rest=.55)
     brow = aperture(87, 82, -103, -100, 7, 0)[0]
-    return Face(SKULL, eyes, EYE_Y, 205, Mouth(165), brow, ('bangs', 'fore'), 2.2, (96, 124, 40, 28), line=LINE, inside='8e2433')
+    return Face(SKULL, eyes, EYE_Y, 205, Mouth(165), brow=brow, brow_width=2.2,
+                cheek=(96, 124, 40, 28), line=LINE, inside='8e2433')
 
 
 FACE = identity()

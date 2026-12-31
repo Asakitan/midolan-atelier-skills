@@ -29,6 +29,11 @@ def stroke(x, z, points, width):
     return d <= width / 2
 
 
+def eyebrow(c, lateral, z, front):
+    brow = 722.8 - .008 * (lateral - 25) ** 2
+    put(c, front & (lateral > 15) & (lateral < 43) & (np.abs(z - brow) < .54), INK)
+
+
 def head(c, m, x, y, z, u, v):
     c[:] = SKIN
     neck = z < 639.8
@@ -53,6 +58,7 @@ def head(c, m, x, y, z, u, v):
     for dx, dz in ((41, 678.5), (37.4, 677)):
         put(c, face & (np.hypot(ax - dx, z - dz) < 0.75), INK)
     put(c, face & (ax < 2.6) & (np.abs(z - 658.8) < 0.46), INK)
+    eyebrow(c, ax, z, face)
 
 
 def _wash(c, color, weight):
@@ -262,9 +268,6 @@ def locks(c, m, x, y, z, u, v):
 
 def bangs(c, m, x, y, z, u, v):
     _ribbon(c, m, x, y, z, u, v, True)
-    lateral = np.abs(x)
-    brow = 722.8 - .008 * (lateral - 25) ** 2
-    put(c, (lateral > 15) & (lateral < 43) & (np.abs(z - brow) < .54), INK)
 
 
 PAINT = {'Head': head, 'Ears': ears, 'Torso': torso, 'Collar': collar, 'Jabot': jabot, 'Placket': placket, 'Sleeves': sleeves, 'Cuffs': cuffs, 'Hands': limbs,

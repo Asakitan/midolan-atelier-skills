@@ -116,12 +116,12 @@ def visage(p, band, gaze):
         clips = [mask]
         if side!=near and window:
             clips.append(window)
-        eye(p,band,side,mat,gaze,clips,side==near)
+        gaze.get('paint_eye',eye)(p,band,side,mat,gaze,clips,side==near)
     expression(p, mat, mask, band)
     return mask
 
 
-def eye(p, band, side, mat, gaze, clips, near):
+def eye(p, band, side, mat, gaze, clips, near, *, aperture_only=False):
     ts = .5-.5*np.cos(np.linspace(0,np.pi,95))
     upper, lower, _ = eyes(band,side,ts)
     # The eyelid is the aperture. The coloured strip extending beyond its
@@ -208,7 +208,7 @@ def eye(p, band, side, mat, gaze, clips, near):
     iristone = p.wash(pos-diameter*down,pos+diameter*down,IRIS_STOPS)
     p.fill(step+1,10,iris,iristone,clip=window,center=pos,swatch='#24223e')
     # Use the same pressure paths and pigment recipe as the 3D eye disc.
-    for brush in iris_marks():
+    for brush in getattr(p,'iris_marks',iris_marks)():
         q = np.asarray(brush['points'])
         spine = on_surface(q)
         edge = stroke_outline(q,np.asarray(brush['pressure'])*brush['width'])
@@ -216,6 +216,9 @@ def eye(p, band, side, mat, gaze, clips, near):
         if len(outline)>=3:
             p.ink(step+1,11,spine,brush['color'],diameter*brush['width'],
                   brush['pressure'],alpha=brush['opacity'],clip=colorclip,outline=outline)
+    if aperture_only:
+        # A moving D176 socket supplies its own wing, lower marks and brow.
+        return
     # A single, softly falling white wing. Its two returns have finite
     # radii. The silhouette deliberately stops before the old crossed tips.
     step += 2
@@ -240,10 +243,10 @@ def eye(p, band, side, mat, gaze, clips, near):
             p.ink(step,18,[[x,y],[x+d[0]*.26,y+.65],[x+d[0],y+d[1]]],'#b86c74',
                   .87,(.68,.82,.02),clip=clips,alpha=.55)
     trace(16,20,brow,INK,2.1,(.09,.82,1.,.12),until=41)
-    trace(28,999,brow,INK,1.22,(.02,.85,.92,.07),alpha=.82,until=41)
+    trace(28,20,brow,INK,1.22,(.02,.85,.92,.07),alpha=.82,until=41)
     trace(42,20,brow,'#884d63',2.45,(.12,.99,.74,.04))
-    # A trace of the brow can be seen through fine silver hairs, not the whole eye.
-    trace(42,999,brow,'#483451',1.55,(.04,.86,.97,.05),alpha=.64)
+    # Refine the brow on the skin layer; a later mark is not a nearer one.
+    trace(42,20,brow,'#483451',1.55,(.04,.86,.97,.05),alpha=.64)
     trace(49,20,foot[35:73],'#ac575e',.68,(0.,.84,.12),alpha=.77)
     trace(49,20,lower[44:55],'#fffaf3',1.29)
     for across0,down0 in FRECKLES:

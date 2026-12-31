@@ -253,43 +253,48 @@ def profile(p, band):
     ornaments(p,band)
 
 
-def ornaments(p, band, *, standing=False):
+def ornaments(p, band, *, standing=False, recut=None):
     """The same horn and ear turns serve the portrait and standing papers."""
     mat = frame(band)
-    def project(q):
-        return (M.local(q) @ mat.T)[...,:2]
+    def volume_of(q,name):
+        return M.local(recut(name,q) if recut else q) @ mat.T
+    def project(q,name='Ears'):
+        return volume_of(q,name)[...,:2]
 
     for side in ((1,-1) if band.yaw>0 else (-1,1)):
         # Draw the crescent along the same 3D horn sweep as the material.
         _, rings, tip = horn_rings(side)
-        points = project(np.concatenate([rings,np.broadcast_to(tip,(1,rings.shape[1],3))]))
+        points = project(np.concatenate([rings,np.broadcast_to(tip,(1,rings.shape[1],3))]),'Horns')
         horn = envelope(points)
         cut = p.clip(horn)
-        p.fill(17,-281,horn,'#fffefd',until=31)
-        p.ink(17,-280,horn,INK,1.86,(.8,.91,.68,1.,.79),until=31)
-        p.fill(32,-281,horn,'#2f2c30')
-        volume = M.local(rings) @ mat.T
-        faces = list(horn_planes(volume))
-        accents = [M.local(q) @ mat.T for q in horn_glints(side)]
-        seams = [np.roll(row,10,axis=0) for row in volume[[13,18]]]
-        paths = [mid for _,mid,_,_ in faces]+accents+seams
-        shown = visible_strips(volume,paths)
-        for lo,mid,hi,color in faces:
-            for q in next(shown):
-                # The return of the hook can be hidden by its own forward
-                # arc. Limit each plane to the visible run of its meridian.
-                first,last = np.argmin(np.linalg.norm(mid[None,:,:2]-q[[0,-1],None],axis=2),axis=1)
-                patch = np.vstack([lo[first:last+1,:2],hi[first:last+1,:2][::-1]])
-                p.fill(32,-280,patch,color,clip=cut)
-        p.ink(32,-279,horn,'#1d171d',1.98,(.79,.99,.89,1.,.92))
-        for i,runs in enumerate(shown):
-            for q in runs:
-                front = i<len(accents)
-                if front:
-                    p.ink(17,-272,q,INK,1.2,until=31,clip=cut)
-                p.ink(32,-272,q,'#171318',4.5 if front else 2.8,(.0,.9,1.,.76,.07),clip=cut)
-                p.ink(32,-271,q,'#efe5e8' if front else '#aea0a8',
-                      (2.34,1.97,1.35,1.25)[i],(.03,.94,.86,.65,.0),clip=cut)
+        volume = volume_of(rings,'Horns')
+        if hasattr(p,'horn_strokes'):
+            p.horn_strokes(volume,horn,cut,points[-1,0])
+        else:
+            p.fill(17,-281,horn,'#fffefd',until=31)
+            p.ink(17,-280,horn,INK,1.86,(.8,.91,.68,1.,.79),until=31)
+            p.fill(32,-281,horn,'#2f2c30')
+            faces = list(horn_planes(volume))
+            accents = [volume_of(q,'Horns') for q in horn_glints(side)]
+            seams = [np.roll(row,10,axis=0) for row in volume[[13,18]]]
+            paths = [mid for _,mid,_,_ in faces]+accents+seams
+            shown = visible_strips(volume,paths)
+            for lo,mid,hi,color in faces:
+                for q in next(shown):
+                    # The return of the hook can be hidden by its own forward
+                    # arc. Limit each plane to the visible run of its meridian.
+                    first,last = np.argmin(np.linalg.norm(mid[None,:,:2]-q[[0,-1],None],axis=2),axis=1)
+                    patch = np.vstack([lo[first:last+1,:2],hi[first:last+1,:2][::-1]])
+                    p.fill(32,-280,patch,color,clip=cut)
+            p.ink(32,-279,horn,'#1d171d',1.98,(.79,.99,.89,1.,.92))
+            for i,runs in enumerate(shown):
+                for q in runs:
+                    front = i<len(accents)
+                    if front:
+                        p.ink(17,-272,q,INK,1.2,until=31,clip=cut)
+                    p.ink(32,-272,q,'#171318',4.5 if front else 2.8,(.0,.9,1.,.76,.07),clip=cut)
+                    p.ink(32,-271,q,'#efe5e8' if front else '#aea0a8',
+                          (2.34,1.97,1.35,1.25)[i],(.03,.94,.86,.65,.0),clip=cut)
         # The external helix forms the silhouette, the concha is a separate inset.
         near = standing and side*band.yaw < -78.
         lift = 126 if near else 0

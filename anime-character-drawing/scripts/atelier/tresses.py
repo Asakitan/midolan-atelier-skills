@@ -21,13 +21,13 @@ SILVER, LILAC, LINING = '#eeeaf3', '#b6a8c3', '#82758f'
 DYE = '#352d40'
 
 
-def hair(p, band, skin, standing=None, *, temple=None):
+def hair(p, band, skin, standing=None, *, temple=None, fringe=None, shell_projection=None, dressed=None):
     strict_side = standing is not None and abs(band.yaw)>=78.
     mat = frame(band)
     def project(q):
         return M.local(q) @ mat.T
     # A dark open shell under the cascades, never over the face.
-    shell3 = (standing or project)(shell_sections(n=53))
+    shell3 = (shell_projection or standing or project)(shell_sections(n=53))
     shell = envelope(shell3[:(14 if standing is None else len(shell3)),:53],panels=True)
     p.fill(18,-250,shell,'#8174b2',until=27,fade=((23,.32),))
     p.fill(23,-251,shell,'#fffefe',until=29)
@@ -50,12 +50,17 @@ def hair(p, band, skin, standing=None, *, temple=None):
             q = spline(shell3[:12,i],39)
             p.ink(31,52,q,LINING,6.5,(.0,.71,.34,.04),alpha=.58,clip=cut)
     locks = []
-    for path in back_paths(42)+front_paths(48):
+    def loose():
+        for path in back_paths(42)+front_paths(48):
+            group = path['group']
+            project_lock = standing if standing and group=='back' else project
+            if temple and (group=='side' or (fringe and group=='crest')):
+                project_lock = temple
+            if fringe and group=='bang':
+                project_lock = fringe
+            yield path,project_lock(sections(path))
+    for path,rings in loose() if dressed is None else dressed:
         group = path['group']
-        project_lock = standing if standing and group=='back' else project
-        if temple and group=='side':
-            project_lock = temple
-        rings = project_lock(sections(path))
         if not standing and (rings[:,:,1].min()>505 or rings[:,:,0].min()>485 or rings[:,:,0].max()<-460):
             continue
         z = np.mean(rings[:,:,2],axis=1)
@@ -76,11 +81,11 @@ def hair(p, band, skin, standing=None, *, temple=None):
     count = {}
     for rank,score,path,rings in sorted(locks,key=lambda l:(l[0],l[1])):
         layer = rank+count.get(rank,0)*.25
-        ribbon(p,path,rings,layer,skin,standing=standing is not None)
+        ribbon(p,path,rings,layer,skin,standing=standing is not None,basis=mat)
         count[rank] = count.get(rank,0)+1
 
 
-def ribbon(p, lock, rings, layer, skin, *, standing=False):
+def ribbon(p, lock, rings, layer, skin, *, standing=False, basis=None):
     group = lock['group']
     tint, draft, ink, wash, detail = GROUP[group]
     rear, bang = group=='back',group=='bang'
@@ -91,10 +96,13 @@ def ribbon(p, lock, rings, layer, skin, *, standing=False):
         return
     cut = p.clip(line)
     if (bang or lock['name'] in ('cheek','cheek-silk','jaw')) and layer>0:
-        # A contact shadow follows the *actual* hem and wisps, not a painted
-        # horizontal bar above the eyes. Fade the penumbra at the ends.
-        for dx,dy,opacity in ((1.,3.,.085),(2.,5.,.057),(3.,7.,.046),(4.,9.,.034),(5.,11.,.022),(6.,13.,.015)):
-            p.fill(35,3.3,line+[dx,dy],'#c75774',alpha=opacity,clip=skin,center=line[len(line)//2])
+        if hasattr(p,'fringe_cast'):
+            p.fringe_cast(line,rings,basis,skin,bang)
+        else:
+            # A contact shadow follows the *actual* hem and wisps, not a painted
+            # horizontal bar above the eyes. Fade the penumbra at the ends.
+            for dx,dy,opacity in ((1.,3.,.085),(2.,5.,.057),(3.,7.,.046),(4.,9.,.034),(5.,11.,.022),(6.,13.,.015)):
+                p.fill(35,3.3,line+[dx,dy],'#c75774',alpha=opacity,clip=skin,center=line[len(line)//2])
     a,b = rings[:,0,:2],rings[:,4,:2]
     center = rings[:,2,:2]
     t = np.asarray(lock['s'])
@@ -157,7 +165,10 @@ def ribbon(p, lock, rings, layer, skin, *, standing=False):
             facet([(1.05,.31),(.52,.63),(.33,.68),(.73,.58),
                    (.39,.77),(.58,.91),(.76,.96),(1.05,.97)],'#d6cddd')
     else:
-        p.fill(wash,layer,line,SILVER)
+        if bang and hasattr(p,'fringe_light'):
+            p.fringe_light(lock,line,cut,surface,wash,layer)
+        else:
+            p.fill(wash,layer,line,SILVER)
         if bang:
             # Find the fall of the silver canopy by altitude on each actual
             # leaf (a wisp starts half-way up it). Vary the length of the

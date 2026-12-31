@@ -151,10 +151,10 @@ def _folds(p, stage, base, panel, cuff, clip, k):
                   (.01, .3, .92, .02), alpha=.83, clip=clip)
 
 
-def draw(p, project, side, stage, layer):
+def draw(p, project, side, stage, layer, *, parts=(False, True)):
     """Front leaf and dark puff, above the glove and the lining."""
     k = np.sqrt(project.scale/1.3)
-    for cuff in (False, True):
+    for cuff in parts:
         panel = _panel(project, side, cuff)
         face, rear, v, _, lit, angle = panel
         top, end = _arc(face[0]), _arc(face[-1])
@@ -184,6 +184,8 @@ def draw(p, project, side, stage, layer):
         wedge = np.vstack([dark[:, 0], dark[::-1, 8]])
         p.fill(stage, base+1.1, wedge, FOLD if cuff else DEEP, alpha=.7, clip=clip)
         if not cuff:
+            if hasattr(p,'armhole'):
+                p.armhole(stage,base,face,v,angle,side,k,clip)
             # Follow the inset thread only while it is on the near leaf.
             thread = tau*side*(.824 - .018*np.sin(pi*v) + .018*v**2)
             u = 40*((thread-angle[:, 0]) % tau)/(angle[:, -1]-angle[:, 0])

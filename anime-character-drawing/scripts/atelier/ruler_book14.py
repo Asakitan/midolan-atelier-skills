@@ -64,13 +64,15 @@ class Pattern:
 
 
 class _Sleeve:
-    def __init__(self, lens):
+    def __init__(self, lens, cut):
         self.lens=lens
+        self.sleeve=getattr(cut.cloth,'sleeve',None)
         self.scale,self.yaw,self.pitch=lens.scale,lens.yaw,lens.pitch
 
     def __call__(self, q):
         # The common seam is entirely on the rigid forearm.
-        return self.lens(R.carry(q,'Sleeves'))
+        q=R.carry(q,'Sleeves')
+        return self.lens(self.sleeve(q) if self.sleeve else q)
 
 
 class _Ink:
@@ -108,7 +110,7 @@ def dress(p, lens, skirt):
     p.fill(11,-135,belt,p.wash(left[3],right[3],[(0.,'#1a1721'),(.63,'#39343c'),(1.,'#16141b')]))
     p.ink(11,-134,belt,'#211b27',1.7,(1.,))
     p.ink(11,-133,front[4],'#b198ae',1.12,(.1,.86,.42,.26))
-    if not lens.yaw:
+    if not lens.yaw or hasattr(p,'held_linen'):
         for j in (-6,6):
             for t in (.26,.69):
                 pt=(1.-t)*q[2,j,:2]+t*q[4,j,:2]
@@ -121,7 +123,7 @@ def finished(p,lens,cut):
         if side*lens.yaw>0.:
             continue
         figure_leg.draw(p,lens,side,11,-190+side*4,pattern=cut.legs)
-        arm=_Sleeve(lens)
+        arm=_Sleeve(lens,cut)
         figure_sleeve.draw_lining(p,arm,side,12,-120)
         figure_hand.draw(p,lens,side,13,-110,pattern=cut.hand)
         figure_sleeve.draw(p,arm,side,14,-100)
@@ -138,21 +140,23 @@ def finished(p,lens,cut):
     figure_view.draw_head(p,lens,ruler=R,locks=cut.locks)
 
 
-def compose(cut,title='全身定尺'):
-    front=Camera((239.,638.),1.218,pitch=3.5)
+def compose(cut,title='全身定尺',*,board=figure.Board):
+    scale=getattr(cut,'plate_scale',1.218)
+    centre=getattr(cut,'plate_x',239.)
+    front=Camera((centre,638.),scale,pitch=3.5)
     turn=Camera((640.,643.),1.16,-29.,4.,2420.)
-    side=Camera((1080.,638.),1.218,90.,3.5)
+    side=Camera((1080.,638.),scale,90.,3.5)
     phases=list(figure.PHASES)
     phases[8]=('关节','踝与足弓','固定原足长和前掌截宽。按足背和承重面之间的厚度，收上脚踝，画出连续弓线。')
     phases[11]=('衣装','白衬、腰封与软褶','白衬环绕至袖下。扣面垂直于当地法线，腰线自然接入垂褶。')
     phases[-1]=('校核','定尺与接缝','含发头高、不含角；同高对齐胸廓、黑色腰封、自由裙边和落地线。')
-    p=figure.Board(phases)
+    p=board(phases)
     p.header('米多岚　／　'+title,'正侧共尺　俯视 3.5°　　中图视距 2420 格')
     for x,i,title in [(184,1,'正面　／　体态'),(546,2,'左转 29°　俯视 4°'),(968,3,'正侧　／　重心')]:
         p.caption(x,i,title)
     floor=front([0.,0.,0.])[1]+3.
     p.rule(0,(35,floor+1),(1244,floor+1),GUIDE,1.15)
-    for z in (819.,691.,654.,583.,542.,359.,253.,76.):
+    for z in getattr(cut,'levels',(819.,691.,654.,583.,542.,359.,253.,76.)):
         y=front([0.,0.,z])[1]
         for a,b in ((36,448),(851,1244)):
             p.rule(0,(a,y),(b,y),'#e5e1e6',.95,(3.,5.4))
@@ -171,10 +175,10 @@ def compose(cut,title='全身定尺'):
         x,y=mark[:2]
         p.ink(21,860,[(x+7,y),(784.,y)],RED,1.,(.18,1.,.6))
         p.label(790,y+6,name,17,RED,start=21)
-    p.label(239,1188,'肩轴 95.20　／　腕心在两侧',16,TEAL,'center',start=21)
+    p.label(centre,1188,'肩轴 95.20　／　腕心在两侧',16,TEAL,'center',start=21)
     p.label(640,1188,'胸廓、骨盆、膝踝共用竖尺',16,TEAL,'center',start=21)
     p.label(1040,1188,'足长 86.55　／　前掌 33.29',16,TEAL,'center',start=21)
-    p.footnote('站姿定尺　／　含发不含角　　水平虚线为四视图原设高度，红线为骨轴。','一格 = 2 毫米',21)
+    p.footnote(getattr(cut,'footnote','站姿定尺　／　含发不含角　　水平虚线为四视图原设高度，红线为骨轴。'),'一格 = 2 毫米',21)
     return p
 
 

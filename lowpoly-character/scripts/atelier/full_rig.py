@@ -111,7 +111,7 @@ def _groups(rig):
             rig.data.collections.remove(group)
 
 
-def _trunk():
+def _trunk(rig):
     def rigid(name,carrier):
         obj=bpy.data.objects[name]
         group=obj.vertex_groups.new(name=carrier)
@@ -128,14 +128,22 @@ def _trunk():
         obj=bpy.data.objects[name]
         a,b=(obj.vertex_groups.new(name=k) for k in carriers)
         ribs=obj.vertex_groups.new(name='Breath') if name!='Neck' else None
+        collar=(obj.vertex_groups.new(name='Chest')
+                if name=='Neck' and rig.get('atelier_edition')==16 else None)
         for v in obj.data.vertices:
             z=v.co.z/SCALE
             k=float(ease(z,low,high))
             # The white pleats and button centres move with the same shirt
             # field. Fade to zero at the fitted belt and the fixed collar.
             rise=float(ease(z,578.,604.)*ease(z,646.,624.)) if ribs else 0.
-            if k<1.:
-                a.add([v.index],1.-k,'REPLACE')
+            # Keep the throat inside the collar stand during the I04 tilt.
+            # Release to the neck, then the head, above the engraved band.
+            turn=float(ease(z,673.,702.)) if collar else 1.
+            if turn<1.:
+                collar.add([v.index],1.-turn,'REPLACE')
+            if k<1. and turn>0.:
+                a.add([v.index],(1.-k)*turn,'REPLACE')
+            k*=turn
             if k>0.:
                 b.add([v.index],k*(1.-rise),'REPLACE')
                 if rise>0.:
@@ -171,6 +179,10 @@ def build(plan):
         rig['portrait_scale']=plan['pattern']['scale']
         if plan.get('kinetic_version'):
             rig['kinetic_version']=plan['kinetic_version']
+        if plan.get('atelier_edition')==16:
+            from hymme16 import HEAD_SCALE
+            rig['atelier_edition']=16
+            rig['portrait_scale']=HEAD_SCALE
     eyes={n:scene.objects[k].matrix_world.translation.copy() for k,n in EYES.items()}
     bpy.ops.object.select_all(action='DESELECT')
     rig.select_set(True)
@@ -205,7 +217,7 @@ def build(plan):
     _groups(rig)
     rig_handles.assign(rig)
     _eyes(rig)
-    _trunk()
+    _trunk(rig)
     for module in modules:
         module.weights(rig,plan)
     shoulder_rig.weights(rig)
@@ -220,6 +232,8 @@ def build(plan):
 
 
 def reset(rig):
+    if rig.get('atelier_edition')==16:
+        bpy.data.objects['Lashes'].data.shape_keys.key_blocks['I00'].value=0.
     for bone in rig.pose.bones:
         bone.matrix_basis=Matrix.Identity(4)
     bpy.context.view_layer.update()
@@ -229,8 +243,15 @@ def act(rig,name,f):
     """Apply one analytic pose without reading values from a preceding frame."""
     bones=rig.pose.bones
     kinetic=rig.get('kinetic_version')==15
-    moving=kinetic and name not in motion_plan.CLIPS
-    if moving:
+    drawing=rig.get('atelier_edition')==16 and name in ('I00','I04')
+    moving=kinetic and not drawing and name not in motion_plan.CLIPS
+    if drawing:
+        import cel16
+        pose=cel16.pose(name)
+        bpy.data.objects['Lashes'].data.shape_keys.key_blocks['I00'].value=float(name=='I00')
+        stride,world,beat=pose['s'],pose['world'],pose['a']
+        hands=dict(zip(('L','R'),cel16.GRIP[name]))
+    elif moving:
         import kinetic15
         pose=kinetic15.frame(name,f)
         stride=pose['s']
@@ -242,6 +263,11 @@ def act(rig,name,f):
         if rig.get('tailor_cloth'):
             import refit14
             refit14.retarget(world,name,f)
+    gaze,blink=beat['gaze'],beat['blink']
+    if rig.get('atelier_edition')==16 and not drawing:
+        import carriage16, life16
+        carriage16.pose(name,f,world)
+        gaze,blink=life16.expression(name,f,world['Head'][:3,:3],gaze)
     for key,m in world.items():
         pb=bones[key]
         parent=pb.parent
@@ -252,7 +278,7 @@ def act(rig,name,f):
         pb.rotation_quaternion=(basis.inverted() @ Matrix(rotation).to_quaternion() @ basis).normalized()
         if key=='Pelvis':
             pb.location=basis.inverted() @ (Vector(beat['p'])*SCALE)
-    yaw,pitch=beat['gaze']
+    yaw,pitch=gaze
     for side,_ in SIDES:
         bones['Eye.'+side].rotation_quaternion=Matrix(motion_plan.rxyz(pitch,0.,yaw)).to_quaternion()
         finger_rig.pose(rig,side,*hands[side])
@@ -263,12 +289,19 @@ def act(rig,name,f):
     ribs=bones['Breath']
     ribs.location=ribs.bone.matrix_local.to_quaternion().inverted() @ (Vector((0.,-.75,.72))*SCALE*pulse)
     ribs.scale=(1.+.007*pulse,1.+.009*pulse,1.+.019*pulse)
-    blink_rig.perform(rig,name,f,beat['blink'])
-    if moving:
-        skirt_rig.stride(rig,name,f,pose)
+    blink_rig.perform(rig,name,f,blink)
+    if moving or drawing:
+        if drawing:
+            for tier,row in zip(('SkirtUpper','SkirtMid','SkirtHem'),cel16.flare(name)):
+                for (sector,_,_),d in zip(skirt_rig._SECTORS,row):
+                    pb=bones[tier+'.'+sector]
+                    pb.location=pb.bone.matrix_local.to_quaternion().inverted()@(Vector(d)*SCALE)
+        else:
+            skirt_rig.stride(rig,name,f,pose)
         bpy.context.view_layer.update()
-        for side,_ in SIDES:
-            leg_rig.pose(rig,side,*stride['feet'][side][:3])
+        for i,(side,_) in enumerate(SIDES):
+            knee=pose['knees'][i] if drawing else None
+            leg_rig.pose(rig,side,*stride['feet'][side][:3],knee=knee)
     else:
         skirt_rig.perform(rig,name,f,*beat['skirt'])
         bpy.context.view_layer.update()
@@ -282,6 +315,12 @@ def act(rig,name,f):
         # Body-relative clearance only. The world-space solver supplies
         # inertia and drag; do not also apply the legacy delayed hair motion.
         hair_rig.pose(rig)
+        if drawing:
+            import cuff_pose16
+            for key,dx in zip(('HairSweep.R','HairTip.R'),cel16.SWEEP[name]):
+                pb=bones[key]
+                pb.location+=pb.bone.matrix_local.to_quaternion().inverted() @ Vector((dx*SCALE,0.,0.))
+            cuff_pose16.assign(rig,name)
         if moving and stride['heading']:
             root=bones['Root']
             basis=root.bone.matrix_local.to_quaternion()

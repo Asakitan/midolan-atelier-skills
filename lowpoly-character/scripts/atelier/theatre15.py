@@ -90,11 +90,15 @@ def stationery(i):
     return page
 
 
-def _floor(page,j,feet):
+INLAY=((128,92,138),(255,246,226))
+
+
+def _floor(page,j,feet,inlay=INLAY,*,take=shot,clock=cue):
+    rim,glint=inlay
     from PIL import Image,ImageDraw
     from gait15 import sample
-    i,f=cue(j)
-    camera=shot(i,f)[0]
+    i,f=clock(j)
+    camera=take(i,f)[0]
     pen=ImageDraw.Draw(page,'RGBA')
     if i in (4,5):
         distance=sample(NAMES[i],f)['distance']
@@ -103,19 +107,19 @@ def _floor(page,j,feet):
             if not -110<u<LEFT+80 or not 840<v<1050:
                 continue
             alpha=int(148*min(1.,max(0.,(u+70)/174.),max(0.,(LEFT-30-u)/140.)))
-            pen.polygon([(x,y+2.) for x,y in shape],fill=(128,92,138,alpha//2))
-            pen.polygon(shape,fill=(255,246,226,alpha))
+            pen.polygon([(x,y+2.) for x,y in shape],fill=(*rim,alpha//2))
+            pen.polygon(shape,fill=(*glint,alpha))
     elif i==6:
         for s in (-1.,1.):
             u,v=xy((134.*s,0.,0.),camera)
-            pen.polygon([(u-24,v),(u,v+3),(u+24,v),(u,v-3)],fill=(255,246,226,189))
+            pen.polygon([(u-24,v),(u,v+3),(u+24,v),(u,v-3)],fill=(*glint,189))
     if i==3:
         # The lower-body inset also shows the floor. Reproject the support
         # centres from the first orthographic floor plane, never the ankle.
         from light15 import lens_basis
         r,d,_=lens_basis(camera[0])
         inv=np.linalg.inv(np.array([r[:2],d[:2]]))
-        side=shot(i,f)[1]
+        side=take(i,f)[1]
         y0,x0=812,LEFT
         edge=np.asarray(page.crop((x0,y0,W,H))).astype('f')
         y,x=np.ogrid[y0:H,:W-LEFT]
@@ -143,10 +147,8 @@ def _floor(page,j,feet):
     page.paste(Image.fromarray(np.clip(strip,0,255).astype('uint8')),(0,y0))
 
 
-def overlay(j,base,feet,left,right):
-    from PIL import Image,ImageDraw
-    page=base.copy()
-    _floor(page,j,feet)
+def _chapters(j,page):
+    from PIL import ImageDraw
     pen=ImageDraw.Draw(page,'RGBA')
     # A seven-part rule makes the first twelve seconds easy to locate.
     span=42
@@ -157,6 +159,14 @@ def overlay(j,base,feet,left,right):
         pen.line((x,46,x+32,46),fill=(247,240,241,178),width=3)
         if k<=active:
             pen.line((x,46,x+int(32*(progress if k==active else 1.)),46),fill=CHERRY,width=3)
+
+
+def overlay(j,base,feet,left,right,*,chapters=True,inlay=INLAY,take=shot,clock=cue):
+    from PIL import Image
+    page=base.copy()
+    _floor(page,j,feet,inlay,take=take,clock=clock)
+    if chapters:
+        _chapters(j,page)
     for raw,origin,w in ((left,0,LEFT),(right,LEFT,W-LEFT)):
         im=Image.open(BytesIO(raw)).convert('RGBA')
         if im.size!=(w,H):

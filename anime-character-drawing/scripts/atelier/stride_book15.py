@@ -126,7 +126,7 @@ def _leg(pose, i):
     hip,knee,ankle = (pose[key][i] for key in ('hips','knees','ankles'))
     thigh = M._transport(k-h,knee-hip)
     shin = M._transport(a-k,ankle-knee)
-    _,pitch,yaw,_ = pose['s']['feet'][side]
+    _,pitch,yaw = pose['s']['feet'][side][:3]
     sole = M.rxyz(x=-pitch,z=yaw)
     toe = M.axis_angle([1.,sign*.27,0.],np.deg2rad(.24*pitch))
     pattern = _pattern()[0][15:]
@@ -142,11 +142,12 @@ def _leg(pose, i):
     return move
 
 
-def _skirt(name, f, pose):
+def _skirt(name, f, pose, cut=None):
     """Interpolate the eight radial supports at their sewn meridians."""
     knees = kinetic15.pelvis_knees(pose)
-    supports = stride_skirt15.panels(name,f,pose['s'],knees)
-    cloth = drape14.design().copy()
+    supports = (cut.cel16.flare(name) if 'name' in pose else
+                stride_skirt15.panels(name,f,pose['s'],knees))
+    cloth = cut.skirt() if cut else drape14.design().copy()
     i,j = np.divmod(np.arange(80),10)
     weights = np.maximum(j-.5,0.)/9.
     curves = _mix(supports[:,i],supports[:,(i+1)%8],weights)
@@ -204,9 +205,11 @@ def _arm(p, view, pose, i, layer):
     upper,lower,hand = [pose['world'][bone+'.'+side] for bone in ('UpperArm','Forearm','Hand')]
     def carrier(raw):
         q = R.carry(raw,'Sleeves')
+        if hasattr(p,'cut'):
+            q = p.cut.sleeve(q)
         return _mix(_move(upper,q),_move(lower,q),ease(raw[...,2],562.,506.))
     sleeve = _view(view,carrier)
-    glove = _view(view,lambda q:_move(hand,q))
+    glove = _view(view,lambda q:_move(hand,p.cut.hand(q) if hasattr(p,'cut') else q))
     figure_sleeve.draw_lining(p,sleeve,sign,12,layer)
     _hand(p,glove,sign,layer+8,_fingers(*pose['a']['arms'][side][-2:],pose['a']['opposition'][side]))
     figure_sleeve.draw(p,sleeve,sign,14,layer+21)
@@ -215,41 +218,56 @@ def _arm(p, view, pose, i, layer):
 def _portrait(p, view, pose):
     """The original face on its own rotating chart; the nape hangs below it."""
     world = pose['world']
-    root = R.portrait(STANDING.sheet([0.,0.,0.]))
+    cut = getattr(p,'cut',None)
+    portrait = getattr(cut,'hymme16',R)
+    root = portrait.portrait(STANDING.sheet([0.,0.,0.]))
     c = view(_move(world['Head'],root))
     virtual = Camera(tuple(c[:2]),view.scale,height=root[2])
-    pens = HeadPens(p,virtual,ruler=R)
+    pens = getattr(p,'head_pens',HeadPens)(p,virtual,ruler=portrait)
     chart = np.array([[1,0,0],[0,0,-1],[0,-1,0]])
-    m = chart@M.rxyz(z=view.yaw)@world['Head'][:3,:3]@chart.T
+    m = chart@M.rxyz(x=view.pitch)@M.rxyz(z=view.yaw)@world['Head'][:3,:3]@chart.T
     yaw,pitch,roll = np.degrees([np.arctan2(-m[2,0],m[2,2]),-np.arcsin(m[2,1]),
                                  np.arctan2(-m[0,1],m[1,1])])
     band = HEAD.band(yaw,pitch,roll)
     def locks(raw, part):
-        q = R.hair(shape(raw.reshape(-1,3),part)).reshape(raw.shape)
-        q = lock_fit15.reshape(part,q)
+        fit = R.portrait if part=='Bangs' else R.hair
+        q = fit(shape(raw.reshape(-1,3),part)).reshape(raw.shape)
+        q = cut.locks(part,q) if cut else lock_fit15.reshape(part,q)
+        return draped(q,part)
+    def draped(q,part):
         moved = _move(world['Head'],q)
-        if part=='HairBack':
+        if part in ('HairBack','HairShell'):
             # A kinematic drawing, not the subsequent inertia solve.
             moved = _mix(q+pose['s']['p'],moved,ease(q[...,2],325.,667.))
+            if 'name' in pose:
+                moved[...,0] += cut.cel16.release(pose['name'],q)
         uv = view(moved)-c
         uv[...,2] *= view.scale
         return uv/pens.zoom
     def hanging(q):
         return locks(q,'HairBack')
     front = abs(yaw)<107.
-    ornaments(pens,band,standing=front)
+    ornaments(pens,band,standing=front,recut=getattr(cut,'portrait_recut',None))
+    shell_pen = (lambda q:locks(q,'HairShell')) if cut else hanging
     if front:
-        skin = visage(pens,band,{'rest':True})
-        hair(pens,band,skin,hanging,temple=lambda q:locks(q,'HairFront'))
+        if 'name' in pose:
+            import hymme_lids16
+            gaze=hymme_lids16.gaze(pose['name'],pose['a']['gaze'],pose['a']['blink'])
+        else:
+            gaze={'rest':True}
+        skin = visage(pens,band,gaze)
+        hair(pens,band,skin,hanging,temple=lambda q:locks(q,'HairFront'),
+             dressed=cut.paper_locks(draped) if cut else None, shell_projection=shell_pen)
         return
     # Looking at the back, the entire crown occludes the bangs and face.
     # Project the rear ribbons in depth order over the shirt and the arms.
-    shell = hanging(shell_sections(n=53))
+    shell = shell_pen(shell_sections(n=53))
     rear = envelope(shell[:,:53],panels=True)
     shade = pens.wash(shell[0,26],shell[9,26],[(0.,'#eeeaf3'),(.6,'#ddd4e5'),(1.,'#9987a4')])
     pens.fill(30,90,rear,shade)
     pens.ink(30,91,rear,'#443b4c',2.1,(.68,.94,.84,.56))
-    paths = [(lock,hanging(sections(lock))) for lock in back_paths(42)]
+    paths = (cut.paper_locks(draped,('HairBack',)) if cut else
+             [(lock,hanging(sections(lock))) for lock in back_paths(42)])
     for j,(lock,q) in enumerate(sorted(paths,key=lambda pair:pair[1][...,2].mean())):
         ribbon(pens,lock,q,92+j*.28,None,standing=True)
 
@@ -261,20 +279,27 @@ def _body(p, view, name, f, pose):
         return _mix(spine,_move(world['Chest'],q),ease(q[...,2],553.,608.))
     shirt = _view(view,torso)
     legs = sorted((0,1),key=lambda i:view(pose['ankles'][i])[2])
+    cut = getattr(p,'cut',None)
+    pattern = cut.stocking(_pattern()[0]) if cut else _pattern()[0]
     for rank,i in enumerate(legs):
-        figure_leg.draw(p,_view(view,_leg(pose,i)),SIDES[i][1],11,-195+rank*11,pattern=_pattern()[0])
-    for i in range(2):
-        front = view(pose['arms'][i,0])[2] >= view(pose['arms'][:,0].mean(0))[2] or abs(view.yaw)<10.
-        _arm(p,view,pose,i,-118 if front else -179)
-    figure_shirt.draw(p,shirt,0,11,-149,cut=pattern15)
-    dress(p,shirt,_skirt(name,f,pose))
-    q = pattern15.throat()[::-1]
+        figure_leg.draw(p,_view(view,_leg(pose,i)),SIDES[i][1],11,-195+rank*11,pattern=pattern)
+    if 'name' in pose:
+        import held_paper16
+        held_paper16.draw(p,view,pose,_fingers)
+    else:
+        for i in range(2):
+            front = view(pose['arms'][i,0])[2] >= view(pose['arms'][:,0].mean(0))[2] or abs(view.yaw)<10.
+            _arm(p,view,pose,i,-118 if front else -179)
+    cloth = cut or pattern15
+    figure_shirt.draw(p,shirt,0,11,-149,cut=cloth)
+    dress(p,shirt,_skirt(name,f,pose,cut))
+    q = cloth.throat()[::-1]
     band = view(_mix(_move(world['Chest'],q),_move(world['Head'],q),ease(q[...,2],656.,695.)))
     edge = envelope(band)
     p.fill(15,-152,edge,p.wash(band[0].mean(0),band[-1].mean(0),
                                 [(0.,'#efcdd0'),(.8,'#fff5f1'),(1.,'#fff6f2')]))
     p.ink(15,-151,edge,'#774750',1.08)
-    figure_shirt.draw_collar(p,shirt,0,15,-87,fit=pattern15.cape)
+    figure_shirt.draw_collar(p,shirt,0,15,-87,fit=cloth.cape)
     _portrait(p,view,pose)
 
 
@@ -404,7 +429,7 @@ def _step(p, data, plant, ticks):
 def _turn(p, data, ticks):
     p.label(35,835,'转步　／　俯视',20,INK,style='serif')
     p.label(1244,834,'外箭头为身体朝向　　实线承重　·　虚线抬脚　·　弧线跟随踝心',16,PENCIL,'right')
-    for x,f in zip(CENTRES,ticks):
+    for x,f in zip(getattr(p,'turn_centres',CENTRES),ticks):
         centre = np.array([x,950.])
         k = 1.08
         a = np.deg2rad(data[f]['s']['heading'])
@@ -449,15 +474,17 @@ def _timing(p, name, plant):
             p.fill(0,21,[(u,y-5),(v,y-5),(v,y+5),(u,y+5)],tone)
 
 
-def study(name):
+def study(name, *, board=Board):
     title,ticks,labels = KEYS[name]
-    data = [kinetic15.frame(name,f) for f in range(121)]
+    pen = getattr(board,'cut',kinetic15)
+    data = [pen.frame(name,f) for f in range(121)]
     plant = np.array([[d['s']['feet'][side][3] for side,_,_ in SIDES] for d in data],bool)
-    p = Board(PHASES)
+    p = board(PHASES)
     view = '正面定机　·　转向 360°' if name=='Turn' else f'随行侧前 {ANGLE:g}°　·　向右行进'
     p.header(f'米多岚　／　{title}',f'{name}　　{view}　　同尺原画')
     p.rule(0,(35,802),(1244,802))
-    for x,f,label in zip(CENTRES,ticks,labels):
+    centres=getattr(p,'turn_centres',CENTRES) if name=='Turn' else CENTRES
+    for x,f,label in zip(centres,ticks,labels):
         _key(p,name,data,x,f,label)
     if name=='Turn':
         _turn(p,data,ticks)
@@ -470,11 +497,11 @@ def study(name):
     return p
 
 
-def draw(out):
+def draw(out, *, board=Board):
     out = Path(out)
     out.mkdir(parents=True,exist_ok=True)
     for name in KEYS:
-        page = study(name)
+        page = study(name,board=board)
         path = out/f'midolan_{name.lower()}.png'
         png(page.svg(),path,page.size,2.5)
         print(path,flush=True)

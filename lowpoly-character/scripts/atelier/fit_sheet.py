@@ -1,6 +1,6 @@
 """Measure the original Midolan turnaround against four neutral lens.camera(full=True) renders.
 
-python -B fit_sheet.py --render DIR --out DIR/midolan_v008_fit
+python -B fit_sheet.py --sheet input/sheet-midolan.jpg --render DIR --out DIR/midolan_v008_fit
 
 One sheet pixel is one construction unit. No fitting to bounds, mirroring,
 independent axis gains or pose adjustments. The PNG is a measuring plate;
@@ -168,7 +168,7 @@ def panel(page, index, name, source, render):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--sheet', type=Path, default=Path('mv/officers/refs/sheet-midolan.jpg'))
+    parser.add_argument('--sheet', type=Path, required=True, help='Original four-view drawing')
     parser.add_argument('--render', type=Path, required=True, help='folder of full-{front,side,back,right}.png')
     parser.add_argument('--out', type=Path, required=True, help='output prefix, without .png or .json')
     args = parser.parse_args()

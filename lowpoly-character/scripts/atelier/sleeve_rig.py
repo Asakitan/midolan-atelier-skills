@@ -133,10 +133,25 @@ def _ease_elbow(rig, side, flex):
             u = delta[i-1]/(delta[i-1]+delta[i])
             secant = old[i-1].lerp(old[i+1], u)
             curve[i] = old[i].lerp(secant, .60*strength)
-    for group, bases, pos, target in zip(span, frames, points, curve):
-        shift = (target-pos)*gain
+    # Ease across the two long chords at a raised elbow. Return the upper
+    # ray to the chest frame so leaning or spinning alone does not fire it.
+    bones = rig.pose.bones
+    chest = bones['Chest']
+    upper = bones['UpperArm.'+side].vector.normalized()
+    fore = bones['Forearm.'+side].vector.normalized()
+    level = (chest.bone.matrix_local @ chest.matrix.inverted()).to_3x3()
+    rise = (level @ upper).normalized().z
+    ease = _smooth((flex-57.)/35.)*_smooth((rise+.80)/.25) if rig.get("atelier_edition")==16 else 0.
+    outward = (upper-fore).normalized()*(SCALE*ease)
+    # Stations 7–15. The paired carriers on 10–12 translate identically.
+    offsets = (.25, .84, .85, -.04, -.38, .15, .75, .94, .40)
+    fullness = (.017, .049, .052, 0., 0., 0., .020, .024, .012)
+    for i, (group, bases, pos, target) in enumerate(zip(span, frames, points, curve)):
+        shift = (target-pos)*gain + outward*offsets[i]
         for pb, base in zip(group, bases):
             pb.location += base.to_quaternion().inverted() @ shift
+            pb.scale.x *= 1.+ease*fullness[i]
+            pb.scale.z *= 1.+ease*fullness[i]
 
 
 def pose(rig):

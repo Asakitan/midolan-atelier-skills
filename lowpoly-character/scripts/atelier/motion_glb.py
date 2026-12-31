@@ -172,6 +172,11 @@ class Motion:
             self.clips[name] = max(float(t.time[-1]) for t in tracks.values())-first
             self.sources[name], self.starts[name], self.tracks[name] = raw, first, tracks
 
+        self.holds = ('I00','I04') if any(
+            node.get('name')=='ArmGuide' and node.get('extras',{}).get('atelier_edition')==16
+            for _,node,_,_ in self.tree) else ()
+        self.takes = tuple(label for label in self.clips if label not in self.holds)
+
     def _skin(self, key):
         skin = self.doc['skins'][key]
         joints = skin['joints']
@@ -453,13 +458,14 @@ def inspect(path, cloth=None):
     if extended and (not kinetic or skeleton['skin_joints'] != 175):
         errors.append('v015: expected ArmGuide.kinetic_version=15 and 175 skin joints')
     reader = None
+    expected+=m.holds
     if m.clips.keys() != set(expected) or (extended and set(m.sources.values()) != set(expected)):
         errors.append(f'Expected {expected}, found {tuple(m.sources.values())}')
     elif extended or cloth is not None:
         from locomotion_read15 import Readback
         reader = Readback(m, rest, Path(cloth) if cloth else _sidecar(path), LOCOMOTION if extended else ())
     neutral = m.vertices('Idle', 0.) if 'Idle' in m.clips else rest
-    clips = {key: _clip_report(m, key, neutral, errors, reader) for key in m.clips}
+    clips = {key: _clip_report(m, key, neutral, errors, reader) for key in m.takes}
     meshes = {name: {k: v for k, v in info.items() if k != 'joints'} for name, info in m.mesh_info.items()}
     report = dict(file=path.name, mesh_instances=len(counts), triangles=sum(counts.values()),
                   skinned_meshes=sum(d['skin'] is not None for d in meshes.values()), meshes=meshes,
@@ -468,6 +474,28 @@ def inspect(path, cloth=None):
                   clips=clips, errors=errors)
     if reader is not None:
         report['kinetics'] = reader.report
+    tagged = any(n.get('name')=='ArmGuide' and n.get('extras',{}).get('atelier_edition')==16
+                 for _,n,_,_ in m.tree)
+    if tagged or path.stem.endswith('_v016'):
+        from ink_check16 import read_ink
+        if not tagged:
+            errors.append('v016: expected ArmGuide.atelier_edition=16')
+        report['holds']={}
+        for label in m.holds:
+            if label not in m.clips:
+                continue
+            duration=m.clips[label]
+            _,weights=m._pose(label,0.)
+            crest=float(weights[m.parts['Lashes'][0]][0]) if m.weights else None
+            fixed=m.vertices(label)
+            delta=max(_max_distance(p,fixed[k]) for t in (.5*duration,duration)
+                      for k,p in m.vertices(label,t).items())
+            if (abs(duration-1./FPS)>1.e-5 or delta>.001 or
+                    crest!=float(label=='I00') or m.starts[label]>1.e-5):
+                errors.append(f'{label}: invalid held pose or eyelid weight')
+            report['holds'][label]=dict(duration_s=duration,crest=crest,max_drift_grids=delta)
+        report['ink'], issues = read_ink(m)
+        errors.extend(issues)
     return report
 
 
@@ -488,8 +516,9 @@ if __name__ == '__main__':
             parser.error('Expected a separate JSON report path')
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(encoded+'\n', encoding='utf8')
+        held=f", {len(report['holds'])} holds" if 'holds' in report else ''
         print(f"{report['mesh_instances']} meshes, {report['triangles']} tris, "
-              f"{len(report['clips'])} clips, {len(report['errors'])} errors: {args.out}")
+              f"{len(report['clips'])} clips{held}, {len(report['errors'])} errors: {args.out}")
         for issue in report['errors']:
             print(issue)
     else:

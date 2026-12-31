@@ -33,8 +33,9 @@ def schedule(path,rig,motion):
     if rig.get('kinetic_version')!=15 and set(motion.clips)==set(CLIPS):
         return CLIPS,{}
     takes=CLIPS+LOCOMOTION
-    if set(motion.clips)!=set(takes):
-        raise ValueError(f'Expected {takes}, found {tuple(motion.clips)}')
+    stills=('I00','I04') if rig.get('atelier_edition')==16 else ()
+    if set(motion.clips)!=set(takes+stills):
+        raise ValueError(f'Expected {takes+stills}, found {tuple(motion.clips)}')
     sidecar=path.with_name(path.stem+'_cloth.json')
     data=json.loads(sidecar.read_text(encoding='utf-8'))
     if data['fps']!=RATE:
@@ -381,6 +382,10 @@ def check(path,dest):
             half='Require support between two planted keys and check penetration on all feet. '
                  'Use the same 0.10 mm tolerance at integer and half frames. '
                  'Half chord XY is a diagnostic of interpolation curvature at the lowest material point, not slip.')
+    if motion.holds:
+        from pose_read16 import read
+        receipt['holds']=read(sys.modules[__name__],scene,graph,motion,blender,exported,mapping)
+        ok=receipt['ok']=ok and receipt['holds']['ok']
     save('_clearance',receipt)
     if not ok:
         raise ValueError('Inspect '+str(prefix)+'_clearance.json')

@@ -70,7 +70,7 @@ def check(path,out):
     result=dict(source=path.name,replay_hz=60,queries_per_time=len(cases),samples=0,
                 seam_mm=0.,problems=[],counts={},
                 scope='Changed inter-part and cloth self pairs only. Both-on is in the clearance report.')
-    for take in motion.clips:
+    for take in motion.takes:
         offsets=np.array(side['moves'][take])
         for tick in range(1,240):
             t=tick*.5

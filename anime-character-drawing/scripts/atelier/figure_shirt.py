@@ -50,6 +50,9 @@ def _orbit(yaw):
 
 def draw(p, project, side, stage, layer, *, cut=None):
     xy, fill, ink = _pens(p, project, stage, layer, None if cut is None else cut.fit)
+    trim = xy
+    if hasattr(cut,'panel'):
+        trim,_,_ = _pens(p, project, stage, layer, cut.panel)
     yaw = project.yaw
     outline = envelope(xy([bodice.section(z) for z in bodice.levels()]))
     garment = p.clip(outline)
@@ -77,6 +80,8 @@ def draw(p, project, side, stage, layer, *, cut=None):
         front &= abs(columns)<=cut.linen_edge(z)[:,None]
     i = np.arange(len(z))
     lo, hi = front.argmax(1), x.shape[1]-1-front[:, ::-1].argmax(1)
+    if hasattr(p,'held_linen'):
+        q,lo,hi=p.held_linen(q,columns,cut.linen_edge(z))
     left, right = q[i, lo, :2], q[i, hi, :2]
     white = _join(left, right)
     fill(1, white, p.wash((left[0]+right[0])*.5, (left[-1]+right[-1])*.5,
@@ -106,7 +111,7 @@ def draw(p, project, side, stage, layer, *, cut=None):
             if k == 6.:
                 # In profile the crest is in front of the edge. Trace the
                 # union of its projected arcs, not the folded-back UV border.
-                folds = xy(leaf(j, UNIT[None, :], UNIT[:, None], s))
+                folds = trim(leaf(j, UNIT[None, :], UNIT[:, None], s))
                 lip = envelope(folds, 1)
                 fill(k, lip, p.wash(folds[0, 0], folds[-1, 0],
                      [(0., FOLD), (.35, WHITE), (.74, WHITE), (1., FOLD)]))
@@ -115,7 +120,7 @@ def draw(p, project, side, stage, layer, *, cut=None):
             crease = .45+.17*SKEW[j]
             tuck = spline([(0, .29), (.73, crease), (.41, crease+.08), (.06, .57), (.34, .94), (0, 1)], 27)
             u, v = np.clip(np.vstack([rim_uv, tuck]), 0., 1.).T
-            panel, pinch = np.split(xy(leaf(j, u, v, s)), [len(rim_uv)])
+            panel, pinch = np.split(trim(leaf(j, u, v, s)), [len(rim_uv)])
             fill(k, panel, WHITE)
             fill(k, pinch, FOLD, clip=p.clip(panel))
             ink(k, panel[7:], '#46394a', .94, (.04, .85, .53, .99, .21))
@@ -123,7 +128,7 @@ def draw(p, project, side, stage, layer, *, cut=None):
 
     # Band, folded return and studs. In profile a disc becomes a sliver;
     # its shank and rolled edge still stand out from the linen.
-    ribbon = xy(bodice.attached(np.array([-7., -6.4, 6.4, 7.])[:, None], bodice.BAND_LEVELS,
+    ribbon = trim(bodice.attached(np.array([-7., -6.4, 6.4, 7.])[:, None], bodice.BAND_LEVELS,
                                 np.array([.55, bodice.BAND, bodice.BAND, .55])[:, None]))
     for j in (0, 2):
         fill(3, _join(ribbon[j], ribbon[j+1]), EDGE)
@@ -172,6 +177,10 @@ def draw_collar(p, project, side, stage, layer, *, fit=None):
         fill(2, flap[[2, 45, 41, 49, 60, 70]], FOLD, clip=p.clip(flap))
         ink(2, flap, width=1.25, pressure=(.48, 1., .73, .63, .54))
 
+    # The bell can have a longer free fall than the shoulder fabric.
+    if hasattr(getattr(p,'cut',None),'jabot'):
+        xy,_,_ = _pens(p, project, stage, layer, p.cut.jabot)
+        return _white_bell16(p, project, xy, fill, ink)
     rings = xy([[rim(r, v) for v in RING] for r in BELL[:7]])
     bell = envelope(rings[:6])
     cut = p.clip(bell)
@@ -206,3 +215,67 @@ def draw_collar(p, project, side, stage, layer, *, fit=None):
         fill(6, xy(knot), INK)
         fill(6, pearl, WHITE)
         fill(6, pearl[[1, 2, 3]], FOLD)
+
+
+def _white_bell16(p, project, xy, fill, ink):
+    """The cone uses linen stations; facing and return use the pre-fall ink chart."""
+    from cape_fit16 import bell
+
+    def sewn(x, y, z):
+        return project(bell(np.column_stack((x, y, z))))[..., :2]
+
+    if abs(project.yaw) > 96.:
+        return
+    rings = xy([[rim(r, v) for v in RING] for r in BELL[:7]])
+    cone = envelope(rings[:6])
+    shade = p.clip(cone)
+    fill(3, cone, WHITE)
+    if abs(project.yaw) >= 80.:
+        ink(3.1, cone, width=1., pressure=(.8, .96, .75))
+        return
+    # Lift the pen across the open return, not along a straight hull chord.
+    up = (rings[6, 16]-rings[6, 48])[[1, 0]]*[-1., 1.]
+    lip = (rings[6, 29]+rings[6, 35])*.5
+    h = ((cone-lip)@up)/((rings[0, 0]-lip)@up)
+    ink(3.1, cone, width=1.04, pressure=np.clip(10.*h-.08, 0., .91))
+    # Draw both sides of the turning lip. The short inner stitches end
+    # on the return, while the long pair carries the white centre band.
+    inside = np.vstack((rings[6, :30], rings[6, 35:]))
+    opening = p.clip(inside)
+    fill(3.2, inside, '#faf9fa')
+    z = np.linspace(645.24, 655., 33)
+    y = np.interp(z, [645.5, 650., 651., 655.], [-41.6, -40., -39.4, -38.7])
+    gap = 3.82-.126*np.clip(z-645.5, 0., 8.7)
+    u = np.linspace(6.1, 14.7, 29)
+    for s in (-1, 1):
+        edge = rings[6, 16:30] if s > 0 else rings[6, 48:34:-1]
+        end = sewn(s*gap[:1], y[:1], z[:1])
+        ink(3.3, np.vstack((edge, end)), width=.76, pressure=(.64, .91, .95))
+        arc = sewn(s*u, -41.63-.0034*u*u, 645.98+.000062*u**4)
+        ink(3.3, arc, width=.54, pressure=(.95, .87, .6, .09), clip=opening)
+        ink(3.4, sewn(s*gap, y, z), width=.68, pressure=(.84, .98, .94), clip=opening)
+        rib = sewn(s*(gap+2.36+.025*(z-649.)), y, z)
+        ink(3.5, rib[3:], width=.55, pressure=(.8, .92, .96, .7), clip=opening)
+    tuck = sewn(-.39+.042*(z-648.), y, z)
+    ink(3.6, tuck[7:], width=.53, pressure=(.01, .67, .87, .55), clip=opening)
+    front = np.r_[48:64, :17]
+    ink(3.7, rings[6, front], width=.84, pressure=(.43, .94, .95, .52))
+    ink(3.8, rings[4, front], width=.59, pressure=(.04, .95, .93, .11), clip=shade)
+
+    # Centre line between the two painted boundaries of the outlined cross.
+    half = [(.76, 612.79), (.76, 609.79), (3.6, 609.79),
+            (3.6, 608.47), (.76, 608.47), (.76, 601.81)]
+    x, z = np.array(half+[(-x, h) for x, h in half[::-1]]+half[:1]).T
+    rows = np.asarray(BELL[4::-1])
+    w, f, b = [np.interp(z, rows[:, 3]+rows[:, 4], c) for c in rows[:, :3].T]
+    cross = xy(np.column_stack((x, f+.5*(b-f)*(1.-np.sqrt(1.-(x/w)**2)), z)))
+    ink(4, cross, width=.72, pressure=(.98,), clip=shade)
+
+    for s in _sides(project.yaw):
+        fill(5, xy(np.asarray(TIE_WING)*[s, 1, 1]), WHITE, clip=shade)
+    fill(5.1, xy(TIE_KNOT), WHITE)
+    x = np.linspace(-6.6, 6.6, 65)
+    h = 678.31-1.21*np.hypot(x, .42)
+    ink(5.2, sewn(x, -35.1-.47*(678.-h), h), width=.73, pressure=(.08, .92, .99, .91, .06))
+    x = x[6:-6]
+    ink(5.3, sewn(x, -38.1+.05*x*x, 675.14-.144*x*x), width=.65, pressure=(.12, .96, .9, .11))

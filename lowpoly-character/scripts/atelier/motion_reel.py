@@ -83,9 +83,30 @@ def plates(scene,folder):
     import lens
     scene.eevee.taa_render_samples=36
     rig=scene.objects['ArmGuide']
+    ink = rig.get('atelier_edition')==16
+    if ink:
+        import bpy
+        import cutout16
+        for key,label in cutout16.NAMES.items():
+            with cutout16.expose(scene,scene.objects[label]):
+                scene.render.filepath=str(folder/(key+'.png'))
+                bpy.ops.render.render(write_still=True)
+        from editorial16 import SHOTS
+        from eyeleaf16 import SHOTS as eyes
+        for name,(f,y,p,c,w,h,pixels) in {**SHOTS,**eyes}.items():
+            scene.frame_set(f)
+            picture(scene,folder/(name+'.png'),(y,p,0.),c,w,h,pixels)
+        from diptych16 import SHOTS as poses
+        from cel16 import CELS,FRAMES
+        for name,(key,y,p,c,w,h,pixels) in poses.items():
+            scene.frame_set(FRAMES[CELS.index(key)])
+            picture(scene,folder/(name+'.png'),(y,p,0.),c,w,h,pixels)
     scene.frame_set(1)
     for view,yaw in (('front',0),('side',-90),('back',-180)):
-        lens.camera((yaw,0,0),full=True,pixels=1800)
+        if ink:
+            lens.camera((yaw,0,0),region=((0.,34.,438.),520.,950.),pixels=1900)
+        else:
+            lens.camera((yaw,0,0),full=True,pixels=1800)
         scene.render.filepath=str(folder/('full-'+view+'.png'))
         import bpy
         bpy.ops.render.render(write_still=True)
@@ -93,6 +114,8 @@ def plates(scene,folder):
         if ob.type=='MESH':
             ob.hide_render=ob.name!='Hands'
     origin=(107.,-26.,399.) if rig.get('tailor_cloth') else (104.,-3.,397.)
+    if ink:
+        origin=np.asarray(rig.data.bones['Hand.L'].tail_local)/.002+[-1.,1.,-3.]
     picture(scene,folder/'rig-hand.png',(-64,0,0),origin,60.,100.,1200)
     for ob in scene.objects:
         if ob.type=='MESH':
@@ -106,9 +129,12 @@ def plates(scene,folder):
         scene.eevee.taa_render_samples=36
     for i,(take,f) in enumerate(zip(clips,frames)):
         scene.frame_set(1+i*PERIOD+f)
-        picture(scene,folder/(take+'.png'),((-13,-5,6,34,59,71,-20)[i],1.,0.),(0.,34.,417.),564.,925.,1776)
+        field=((0.,34.,438.),585.,970.,1940) if ink else ((0.,34.,417.),564.,925.,1776)
+        picture(scene,folder/(take+'.png'),((-13,-5,6,34,59,71,-20)[i],1.,0.),*field)
         if i==0:
             pose,centre,size=(-14.,-4.,0.),(0.,-14.,724.),246.
+            if ink:
+                centre,size=(0.,-14.,747.),312.
         elif i==3:
             pose,centre,size=(49.,5.,0.),(-11.,-10.,152.),356.
         elif take=='Walk':
@@ -135,18 +161,28 @@ def shoot(scene,folder,output,python,keys):
     if kinetic:
         import theatre15
         shadow=theatre15.Shadow(scene)
-    count=theatre15.COUNT if kinetic else COUNT
+        stage=theatre15
+        if scene.objects['ArmGuide'].get('atelier_edition')==16:
+            import theatre16 as stage
+    count=stage.COUNT if kinetic else COUNT
     scratch=folder/'surface.png'
     proc=None
     if not keys:
+        mode='compose15' if kinetic else 'compose'
+        if kinetic and scene.objects['ArmGuide'].get('atelier_edition')==16:
+            mode='compose16'
         proc=subprocess.Popen([python,'-B','-X','utf8',str(Path(__file__).resolve()),
-                               'compose15' if kinetic else 'compose',str(output)],stdin=subprocess.PIPE)
+                               mode,str(output)],stdin=subprocess.PIPE)
     try:
         for j in keys or range(count):
             if kinetic:
-                i,f=theatre15.cue(j)
-                scene.frame_set(1+i*PERIOD+int(f),subframe=f-int(f))
-                cameras=theatre15.shot(i,f)
+                i,f=stage.cue(j)
+                if i<7:
+                    scene.frame_set(1+i*PERIOD+int(f),subframe=f-int(f))
+                else:
+                    from cel16 import FRAMES
+                    scene.frame_set(FRAMES[i-7])
+                cameras=stage.shot(i,f)
             else:
                 i,f=divmod(j,PERIOD)
                 scene.frame_set(j+1)
@@ -220,9 +256,12 @@ def overlay(j,base,feet,left,right):
     return page
 
 
-def compose(output,kinetic=False):
+def compose(output,kinetic=False,*,editorial=False):
     if kinetic:
-        import theatre15 as stage
+        if editorial:
+            import theatre16 as stage
+        else:
+            import theatre15 as stage
         draw,rate,count=stage.overlay,stage.RATE*stage.FACTOR,stage.COUNT
         bases=list(map(stage.stationery,range(len(stage.ORDER))))
         def plate(j):
@@ -261,8 +300,9 @@ def compose(output,kinetic=False):
 
 
 if __name__=='__main__':
-    if len(sys.argv)>1 and sys.argv[1] in ('compose','compose15'):
-        compose(Path(sys.argv[2]),sys.argv[1]=='compose15')
+    if len(sys.argv)>1 and sys.argv[1] in ('compose','compose15','compose16'):
+        mode=sys.argv[1]
+        compose(Path(sys.argv[2]),mode!='compose',editorial=mode=='compose16')
     else:
         import sculpt
         parser=argparse.ArgumentParser()

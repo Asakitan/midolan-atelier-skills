@@ -55,6 +55,7 @@ figure{
   background:radial-gradient(ellipse at 44% 34%,#f4f0f2 0%,#dadeeb 49%,#afb7d0 100%);
   border:1px solid #78718b38;
 }
+body.silver figure{background:radial-gradient(ellipse at 48% 42%,#f5f4f3 0%,#ecebec 52%,#dcdbdf 100%)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}
 figcaption{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#e5e5ee;text-align:center;overflow-wrap:anywhere}
@@ -137,16 +138,23 @@ section{display:grid;gap:var(--gap);padding-top:var(--gap);border-top:1px solid 
 h2{font-size:18px;white-space:nowrap}
 h2 em{margin-right:.6em;font-weight:400}
 .minor{min-height:26px;padding:3px 8px;font-size:12px;color:var(--plum)}
+#cels{grid-template-columns:auto repeat(2,minmax(0,1fr)) auto;align-items:center;color:var(--plum)}
+#cels span{padding-right:4px;letter-spacing:.12em;font:15px var(--serif)}
+#cels [data-cel]::before{content:attr(data-cel);margin-right:.55em;font:italic 14px Georgia,serif;color:var(--wine)}
+#cels button[aria-pressed=true]::before{color:#f6cad3}
+body.still :is(#hairPanel,#fabricPanel,#fitKeys,#shoulderKeys,#handPanel,#trunkPanel,#trunkPanel+.note,#relax,#time,#time+output),
+body.still .player::before{display:none}
+body.still .readout{grid-area:1/2/3/-1;justify-content:flex-start;color:var(--wine);font-size:13px}
 #pose,#digit{--n:5}
 #mode,#framing{--n:4}
 #framing:has([data-id=hair]:not([hidden])){--n:3}
 #framing button{padding-inline:1px}
-#shoulderKeys{--n:2}
+#shoulderKeys,#eyeKeys,#hairKeys{--n:2}
 /* Hidden shortcuts do not reserve columns when changing framing. */
 #fitKeys{display:flex}
 #fitKeys button{flex:1}
-#shoulderKeys button,#fitKeys button,.dynamics button{font-size:13px;color:var(--wine);padding-inline:1px}
-#fitKeys button[aria-pressed=true],.dynamics button[aria-pressed=true]{background:#efe3e6;border-color:#bd8793}
+#shoulderKeys button,#eyeKeys button,#hairKeys button,#fitKeys button,.dynamics button{font-size:13px;color:var(--wine);padding-inline:1px}
+#fitKeys button[aria-pressed=true],#eyeKeys button[aria-pressed=true],#hairKeys button[aria-pressed=true],.dynamics button[aria-pressed=true]{background:#efe3e6;border-color:#bd8793}
 .dynamics{
   display:grid;grid-template-columns:minmax(96px,1.5fr) repeat(2,minmax(0,1fr));gap:6px;
   align-items:center;border-top:1px dotted var(--line);padding-top:5px;
@@ -254,6 +262,43 @@ aside:has(#framing [data-id=hands][aria-pressed=true]) .trunk-hint{display:block
   .dynamics button{font-size:12px}
 }
 @media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+/* The same controls move to one unobstructed margin, never over the picture. */
+#solo{font-size:13px;color:var(--wine);border-color:#d4b7be}
+body.solo main{
+  --button:38px;max-width:none;gap:6px 8px;
+  padding:0 6px max(6px,env(safe-area-inset-bottom));
+  grid-template:"art art art art" minmax(0,1fr) "takes chain player cels" auto
+    / minmax(0,1.22fr) 52px minmax(0,1fr) 188px;
+}
+body.solo :is(header,aside>section:not(:first-child),aside>section:first-child>:not(#cels)){display:none}
+body.solo :is(.viewer,.transport,aside,aside>section:first-child){display:contents}
+body.solo .viewer{container-type:normal}
+body.solo .transport{--bar:var(--button)}
+body.solo figure{grid-area:art;border:0}
+body.solo canvas:focus-visible{outline:1px solid var(--line);outline-offset:-1px}
+body.solo #clip{grid-area:takes}
+body.solo .chain{grid-area:chain;align-self:center}
+body.solo .player{grid-area:player}
+body.solo #cels{grid-area:cels;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+body.solo #cels span,body.solo #cels [data-cel]::before{display:none}
+body.solo #solo{background:transparent}
+@media(max-width:849px){
+  #cels [data-cel]::before{display:none}
+  body.solo main{gap:6px;grid-template-columns:minmax(0,1fr) 52px min(22vw,170px) 152px}
+  body.solo #clip{gap:3px}
+  body.solo .group button{font-size:13px;padding-inline:1px}
+  body.solo .player{grid-template-columns:38px minmax(0,1fr);column-gap:4px}
+  body.solo #time+output,body.solo:not(.still) .readout{display:none}
+  body.solo #play{font-size:0;padding:0}
+  body.solo #play::before{margin:0;vertical-align:middle}
+}
+@media(max-width:640px){
+  body.solo main{
+    grid-template:"art art art" minmax(0,1fr) "takes takes takes" auto
+      "chain player cels" auto / 52px minmax(0,1fr) 152px;
+  }
+}
+@media(max-width:350px){body.solo .readout{display:none}}
 </style>
 </head>
 <body>
@@ -291,7 +336,7 @@ aside:has(#framing [data-id=hands][aria-pressed=true]) .trunk-hint{display:block
         <button id="play" aria-pressed="true">暂停</button>
         <input id="time" type="range" min="0" max="120" step="1" value="0" aria-label="动作帧，拖动暂停并定位原动作">
         <output for="time" aria-label="当前帧 / 总帧" aria-live="off">0 / 120</output>
-        <div class="readout"><span id="manual" hidden role="status">调姿中</span><span>每段 4 秒</span></div>
+        <div class="readout"><span id="manual" hidden role="status">调姿中</span><span id="timing">每段 4 秒</span></div>
       </div>
     </div>
   </div>
@@ -303,6 +348,12 @@ aside:has(#framing [data-id=hands][aria-pressed=true]) .trunk-hint{display:block
         <span id="stride" aria-live="off" hidden></span>
         <button class="minor" id="center">视图归中</button>
       </div>
+      <div id="cels" class="group" role="group" aria-label="立绘姿态" hidden>
+        <span>立绘</span>
+        <button data-cel="I00" aria-label="拢手">拢手</button>
+        <button data-cel="I04" aria-label="侧首">侧首</button>
+        <button id="solo" aria-pressed="false" aria-keyshortcuts="F Escape" title="只看角色 (F)">只看角色</button>
+      </div>
       <div id="framing" class="group" role="group" aria-label="取景范围">
         <button data-id="body" aria-pressed="true">全身</button><button data-id="face">面部</button>
         <button data-id="hair" hidden>发束</button>
@@ -310,6 +361,24 @@ aside:has(#framing [data-id=hands][aria-pressed=true]) .trunk-hint{display:block
         <button data-id="neck">颈颌</button><button data-id="torso">胸腰</button>
         <button data-id="skirt">裙摆</button><button data-id="feet">双脚</button>
       </div>
+      <div id="hairKeys" class="group" role="group" aria-label="发型定格" hidden>
+        <button data-key="locks" title="自然站姿 · F1">正面发型</button>
+        <button data-key="curl" title="比耶 · F306 · 观察侧边发梢">比耶侧发</button>
+        <button data-key="layers" title="封面镜位 · F58 · 画面右侧肩旁的发层">肩侧发层</button>
+        <button data-key="cascade" title="同一时刻 · F58 · 从正背面看整片长发">背面长发</button>
+      </div>
+      <div id="eyeKeys" class="group" role="group" aria-label="眼睑定格" hidden>
+        <button data-key="closed" title="待机 · F31 / 片内 30">闭眼</button>
+        <button data-key="wink" title="比耶 · F306 / 片内 65">眨眼</button>
+      </div>
+      <details id="lidPanel" hidden>
+        <summary>眼睑闭合<small id="lidNote"></small></summary>
+        <div class="sliders">
+          <label>左眼 L<input id="lidL" title="角色左眼，正面时在画面右侧" type="range" min="0" max="100" value="0"><output for="lidL">0%</output></label>
+          <label>右眼 R<input id="lidR" title="角色右眼，正面时在画面左侧" type="range" min="0" max="100" value="0"><output for="lidR">0%</output></label>
+        </div>
+        <button class="minor" id="lidReset">恢复本帧眼睑</button>
+      </details>
       <div id="hairPanel" class="dynamics" role="group" aria-label="发束跟动对照" hidden>
         <label>
           <input id="hair" type="checkbox" checked aria-label="发束跟动" aria-describedby="hairNote">
@@ -407,6 +476,7 @@ aside:has(#framing [data-id=hands][aria-pressed=true]) .trunk-hint{display:block
         </div>
       </details>
       <p class="note">手部特写只显示所选一侧的手和衣袖。调姿时停在第 0 帧，播放、切换动作或拖动进度条可恢复原动作。</p>
+      <p id="celHelp" class="note" hidden>立绘可转面、缩放和切换取景。选择动作后可调姿并查看衣发跟动。</p>
     </section>
 
     <section>

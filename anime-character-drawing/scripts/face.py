@@ -98,7 +98,7 @@ class Face:
     radius: float
     mouth: Mouth
     brow: np.ndarray = None
-    brow_over: tuple = ()
+    brow_over: tuple = ()      # Legacy positional slot only; never grants access to hair.
     brow_width: float = 2.4
     cheek: tuple = (98, 116, 40, 27)     # across, y, half width, half height
     line: str = '241c2b'
@@ -140,13 +140,13 @@ class Face:
         self._mouth(look.mouth or self.mouth)
         for side in (-self.near, self.near):
             self._eye(side, look)
-
-    def over(self, look):
-        """Lashes and brows seen through the hair, drawn last so they cover the hair lines."""
-        for side in (-self.near, self.near):
-            self._eye(side, look, True)
             if self.brow is not None:
                 self._brow(side, look)
+
+    def over(self, look):
+        """Only eye layers with an explicit overlap, never eyebrows."""
+        for side in (-self.near, self.near):
+            self._eye(side, look, True)
 
     def on_band(self, side, points):
         return self.cam(self.band.project(np.asarray(points, float) * [side, 1]))
@@ -237,7 +237,9 @@ class Face:
         points = points[points[:, 2] > self.centre[2]]
         if len(points) >= 2:
             width = self.brow_width * self._visibility(points)
-            self.cel.stroke(points, self.line, width, (.35, 1, .9, .2), (self.part, *self.brow_over), hidden=True)
+            # Keep even short gaps between locks: clip every dab by visible
+            # skin, not by the coarse centreline depth/run-length test.
+            self.cel.stroke(points, self.line, width, (.35, 1, .9, .2), (self.part,), hidden=True)
 
     def _blush(self, side, look):
         x, y, wide, high = self.cheek

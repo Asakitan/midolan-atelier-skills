@@ -122,6 +122,7 @@ def pigment(paint):
             colours[front & (np.hypot(lateral - spot[0], height - spot[2]) < .76)] = paint.INK
         mouth = EYE_HEIGHT - 90 * RATIO
         colours[front & (np.hypot(np.maximum(0., lateral - 2.1), height - mouth) < .44)] = paint.INK
+        paint.eyebrow(colours, lateral, height, front)
 
     def eye_colour(colours, material, horizontal, depth, height, along, vertical):
         across = (np.abs(horizontal) - 28.5) / (RATIO * DISK)

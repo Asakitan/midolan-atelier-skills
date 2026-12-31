@@ -111,7 +111,7 @@ class Readback:
             if data['parents'] != PARENTS:
                 raise ValueError(f'{path}: inconsistent carrier parent map')
             fields += ['travel', 'heading', 'plant']
-        if any(set(data[k]) != motion.clips.keys() for k in fields):
+        if any(set(data[k]) != set(motion.takes) for k in fields):
             raise ValueError(f'{path}: missing or extra sidecar takes')
 
         nodes = motion.doc['nodes']

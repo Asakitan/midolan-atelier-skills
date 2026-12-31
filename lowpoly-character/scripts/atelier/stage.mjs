@@ -18,6 +18,8 @@ const neutral={clip:'Idle',frame:0,play:true,framing:'body',side:'L',pose:'front
   yaw:0,pitch:4,zoom:1,gaze:'rest',mode:'color',ink:true,bones:false,fabric:true,hair:true,
   chain:false,precision:'linked',digit:'Index',inspection:''};
 const state={...neutral};
+// Stills are real GLB takes, but never travel or participate in the seven-take loop.
+const cels=new Map(), still=()=>cels.has(state.clip);
 // Camera targets are XYZ on the same 2 mm standing ruler as the garment
 // plate. Only these shortcuts set a pose; the framing tabs keep playback.
 const windows={
@@ -67,8 +69,9 @@ renderer.setPixelRatio(Math.min(2,Math.max(1.3,devicePixelRatio)));
 const scene=new Scene(), studio=new Group(), camera=new OrthographicCamera(-1,1,1,-1,.01,14);
 const ambient=new AmbientLight(0xfffaff,2.17);
 scene.add(studio,ambient);
-for(const [rgb,position] of [[0xfff8f4,[-2,3,4]],[0xe6e8ff,[3,2,1]],[0xffecf4,[1,3,-4]]]) {
-  const light=new DirectionalLight(rgb);
+const lamps=[0xfff8f4,0xe6e8ff,0xffecf4], paperLamps=[0xfffbf8,0xf6f8ff,0xf5f6ff];
+for(const [i,position] of [[-2,3,4],[3,2,1],[1,3,-4]].entries()) {
+  const light=new DirectionalLight(lamps[i]);
   light.position.set(...position);
   studio.add(light);
 }
@@ -89,6 +92,9 @@ const skinOps=`
 
 // Match the existing turntable's painted edges and visible-only triangle display.
 const pixel={value:0};
+let paperInk=false,solo=false;
+// Separate IDs keep neighbouring cloth silhouettes, e.g. a cuff over a sleeve.
+const openSheets={Collar:1,Cuffs:2,Jabot:3,Skirt:4,Sleeves:5,Torso:6,Placket:7};
 const omitInk=new Set(['EyeLeft','EyeRight','Lashes','HairSilk','Placket']);
 // The same linear inks and sheet-unit widths as the Blender preview.
 const inks={main:new Color(.016,.012,.021),skin:new Color(.094,.036,.054),
@@ -103,10 +109,19 @@ function outline(obj,head) {
   if(obj.isSkinnedMesh) {
     for(const key of ['skinIndex','skinWeight'])raw.setAttribute(key,geometry.attributes[key]);
   }
+  const {ink_color_linear:rgb,ink_width_grid:width}=obj.userData;
+  if(paperInk) {
+    // GLTFLoader lowercases custom semantics. The pressure on a point is
+    // identical on either side of a UV split, just like its joint weights.
+    const pressure=geometry.attributes._ink;
+    if(pressure?.itemSize!==1 || !(width>0) || rgb?.length!==3)
+      throw Error(name+' 缺少墨线参数');
+    raw.setAttribute('pressure',pressure);
+  }
   raw.setIndex(geometry.index);
   const shell=mergeVertices(raw,1e-7);
   shell.computeVertexNormals();
-  if(name==='Head') {
+  if(!paperInk && name==='Head') {
     // Fade across both orbital cups, not across the nasal ridge. Keep
     // the midline in drawing units so it also survives an exact profile.
     const {position:p,normal:n}=shell.attributes,unit=head.sphere_radius_m/205;
@@ -119,20 +134,33 @@ function outline(obj,head) {
       n.setXYZ(i,n.getX(i)*keep,n.getY(i)*keep,n.getZ(i)*keep);
     }
   }
-  const tint=['Head','Neck','Ears'].includes(name)?inks.skin:(name.startsWith('Hair')||name==='Bangs')?inks.hair:
+  const tint=paperInk?new Color().fromArray(rgb):
+    ['Head','Neck','Ears'].includes(name)?inks.skin:(name.startsWith('Hair')||name==='Bangs')?inks.hair:
     ['Hands','Legs','Cuffs','Jabot'].includes(name)?inks.linen:inks.main;
   const ink=new ShaderMaterial({
     side:BackSide,
-    uniforms:{pixel,weight:{value:(widths[name]??.49)*.002},tint:{value:tint}},
+    defines:paperInk?{PAPER_INK:1}:{},
+    uniforms:{pixel,weight:{value:(paperInk?width:widths[name]??.49)*.002},tint:{value:tint}},
     vertexShader:`
       #include <skinning_pars_vertex>
       uniform float pixel, weight;
+      #ifdef PAPER_INK
+        attribute float pressure;
+      #endif
       void main() {
         ${skinOps}
         vec4 p = modelViewMatrix * vec4(transformed, 1.);
         vec3 n = normalMatrix * objectNormal;
-        float width = clamp(weight, .42 * pixel, 1.28 * pixel);
-        width *= .94 + .09 * n.x - .16 * n.y;
+        #ifdef PAPER_INK
+          // One pixel/grid ruler for every pen keeps both sides of a sewn
+          // cuff equal. Scale first; zero-pressure eye masks stay empty.
+          float floorPx = mix(1.28, .96, smoothstep(.0025, .0055, pixel));
+          float density = clamp(.002 / pixel, floorPx, 4.);
+          float width = pixel * min(2.40, 500. * weight * pressure * density);
+        #else
+          float width = clamp(weight, .42 * pixel, 1.28 * pixel);
+          width *= .94 + .09 * n.x - .16 * n.y;
+        #endif
         p.xy += width * n.xy;
         p.z += width * min(n.z, 0.) - .000045;
         gl_Position = projectionMatrix * p;
@@ -279,16 +307,15 @@ function makeSurfaces(head) {
     // Bind bounds are stale once the hand rises into the close-up.
     obj.frustumCulled=false;
     tris+=obj.geometry.index.count/3;
-    if(!omitInk.has(name)) {
+    if(!omitInk.has(name) || (paperInk && name==='Placket')) {
       s.pen=outline(obj,head);
-      if(name==='Collar') {
-        // The hem turns back on itself as the shoulder rises. A back-face
-        // hull alone can ink entire visible triangles of this double-sided
-        // cloth. Mark its depth-passing surface first; retain the outline
-        // only on the silhouette, with ordinary depth testing throughout.
-        Object.assign(color,{stencilWrite:true,stencilRef:1,stencilFunc:AlwaysStencilFunc,
+      const stencilRef=paperInk?openSheets[name]:name==='Collar'?1:0;
+      if(stencilRef) {
+        // Exposed undersides of open cloth are paint, not a black hull.
+        // Keep ordinary depth testing for both the sheet and its outline.
+        Object.assign(color,{stencilWrite:true,stencilRef,stencilFunc:AlwaysStencilFunc,
           stencilZPass:ReplaceStencilOp});
-        Object.assign(s.pen.material,{stencilWrite:true,stencilRef:1,
+        Object.assign(s.pen.material,{stencilWrite:true,stencilRef,
           stencilFunc:NotEqualStencilFunc,stencilWriteMask:0});
         s.pen.renderOrder=1;
       }
@@ -312,7 +339,7 @@ function makeSurfaces(head) {
       const {center,radius}=surface.boundingSphere;
       // Store the neutral glove centre in the moving wrist's local coordinates.
       anchors[side]=anchor('Hand.'+side,center.clone().applyMatrix4(obj.matrixWorld));
-      handSpan=2.72*radius;
+      handSpan=(paperInk?2.42:2.72)*radius;
     }
   }
   for(const side of sides)contacts[side]=contactProbe(side);
@@ -321,9 +348,16 @@ function makeSurfaces(head) {
 }
 
 function showSurfaces() {
-  const clay=state.mode==='clay', levels=clay?[2.25,.43,1.32]:[1.05,.68,1.05];
-  ambient.intensity=clay ? .86 : 2.17;
-  studio.children.forEach((light,i)=>{light.intensity=levels[i];});
+  // Neutral fill and lower directional peaks in the lit view only.
+  // The unlit paint remains an exact reading of the exported base colour.
+  const clay=state.mode==='clay', paper=paperInk && state.mode==='pbr';
+  const levels=clay?[2.25,.43,1.32]:paper?[.41,.21,.11]:[1.05,.68,1.05];
+  ambient.intensity=clay ? .86 : paper ? 2.71 : 2.17;
+  ambient.color.setHex(paper?0xffffff:0xfffaff);
+  studio.children.forEach((light,i)=>{
+    light.color.setHex((paper?paperLamps:lamps)[i]);
+    light.intensity=levels[i];
+  });
   for(const s of meshes.values()) {
     const part=isHand()?s[state.side]:s.full;
     s.obj.visible=!!part;
@@ -359,7 +393,7 @@ function makeGuide() {
   }
   scene.add(group);
   return ()=>{
-    group.visible=state.bones;
+    group.visible=state.bones && !solo;
     if(!group.visible)return;
     let i=0;
     for(const {bone,size,hand} of list) {
@@ -548,6 +582,7 @@ function makeTravel({travel,heading,plant}) {
   const info=$('stride');
   return frame=>{
     const take=state.clip, moving=travelling();
+    if(still()){marks.visible=false;info.hidden=true;return;}
     const tick=Math.floor(frame);
     const read=series=>MathUtils.lerp(series[take][tick],series[take][Math.ceil(frame)],frame-tick);
     const distance=read(travel)*.002;
@@ -557,7 +592,7 @@ function makeTravel({travel,heading,plant}) {
       const [left,right]=plant[take][Math.round(frame)];
       info.title=left?(right?'双脚着地':'左脚支撑'):(right?'右脚支撑':'腾空');
     }
-    marks.visible=moving && (state.framing==='body' || state.framing==='feet') && state.pitch>=0;
+    marks.visible=!solo && moving && (state.framing==='body' || state.framing==='feet') && state.pitch>=0;
     if(!marks.visible)return;
     // A whole three-mark repeat is visually identical. Fade at rest so
     // restarting or chaining takes never teleports a partial interval.
@@ -568,7 +603,35 @@ function makeTravel({travel,heading,plant}) {
   };
 }
 
+// Use the actual GLB local translations at the two ends of the Idle blink.
+// The head carries the whole basis; no gaze or camera vector enters the edit.
+const lids=[];
+const lidEdited=()=>lids.some(l=>l.hold!==null);
+function clearLids(){for(const l of lids)l.hold=null;}
+function bindLids(){
+  const tracks=clips.get('Idle').getClip().tracks;
+  for(const side of sides) {
+    const stops=['Upper','Lower','Inner','Outer'].map(part=>{
+      const bone=bones.get('Lid'+part+'.'+side);
+      const curve=tracks.find(t=>t.name===bone.name+'.position').createInterpolant();
+      const at=t=>new Vector3().fromArray(curve.evaluate(t));
+      return {bone,base:bone.position.clone(),open:at(0),shut:at(inspects.closed[2]/fps)};
+    });
+    const lid={id:'lid'+side,stops,hold:null};
+    lids.push(lid);
+    $(lid.id).oninput=()=>{
+      if(still())return;
+      if(drawn>=0)state.frame=drawn;
+      state.play=false;last=null;
+      lid.hold=Number($(lid.id).value)/100;
+      refresh();
+    };
+  }
+  $('lidReset').onclick=()=>{clearLids();refresh();};
+}
+
 function sample(frame) {
+  for(const lid of lids)for(const s of lid.stops)s.bone.position.copy(s.base);
   // The mixer skips unchanged properties. Restore the previous *unmodified*
   // sample first so repeated seeks, gaze and finger edits never accumulate.
   for(const entry of overrides)entry.bone.quaternion.copy(entry.base);
@@ -581,8 +644,23 @@ function sample(frame) {
   }
   action.time=frame/fps;
   mixer.update(0);
+  for(const {id,hold,stops} of lids) {
+    for(const {bone,base,open,shut} of stops) {
+      base.copy(bone.position);
+      if(hold!==null)bone.position.lerpVectors(open,shut,hold);
+    }
+    if(state.framing==='face') {
+      const {bone,open,shut}=stops[0];
+      const t=bound((bone.position.y-open.y)/(shut.y-open.y),0,1);
+      const pct=Math.round(100*t);
+      // A seek can cancel a drag before the next animation frame. In that
+      // case the numeric output may still match while the thumb is stale.
+      if($(id).valueAsNumber!==pct || $(id).nextElementSibling.value!==pct+'%')
+        readout(id,pct,pct+'%');
+    }
+  }
   nape.position.copy(nape.bone.position);
-  if(!state.fabric || !state.hair)cloth.subtract(state.clip,frame);
+  if(!still() && (!state.fabric || !state.hair))cloth.subtract(state.clip,frame);
   for(const entry of overrides) {
     entry.base.copy(entry.bone.quaternion);
     if(entry.key)editJoint(entry);
@@ -610,6 +688,37 @@ function look(){
   }
 }
 
+// The printed head used a 44.1-grid pupil span; the new one may be larger.
+let portraitGain=1;
+// Bind the paper windows once, in the same 2 mm units as the cutting sheet.
+// Track joint origins, not simulated fabric, so off/on comparisons stay still.
+function bindPaperWindows() {
+  const point=(x,y,z)=>new Vector3(x,z,-y).multiplyScalar(.002);
+  portraitGain=headScale*57/44.1;
+  anchors.face=anchor('Head',pivot.clone().addScaledVector(point(0,33,-4.493),portraitGain));
+  for(const side of sides)
+    anchors['seat'+side]=anchor('Clavicle.'+side,point(side==='L'?54:-54,-5,634));
+  for(const [name,joint,x,y,z,w,h] of [
+    ['neck','Neck',0,-18,687,190,152],['jaw','Neck',0,-22,695,166,120],
+    ['torso','Chest',0,-15,600,204,196],['waist','Spine',0,-18,570,156,150]
+  ]) {
+    windows[name]=[x,y,z,w,h];
+    anchors[name]=anchor(joint,point(x,y,z));
+  }
+  // First closed samples, in clip ticks: 1 + 30 = F31, 241 + 65 = F306.
+  Object.assign(inspects,{closed:['face','Idle',30,2,1],wink:['face','Peace',65,4,-6]});
+  windows.fan=[0,23,574,574,629];
+  // The shoulder leaf uses the portrait lens in editorial16, reframed
+  // without rotating the model. Both cuts share Idle time 57 (F58).
+  windows.layers=[86,58,630,190,218];
+  windows.cascade=[0,94,574,574,629];
+  Object.assign(inspects,{
+    locks:['hair','Idle',0,0,4,'fan'],curl:['hair','Peace',65,3,-4,'fan'],
+    layers:['hair','Idle',57,-5.5,-1,'layers'],cascade:['hair','Idle',57,180,0,'cascade']
+  });
+  Object.assign(gloveAngles,{dorsal:-79,palm:101}); // opposite ends of one axis
+}
+
 // Orbit the lens, never the armature root. Framing follows the head or
 // selected wrist, but uses a constant field size throughout each action.
 const focus=new Vector3(), cuffFocus=new Vector3(), tilt=new Quaternion();
@@ -624,7 +733,16 @@ function project(){
       anchors[state.side](cuffFocus);
       focus.lerp(cuffFocus,.46);
       w=h=Math.max(cuffSpan*1.16,handSpan*1.04);
-    } else w=h=handSpan;
+    } else {
+      if(paperInk) {
+        anchors['cuff'+state.side](cuffFocus);
+        focus.lerp(cuffFocus,.12);
+      }
+      w=h=handSpan;
+    }
+  } else if(paperInk && state.framing==='shoulder') {
+    anchors['seat'+state.side](focus);
+    w=.254;h=.206;
   } else if(state.framing==='shoulder') {
     // Use the original fitting camera in the v012 standing coordinate frame.
     // Keep the entire avatar visible to the depth buffer; this is a crop,
@@ -637,9 +755,25 @@ function project(){
     h=.46+.9*Math.abs(Math.sin(state.pitch*radians));
   } else if(windows[state.framing]) {
     const marker=inspects[state.inspection];
-    const field=windows[marker?.[5]||state.framing];
-    focus.set(field[0],field[2],-field[1]).multiplyScalar(.002);
+    const key=marker?.[5]||state.framing,field=windows[key];
+    if(anchors[key])anchors[key](focus);
+    else focus.set(field[0],field[2],-field[1]).multiplyScalar(.002);
     w=field[3]*.002;h=field[4]*.002;
+  } else if(paperInk && state.framing==='face') {
+    anchors.face(focus);
+    const yaw=state.yaw*radians, front=MathUtils.smoothstep(Math.cos(yaw),.90,1);
+    const wave=state.clip==='Wave';
+    w=.544*portraitGain+(wave ? .088*front : 0);
+    h=(.476+.24*Math.abs(Math.sin(state.pitch*radians)))*portraitGain;
+    if(wave || state.clip==='Peace') {
+      // Lead the raised glove without following every little wrist flick.
+      // Ease out of the two-subject shot when the user orbits to profile.
+      anchors[wave?'R':'L'](cuffFocus);
+      const lift=MathUtils.smoothstep(cuffFocus.y-focus.y,-.53,-.166);
+      const shift=(wave?-.126:.038)*lift*front;
+      focus.x+=shift*Math.cos(yaw);
+      focus.z+=shift*Math.sin(yaw);
+    }
   } else if(state.framing==='face') {
     anchors.face(focus);
     const yaw=Math.sin(state.yaw*radians),pitch=Math.sin(state.pitch*radians);
@@ -648,9 +782,10 @@ function project(){
     w=(.54+.14*yaw*yaw)*headScale;
     h=(.565+.12*Math.abs(pitch))*headScale;
   } else {
-    focus.set(0,.845,-.058);
+    focus.set(0,paperInk?.874:.845,-.058);
     // At a narrow aspect Wave reaches 0.616 m from the turn axis.
-    w=1.36;h=1.84;
+    w=paperInk?(still()?1.01:1.26):1.36;
+    h=paperInk?1.944:1.84;
   }
   const span=Math.max(h,w/ratio), height=span/state.zoom, width=height*ratio;
   dx+=pan.x*span*ratio;dy-=pan.y*span;
@@ -711,6 +846,9 @@ function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
   ratio=w/h;
+  // Integer supersampling resolves the sub-pixel iris, angled seams and
+  // light outlines in the full figure. Cap large canvases to 6 MP.
+  if(paperInk)renderer.setPixelRatio(Math.max(1,Math.min(2,Math.sqrt(6000000/(w*h)))));
   renderer.setSize(w,h,false);
   redraw();
 }
@@ -719,7 +857,7 @@ const groups=['clip','framing','pose','side','mode','gaze','precision','digit'];
 function pressed(id){
   for(const b of $(id).querySelectorAll('[data-id]')){
     b.setAttribute('aria-pressed',String(b.dataset.id===state[id]));
-    if(id==='gaze')b.disabled=isHand();
+    if(id==='gaze')b.disabled=isHand() || still();
   }
 }
 function fitMarkers() {
@@ -729,11 +867,12 @@ function fitMarkers() {
   let fabricNote='定格后开关对比',hairNote='观察发尾回摆';
   for(const b of document.querySelectorAll('[data-key]')){
     const key=b.dataset.key, fabric=Object.hasOwn(clothViews,key);
-    if(fabric && !inspects[key])continue;
     const glove=Object.hasOwn(gloveAngles,key);
+    if(!glove && !inspects[key])continue;
     const [view,take,f,yaw,pitch]=glove?['hands',state.clip,0,gloveYaw(key),0]:inspects[key];
     b.hidden=!fabric && view!==state.framing;
     const active=state.inspection===key && !state.play && state.clip===take &&
+      (view!=='face' || !lidEdited()) &&
       state.frame===f && state.yaw===yaw && state.pitch===pitch &&
       (glove || (!bodyEdited() && !sides.some(handEdited)));
     b.setAttribute('aria-pressed',String(active));
@@ -750,7 +889,7 @@ function readView(){
   $('pitch').max=pitchMax();
   fitMarkers();
   for(const key of ['yaw','pitch']){
-    const angle=Math.round(state[key]);
+    const angle=still() || state.inspection==='layers'?Number(state[key].toFixed(1)):Math.round(state[key]);
     readout(key,angle,angle+'°');
   }
   readout('zoom',state.zoom,Math.round(state.zoom*100)+'%');
@@ -760,6 +899,17 @@ function readView(){
 const handEdited=side=>controls.some(k=>edits[side][k] || fine[side][k]?.some(Boolean));
 const bodyEdited=()=>postureKeys.some(k=>posture[k]);
 function refresh(){
+  if(cels.size) {
+    const fixed=still();
+    document.body.classList.toggle('still',fixed);
+    $('celHelp').hidden=!fixed;
+    $('chain').disabled=$('time').disabled=fixed;
+    $('play').title=fixed?'从待机开始顺播七段动作':'';
+    $('yaw').step=$('pitch').step=fixed || state.inspection==='layers'?'.1':'1';
+    $('timing').textContent=fixed?'立绘  /  '+state.clip:'每段 4 秒';
+    for(const b of $('cels').querySelectorAll('[data-cel]'))
+      b.setAttribute('aria-pressed',String(state.clip===b.dataset.cel));
+  }
   for(const k of groups)if(k!=='pose')pressed(k);
   $('play').textContent=state.play?'暂停':'播放';
   $('play').setAttribute('aria-pressed',String(state.play));
@@ -769,11 +919,18 @@ function refresh(){
   $('chain').checked=state.chain;
   if(cloth)$('fabric').checked=state.fabric;
   if(gait)$('hair').checked=state.hair;
+  $('hairKeys').hidden=!paperInk || state.framing!=='hair';
+  $('lidPanel').hidden=$('eyeKeys').hidden=!paperInk || state.framing!=='face';
+  if(lids.length) {
+    for(const lid of lids)$(lid.id).disabled=still();
+    $('lidNote').textContent=still()?'立绘锁定 · 可切至眨眼':'拖动暂停，换帧还原';
+    $('lidReset').disabled=!lidEdited();
+  }
   $('shoulderKeys').hidden=state.framing!=='shoulder';
   $('linkedPanel').hidden=state.precision!=='linked';
   $('jointPanel').hidden=state.precision!=='joint';
   const local=fine[state.side][state.digit]||[0,0,0];
-  $('manual').hidden=!bodyEdited() && !sides.some(handEdited);
+  $('manual').hidden=!bodyEdited() && !sides.some(handEdited) && !lidEdited();
   $('contact').hidden=!limited;
   if(limited)$('contact').textContent=limited+'，保留上次角度';
   $('postureReset').disabled=!bodyEdited();
@@ -814,17 +971,30 @@ function center(){
   autoHand=isHand();
   setPose('front');
   automaticLens=Boolean(gait) && state.framing==='body';
+  if(still() && state.framing!=='hair') {
+    autoHand=false;state.pose='';
+    [state.yaw,state.pitch]=cels.get(state.clip);
+    return;
+  }
   takeLens();
   if(state.framing==='hair') {
     state.pose='';state.yaw=-148;state.pitch=3;
   } else if(state.framing==='feet' && travelling()) {
     state.pose='';state.yaw=62;state.pitch=6;
   }
+  if(paperInk && isHand())state.pitch=-4;
   orientHand(bodyEdited() || sides.some(handEdited));
 }
 function clearHand(side){edits[side]={};fine[side]={};limited=false;}
 function clearPosture(){for(const key of postureKeys)posture[key]=0;}
-function clearEdits(){sides.forEach(clearHand);clearPosture();}
+function clearEdits(){sides.forEach(clearHand);clearPosture();clearLids();}
+function showCel(id) {
+  clearEdits();
+  Object.assign(state,{clip:id,framing:'body',gaze:'rest',frame:0,play:false,chain:false});
+  last=null;
+  $('handPanel').open=$('trunkPanel').open=false;
+  center();refresh();
+}
 function select(k,id){
   limited=false;
   state[k]=id;
@@ -834,7 +1004,7 @@ function select(k,id){
     chooseClip(id);
     if(isHand())center();
   }
-  if(k==='framing' && isHand()) {
+  if(k==='framing' && isHand() && !still()) {
     $('handPanel').open=true;
     $('trunkPanel').open=false;
   }
@@ -849,6 +1019,10 @@ function seek(frame){
   clearEdits();orientHand();refresh();
 }
 function togglePlay(){
+  if(still()) {
+    state.chain=true;
+    return select('clip','Idle');
+  }
   if(!state.play) {
     clearEdits();
     orientHand();
@@ -858,6 +1032,7 @@ function togglePlay(){
   refresh();
 }
 function manual(){
+  clearLids();
   state.play=false;state.frame=0;last=null;limited=false;
   orientHand(true);
 }
@@ -894,6 +1069,7 @@ const gloveYaw=key=>gloveAngles[key]*(state.side==='L'?1:-1);
 function fitKey(key) {
   if(Object.hasOwn(gloveAngles,key)) {
     // Isolate the selected arm in the reference pose without clearing edits.
+    clearLids();
     state.framing='hands';state.inspection=key;
     state.frame=0;state.play=false;last=null;autoHand=false;
     state.pose='';state.yaw=gloveYaw(key);state.pitch=0;
@@ -908,8 +1084,30 @@ function fitKey(key) {
   state.inspection=key;
   state.pose=yaw===0 && pitch===0?'front':'';
   state.yaw=yaw;state.pitch=pitch;
+  if(view==='face'){state.gaze='rest';state.zoom=2;}
+  if(view==='hair' && paperInk)state.gaze='rest';
   seek(f);
 }
+function bindSolo() {
+  const button=$('solo');
+  function toggle(){
+    solo=!solo;
+    document.body.classList.toggle('solo',solo);
+    button.setAttribute('aria-pressed',String(solo));
+    button.textContent=solo?'返回':'只看角色';
+    button.title=solo?'返回调节 (F / Esc)':'只看角色 (F)';
+    (solo?canvas:button).focus({preventScroll:true});
+    // ResizeObserver handles the new field; keep the pose, orbit and clock.
+    redraw();
+  }
+  button.onclick=toggle;
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey)return;
+    if(e.key.toLowerCase()!=='f' && !(solo && e.key==='Escape'))return;
+    e.preventDefault();toggle();
+  });
+}
+
 function bindUI(){
   if(gait) {
     for(const b of $('clip').querySelectorAll('[data-id]'))b.hidden=false;
@@ -922,7 +1120,7 @@ function bindUI(){
     $('fabric').onchange=()=>{state.fabric=$('fabric').checked;redraw();};
   }
   for(const button of document.querySelectorAll('[data-key]')){
-    if(Object.hasOwn(clothViews,button.dataset.key) && !inspects[button.dataset.key])continue;
+    if(!inspects[button.dataset.key] && !Object.hasOwn(gloveAngles,button.dataset.key))continue;
     button.onclick=()=>fitKey(button.dataset.key);
   }
   for(const button of $('shoulderKeys').querySelectorAll('button')){
@@ -1071,7 +1269,24 @@ function bindPointer(){
   };
 }
 
+function openTake() {
+  const key=location.hash.slice(1);
+  if(cels.has(key||'I04'))return showCel(key||'I04');
+  if(gait && (!key || Object.hasOwn(locomotion,key))) {
+    Object.assign(state,{framing:'body',inspection:'',chain:!key});
+    automaticLens=true;resetView();
+    if(key==='turn')$('trunkPanel').open=false;
+    select('clip',locomotion[key]||'Walk');
+  } else if(key==='wave')shoulderKey('Wave',39);
+  else if(key==='peace')shoulderKey('Peace',62);
+  else if(Object.hasOwn(inspects,key) || Object.hasOwn(gloveAngles,key)) {
+    if(still())chooseClip('Idle');
+    fitKey(key);
+  } else refresh();
+}
+
 function finish(gltf,clothData) {
+  let views;
   model=gltf.scene;
   scene.add(model);
   model.updateMatrixWorld(true);
@@ -1079,37 +1294,39 @@ function finish(gltf,clothData) {
   // Head entries. Use the original glTF names in separate dictionaries.
   model.traverse(obj=>{
     const name=obj.userData.name;
+    if(obj.userData.atelier_edition===16)paperInk=true;
+    if(name==='ArmGuide')views=obj.userData.cel_views;
     if(obj.isBone)bones.set(name,obj);
     if(obj.isMesh)meshes.set(name,{obj});
   });
+  if(paperInk)document.body.classList.add('silver');
   const head=meshes.get('Head').obj.userData;
   pivot=new Vector3().fromArray(head.cranium_origin_m);
   headScale=head.sphere_radius_m/(205*57/176*.002);
-  anchors.face=anchor('Head',pivot);
+  if(paperInk)bindPaperWindows();
+  else anchors.face=anchor('Head',pivot);
   makeSurfaces(head);
   guide=makeGuide();
   bindControls();
   mixer=new AnimationMixer(model);
   for(const clip of gltf.animations)clips.set(clip.name,mixer.clipAction(clip));
+  if(paperInk)bindLids();
   if(clips.has('Walk')) {
     sequence.push(...Object.values(locomotion));
     gait=makeTravel(clothData);
   }
   if(clothData)cloth=bindCloth(clothData);
+  if(paperInk && (views || clips.has('I00') || clips.has('I04'))) {
+    if(!clips.has('I00') || !clips.has('I04') || views?.length!==4 || !views.every(Number.isFinite))
+      throw Error('立绘姿态或参考视角不完整');
+    cels.set('I00',views.slice(0,2));cels.set('I04',views.slice(2));
+    $('cels').hidden=false;
+    for(const b of $('cels').querySelectorAll('[data-cel]'))b.onclick=()=>showCel(b.dataset.cel);
+    bindSolo();
+    window.addEventListener('hashchange',openTake);
+  }
   bindUI();
-  const key=location.hash.slice(1);
-  if(gait && (!key || Object.hasOwn(locomotion,key))) {
-    // Start the new triptych on a three-quarter view. An explicit clip
-    // link loops just that motion. Turn is viewed from a stationary lens.
-    state.clip=locomotion[key]||'Walk';
-    state.chain=!key;
-    automaticLens=true;takeLens();
-    if(key==='turn')$('trunkPanel').open=false;
-    refresh();
-  } else if(key==='wave')shoulderKey('Wave',39);
-  else if(key==='peace')shoulderKey('Peace',62);
-  else if(Object.hasOwn(inspects,key) || Object.hasOwn(gloveAngles,key))fitKey(key);
-  else refresh();
+  openTake();
   resize();
   new ResizeObserver(resize).observe(canvas);
   waiting.hidden=true;

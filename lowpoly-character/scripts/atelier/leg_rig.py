@@ -87,7 +87,7 @@ def _solve(rest, hip, ankle):
             swing @ Quaternion(axis, lower - atan2(rise, reach - run)))
 
 
-def pose(rig, side, offset=(0., 0., 0.), pitch=0., yaw=0.):
+def pose(rig, side, offset=(0., 0., 0.), pitch=0., yaw=0., *, knee=None):
     """After updating Pelvis: ankle offset in world grids, toe-up in degrees."""
     pelvis = rig.pose.bones['Pelvis']
     chain = [rig.pose.bones[link + '.' + side] for link in LINKS]
@@ -96,13 +96,24 @@ def pose(rig, side, offset=(0., 0., 0.), pitch=0., yaw=0.):
     origin = np.array(pelvis.bone.head_local[:]) / SCALE
     hip = np.array(pelvis.head[:]) / SCALE + np.array(parent.to_matrix()) @ (rest[0] - origin)
     bind = [pb.bone.matrix_local.to_quaternion() for pb in chain]
-    for pb, rot in zip(chain, angles(side,bind,rest,parent,hip,offset,pitch,yaw)):
+    for pb, rot in zip(chain, angles(side,bind,rest,parent,hip,offset,pitch,yaw,knee=knee)):
         pb.rotation_quaternion=rot
 
 
-def angles(side, bind, rest, parent, hip, offset, pitch, yaw):
+def angles(side, bind, rest, parent, hip, offset, pitch, yaw, *, knee=None):
     """Identical local chain for integer and sub-frame support solves."""
-    thigh, shin = _solve(rest, hip, rest[2] + offset)
+    ankle = rest[2] + offset
+    if knee is None:
+        thigh, shin = _solve(rest, hip, ankle)
+    else:
+        # Still poses rotate the pole on the two-link circle. Carry each
+        # segment with minimum twist, matching stride_book15._leg.
+        a, b = np.diff(rest,axis=0)
+        if (abs(np.linalg.norm(knee-hip)-np.linalg.norm(a))>.001 or
+                abs(np.linalg.norm(ankle-knee)-np.linalg.norm(b))>.001):
+            raise ValueError(f'{side} knee must preserve the two standing link lengths')
+        thigh = Vector(a).rotation_difference(Vector(knee-hip))
+        shin = Vector(b).rotation_difference(Vector(ankle-knee))
     foot = Quaternion((-1., 0., 0.), radians(pitch))
     if yaw:
         foot = Quaternion((0., 0., 1.), radians(yaw)) @ foot

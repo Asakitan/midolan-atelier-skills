@@ -3,6 +3,7 @@
 blender -b neutral.blend -P perform.py -- bake plan.json output/midolan_v013.blend
 blender -b neutral.blend -P perform.py -- refit plan.json output/midolan_v014.blend
 blender -b neutral.blend -P perform.py -- kinetic plan.json output/midolan_v015.blend
+blender -b neutral.blend -P perform.py -- atelier plan.json output/midolan_v016.blend
 blender -b output/midolan_v013.blend -P perform.py -- export output/midolan_v013.glb
 """
 import argparse
@@ -76,6 +77,10 @@ def sample(rig,ledger=None):
 
 def actions(scene,rig,ledger=None):
     names,data=sample(rig,ledger)
+    stills=rig.get('atelier_edition')==16
+    if stills:
+        import pose_key16
+        poses=pose_key16.sample(rig)
     if ledger is not None:
         if rig.get('kinetic_version')==15:
             import dynamics15 as cloth_motion
@@ -129,6 +134,8 @@ def actions(scene,rig,ledger=None):
         strip.blend_type='REPLACE'
         strip.extrapolation='NOTHING'
         scene.timeline_markers.new(clip,frame=t)
+    if stills:
+        pose_key16.bind(scene,rig,poses)
     scene.render.fps=RATE
     scene.render.fps_base=1.
     scene.frame_start=1
@@ -201,6 +208,8 @@ IK_Arm.R、IK_Leg.L 或 IK_Leg.R 从 0 调到 1。物体模式 G 移动方框腕
         synopsis=synopsis.replace('切换 Animation','''481–600  Walk   走路    601–720  Run   跑步    721–840  Turn   转身
 走、跑随行原地播放，转身由 Root 真转一圈。里程与支撑帧在 Midolan · cloth guides.json。
 切换 Animation''')
+    if rig.get('atelier_edition')==16:
+        guide.write('v016 · 银发与墨衣\n按原画调整站姿双臂、裙弧、发束和眼神。\n常规播放区间外：在当前帧输入 842 看 I00 拢手，844 看 I04 侧首。\n两张定格各占一个帧间隔，存为姿势资产。I00 另有同名白睑形态键。\n大纲视图展开「米多岚 · 立绘镜位」，选相应镜头，Ctrl+小键盘 0 设为场景相机。\n透明画布：I00 为 2496 × 3648，I04 为 3111 × 4548；相机自定义属性里也可查看画幅与帧。\n每个轮廓的笔压保存在 Contour 顶点组，关闭 Outline 不会影响蒙皮。\n\n')
     guide.write(synopsis)
     if rig.get('tailor_cloth'):
         guide.write(('\n衣料与头发' if kinetic else '\nv014 · 已计算衣料')+"""
@@ -234,6 +243,9 @@ def save(scene,rig,out,*,refit=None):
             surface14.paint(scene,refit,pixels)
     count=cloth_dye.dress(scene.objects['Sleeves'],folder/'Midolan_BaseColor.png',finish=finish)
     print('SLEEVE DYE',count,'texels')
+    if rig.get('atelier_edition')==16:
+        import matte16
+        matte16.pack_map(folder/'Midolan_Roughness.png')
     for im in bpy.data.images:
         if not im.name.startswith('Midolan_'):
             continue
@@ -250,7 +262,12 @@ def save(scene,rig,out,*,refit=None):
     rig.show_in_front=True
     rig.data.display_type='STICK'
     lens.settings(final=True)
-    lens.camera((0.,0.,0.),region=((0.,0.,417.),552.,930.),pixels=1800)
+    if rig.get('atelier_edition')==16:
+        import cutout16
+        lens.camera((0.,0.,0.),region=((0.,0.,437.),584.,974.),pixels=1948)
+        cutout16.install(scene)
+    else:
+        lens.camera((0.,0.,0.),region=((0.,0.,417.),552.,930.),pixels=1800)
     bpy.context.preferences.filepaths.save_version=0
     bpy.context.view_layer.objects.active=rig
     bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True,relative_remap=False)
@@ -267,8 +284,15 @@ def export(scene,rig,out):
     bpy.ops.object.select_all(action='DESELECT')
     ad=rig.animation_data
     ad.action=None
+    stills=rig.get('atelier_edition')==16
+    if stills:
+        import pose_key16
+        pose_key16.prepare(scene)
     for track in ad.nla_tracks:
         track.mute=True
+        if stills and track.name in pose_key16.cel16.CELS:
+            pose_key16.rebase(track.strips[0])
+            continue
         strip=track.strips[0]
         strip.frame_start=1.
         strip.frame_end=PERIOD+1.
@@ -292,6 +316,9 @@ def export(scene,rig,out):
             ob['cranium_origin_m']=[x,z,-y]
         if ob.name in full_rig.EYES:
             ob['neutral_axis']=[0.,0.,1.]
+        if rig.get('atelier_edition')==16:
+            import contour16
+            contour16.export_ink(ob)
         for mod in list(ob.modifiers):
             if mod.type!='ARMATURE':
                 ob.modifiers.remove(mod)
@@ -304,6 +331,7 @@ def export(scene,rig,out):
     out.parent.mkdir(parents=True,exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',
          use_selection=True,export_yup=True,export_extras=True,export_apply=False,
+         export_attributes=rig.get('atelier_edition')==16,
          export_materials='EXPORT',export_skins=True,export_cameras=False,export_lights=False,
          export_current_frame=False,export_animations=True,export_animation_mode='NLA_TRACKS',
          export_frame_range=True,export_frame_step=1,export_anim_slide_to_zero=True,
@@ -319,12 +347,12 @@ def export(scene,rig,out):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('task',choices=('bake','refit','kinetic','export'))
+    parser.add_argument('task',choices=('bake','refit','kinetic','atelier','export'))
     parser.add_argument('path',type=Path)
     parser.add_argument('out',type=Path,nargs='?')
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
     scene=bpy.context.scene
-    if args.task in ('bake','refit','kinetic'):
+    if args.task in ('bake','refit','kinetic','atelier'):
         if not args.out:
             parser.error('Provide the standing plan and a new Blender path')
         plan=read_plan(args.path)
@@ -334,13 +362,16 @@ if __name__=='__main__':
         elif args.task=='kinetic':
             import refit15
             plan=refit15.fit(scene,plan)
+        elif args.task=='atelier':
+            import refit16
+            plan=refit16.fit(scene,plan)
         fitted=full_rig.build(plan)
         ledger={} if args.task!='bake' else None
         actions(scene,fitted,ledger)
         pose_ik.install(fitted)
         save(scene,fitted,args.out.resolve(),refit=plan if args.task!='bake' else None)
         if ledger is not None:
-            if args.task=='kinetic':
+            if args.task in ('kinetic','atelier'):
                 import dynamics15 as cloth_motion
             else:
                 import cloth_motion

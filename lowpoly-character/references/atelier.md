@@ -1,5 +1,9 @@
 # 从原画参数到可编辑三维
 
+**眉线与刘海**：眉色只烘在 `Head` 的皮肤。核对刘海可见和隐藏两种状态，再从正面、斜侧和闭眼镜位确认发缝里有眉、发束上无眉，不能把眉线烘进 `Bangs` 来代替遮挡。见[可见性与成品核对](ink.md)。
+
+**原画平涂与双定格**走[双立绘与墨线实装](ink.md)。米多岚 v016 保留七段动作，另加可绕看的 `I00` 与 `I04`。输入为同版纸样和 v012 中性源，不在有骨骼动作的文件上重复叠加。
+
 **需要走跑转身或头发动力**时改走[衣发与步态联动](kinetics.md)的七段流程。米多岚用 `perform.py -- kinetic` 读取新版画板，沿用原六骨站姿，不在已绑定成品上重新叠骨。
 
 **修身与衣料动态**按[四视图定尺与布料求解](tailoring.md)走 `perform.py -- refit`。六骨原件与新版绘画单是输入，重算文本在 Blender 内，不依赖外置缓存；离线开关依赖同版 `_cloth.json` 完成打包，运行时只须 HTML。
@@ -158,7 +162,7 @@ python -B -X utf8 "$a/draw.py" --out $d --stem midolan_front --pose 0 0 0 --rest
 & $b --factory-startup -b --python-exit-code 1 -P "$s/sculpt.py" -- paint "$w/color" --size 4096 --plan "$d/midolan_plan.json"
 & $b --factory-startup -b "$w/color/atelier.blend" --python-exit-code 1 -P "$s/release.py" -- study "$w/views"
 & $b --factory-startup -b "$base.blend" --python-exit-code 1 -P "$s/release.py" -- baseline "$w/base"
-python -B -X utf8 "$s/fit_sheet.py" --render "$w/color" --out "${stem}_fit"
+python -B -X utf8 "$s/fit_sheet.py" --sheet input/sheet-midolan.jpg --render "$w/color" --out "${stem}_fit"
 & $b --factory-startup -b "$w/color/atelier.blend" --python-exit-code 1 -P "$s/release.py" -- deliver $o $v
 & $b --factory-startup -b "$stem.blend" --python-exit-code 1 -P "$s/release.py" -- paper "$w/views" "$d/midolan_plan.json"
 & $b --factory-startup -b "$base.blend" --python-exit-code 1 -P "$s/topology_source.py" -- --out "$w/previous-cage.json"
