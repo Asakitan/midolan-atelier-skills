@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f7">
+<title>米多岚角色画室 · 3D 预览</title>
+<meta name="description" content="旋转米多岚、发电机、日寄郁的三维模型，切换镜头、动作、视线与表情。">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="atelier.css">
+<script defer src="viewer.js"></script>
+</head>
+<body data-person="midolan">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.8 2.4C12 12.7 12 13 12 14M12 17h.01"/></symbol>
+ <symbol id="i-enter" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+ <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></symbol>
+ <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M12 19c-6 0-10-2.4-10-6s4.6-5 7-5.7M12 16l3 3-3 3m4-14c3 .7 6 2.5 6 5q0 3-3.4 4.5"/><path d="M12 2v10"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 13 8-13 8z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 5H10v14H6.5zm7.5 0h3.5v14H14z"/></symbol>
+ <symbol id="i-loop" viewBox="0 0 24 24"><path d="m15 2 4 4-4 4M4 13V9a3 3 0 0 1 3-3h12M9 22l-4-4 4-4m11-3v4a3 3 0 0 1-3 3H5"/></symbol>
+ <symbol id="i-go" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+ <symbol id="i-cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 15h8"/></symbol>
+</svg>
+<header class="mast">
+ <h1><img src="mark.svg" alt="" width="34" height="34">米多岚角色画室<span>3D 预览</span></h1>
+ <nav><button id="help" aria-label="操作说明"><svg><use href="#i-help"/></svg><span>操作说明</span></button>
+ <a href="https://github.com/Asakitan/midolan-atelier-skills/tree/main/gallery">例图库<svg><use href="#i-go"/></svg></a>
+ <a href="https://github.com/Asakitan/midolan-atelier-skills">GitHub<svg><use href="#i-go"/></svg></a></nav>
+</header>
+<main>
+ <section id="viewer" aria-label="三维展示">
+  <div id="stage">
+   <div class="paper" aria-hidden="true">
+    <div class="disc"></div>
+    <svg viewBox="0 0 600 600" class="sky">
+     <g fill="none" stroke="currentColor">
+      <circle cx="300" cy="300" r="250" stroke-width=".8" opacity=".52"/>
+      <ellipse cx="300" cy="300" rx="318" ry="120" transform="rotate(-31 300 300)" stroke-width=".9" opacity=".68"/>
+     </g>
+     <g fill="currentColor">
+      <path d="M509 120Q510 142 525 143Q510 144 509 166Q508 144 493 143Q508 142 509 120M104 410Q104 439 125 440Q104 441 104 470Q103 441 82 440Q103 439 104 410"/>
+      <path d="m78 394 2 8 6 2-6 2-2 8-2-8-6-2 6-2zm443-236 2 9 7 2-7 2-2 9-2-9-7-2 7-2z"/>
+      <circle cx="54" cy="257" r="3"/><circle cx="486" cy="467" r="3.7"/>
+     </g>
+    </svg>
+   </div>
+   <div id="heading"><div class="edition">NO. <span id="number">01</span> <i></i> 03</div>
+    <h2 id="personName">米多岚</h2><div id="roman">MIDOLAN</div>
+   </div>
+   <canvas id="scene" tabindex="0" aria-label="角色模型：拖动旋转，滚轮或双指缩放，方向键转动镜头"></canvas>
+   <button id="focus" class="icon float" aria-label="专注模式" title="专注模式" aria-pressed="false"><svg><use href="#i-enter"/></svg></button>
+   <div class="stack float" role="group" aria-label="镜头工具">
+    <button id="plus" class="icon" aria-label="放大" title="放大"><svg><use href="#i-plus"/></svg></button>
+    <button id="minus" class="icon" aria-label="缩小" title="缩小"><svg><use href="#i-minus"/></svg></button>
+    <button id="reset" class="icon" aria-label="还原镜头" title="还原镜头"><svg><use href="#i-reset"/></svg></button>
+    <button id="spin" class="icon" aria-label="自动旋转" title="自动旋转" aria-pressed="false"><svg><use href="#i-orbit"/></svg></button>
+   </div>
+   <div id="stageAngles" class="angles float" role="group" aria-label="观察方向">
+    <button data-angle="0">正面</button><button data-angle="45">斜侧</button><button data-angle="90">侧面</button><button data-angle="180">背面</button>
+   </div>
+   <div id="load" role="status" aria-live="polite"><span id="status">正在准备画室…</span><progress id="meter"></progress><button id="retry" hidden>重新加载</button></div>
+  </div>
+  <div class="transport">
+    <button id="play" aria-label="播放" title="播放"><svg><use href="#i-play"/></svg></button>
+    <span id="current">待机</span>
+    <input id="timeline" aria-label="动作进度" type="range" min="0" value="0" step="0.001" max="4">
+    <output id="time" for="timeline">0.00 / 4.00</output>
+    <button id="speed" title="播放速度" aria-label="切换播放速度">1×</button>
+    <button id="loop" class="icon" title="循环播放" aria-label="循环播放" aria-pressed="true"><svg><use href="#i-loop"/></svg></button>
+  </div>
+ </section>
+ <aside aria-label="角色与动作面板">
+  <div class="controls">
+   <section id="cast">
+    <h3>角色 <small>CHARACTER</small><span class="stepper"><button id="prev" aria-label="上一个角色"><svg><use href="#i-left"/></svg></button><button id="next" aria-label="下一个角色"><svg><use href="#i-right"/></svg></button></span></h3>
+    <div id="people" role="group" aria-label="选择角色">
+     <button data-id="midolan" aria-pressed="true"><img src="assets/midolan.png" alt="">米多岚</button>
+     <button data-id="gentian" aria-pressed="false"><img src="assets/gentian.png" alt="">发电机</button>
+     <button data-id="reen" aria-pressed="false"><img src="assets/reen.png" alt="">日寄郁</button>
+    </div>
+   </section>
+   <section id="framing"><h3>取景 <small>FRAMING</small></h3>
+    <div class="picks" id="frames" role="group" aria-label="画幅">
+     <button data-frame="full" aria-pressed="true">全身</button><button data-frame="bust" aria-pressed="false">半身</button><button data-frame="face" aria-pressed="false">面部</button>
+    </div>
+   </section>
+   <section><h3>动作 <small>MOTION</small><span id="scope"></span></h3>
+    <div class="picks" id="actions" role="group" aria-label="选择动作"></div>
+   </section>
+   <section><h3>表情 <small>EXPRESSION</small></h3>
+    <div class="picks" id="expressions" role="group" aria-label="选择表情"></div>
+   </section>
+  </div>
+  <footer><span>ASAKITAN &nbsp; / &nbsp; MIDOLAN ATELIER</span><a href="NOTICE.txt">许可与署名</a></footer>
+ </aside>
+</main>
+<dialog id="tips" aria-labelledby="guideTitle">
+ <form method="dialog"><button class="icon" aria-label="关闭"><svg><use href="#i-cross"/></svg></button></form>
+ <h2 id="guideTitle">操作说明</h2>
+ <dl>
+  <dt>旋转</dt><dd>按住拖动或单指滑动，双击还原。点击自动旋转键可环视。</dd>
+  <dt>缩放</dt><dd>滚轮或双指捏合；按住 Shift 拖动或双指平移。</dd>
+  <dt>播放</dt><dd>切换动作时表情回到「随动作」。拖动时间轴逐帧查看。定格姿势没有播放进度。</dd>
+  <dt>表情</dt><dd>左右以角色自身为准。选「随动作」恢复原来的眼神和眨眼。</dd>
+  <dt>键盘</dt><dd>空格播放或暂停；方向键旋转，＋／－缩放，Home 还原，Esc 退出专注模式。</dd>
+ </dl>
+ <p>米多岚有全身动作与定格。发电机、日寄郁保持站姿，演示头部和眼部动作。</p>
+</dialog>
+<noscript>请启用 JavaScript 查看三维角色，或打开上方例图库。</noscript>
+</body>
+</html>

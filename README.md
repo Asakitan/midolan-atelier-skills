@@ -2,6 +2,10 @@
 
 **Midolan Atelier** · 两套可以配合使用的角色制作 Skill，从数学原画到带骨骼与动作的 Blender 模型。
 
+**[打开 3D 预览画室 ↗](https://asakitan.github.io/midolan-atelier-skills/)**　[米多岚](https://asakitan.github.io/midolan-atelier-skills/#midolan) · [发电机](https://asakitan.github.io/midolan-atelier-skills/#gentian) · [日寄郁](https://asakitan.github.io/midolan-atelier-skills/#reen)
+
+拖动旋转，滚轮或双指缩放。选择全身、半身或面部，再切换动作与眼部表情。米多岚有 7 段全身动作和 2 个定格姿势；发电机、日寄郁保持站姿，展示眼动、眨眼和预览页添加的轻微点头、转头。
+
 [MITNC-1.1 · No Capture](LICENSE) · [浏览全部 57 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
 
 | [米多岚](gallery/README.md#米多岚-v016b) | [发电机](gallery/README.md#发电机) | [日寄郁](gallery/README.md#日寄郁) |
@@ -40,7 +44,7 @@ python -B anime-character-drawing/examples/rulers.py --out output/rulers
 | 无鞋足形呆板、白袜下像五根管子 | [足弓、前掌、趾缘与短褶](anime-character-drawing/references/stocking.md) | [原件六视图、骨骼接地与独立薄层实验](lowpoly-character/references/soles.md) |
 | 转面或表情不合原画 | [色座、姿态分歧与有界修形](anime-character-drawing/references/limits.md) | [原图留出报告和保留的反例](lowpoly-character/references/benchmark.md) |
 
-实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库公开三位角色的模型渲染例图、测量数据和示例程序，不含私有原画、贴图源文件或生成工程。
+实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库公开三位角色的模型渲染例图、网页预览数据、测量数据和示例程序，不含私有原画、贴图源文件或制作工程。
 
 ### 实测示范：Kite 短发飞行员
 
@@ -183,7 +187,13 @@ node "$m/stage-pack.mjs" "$out.glb"
 
 [人体与手足](anime-character-drawing/references/formulas.md) · [四视图定尺](anime-character-drawing/references/tailoring.md) · [肩袖与十指](lowpoly-character/references/acting.md) · [步态、发束与接触检查](lowpoly-character/references/kinetics.md) · [双立绘、发影与遮眉](anime-character-drawing/references/ink.md)
 
-仓库包含 Skill、配套脚本和示例图片。历史对照章节中提到的原始参考图、旧工程、字体和预生成模型不在仓库内。新增的跨渲染器自动实拍步骤单独使用 Playwright 和本地 Chromium，不是绘图、建模或人工看离线页的前置条件。
+历史对照章节中提到的原始参考图、旧工程、字体和原版导出文件不在仓库内。跨渲染器自动实拍步骤单独使用 Playwright 和本地 Chromium，不是绘图、建模或人工看离线页的前置条件。
+
+## 在线画室与本地预览
+
+[GitHub Pages](https://asakitan.github.io/midolan-atelier-skills/) 从 `main` 的 [docs/](docs/) 发布，无需安装 Skill。使用支持 WebGL 2 和 gzip 流解压的浏览器。页面只按需加载选中角色的模型（约 5.7–7.9 MB）；**浏览器可取得预览用的网格、绑定、动作和内嵌颜色贴图**。网页版本保留平涂与描线需要的数据，不是 Blender 工程。
+
+本地在仓库根目录执行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，打开 `http://127.0.0.1:8000/`。修改 [预览器源码](web/) 后，运行 `npm ci` 和 `node tools/build-web.mjs` 重建脚本及[许可与署名](docs/NOTICE.txt)。[资源打包脚本](tools/web-assets.py) 仅供持有这三份原版 GLB 的维护者使用，浏览或重建网页脚本无需原版模型。
 
 ## 许可协议
 

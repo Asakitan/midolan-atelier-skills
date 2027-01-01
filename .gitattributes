@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+*.glb.gz binary
+docs/viewer.js -diff linguist-generated=true
