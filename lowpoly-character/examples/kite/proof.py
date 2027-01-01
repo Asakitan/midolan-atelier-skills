@@ -46,12 +46,23 @@ def image_pair(a,b,dimensions):
     return dict(mean_byte=float(np.mean(err)),p95_byte=float(np.percentile(err,95)))
 
 
-def registration(folder,record,result):
+def registration(folder,record,result,*,native=None):
+    source=folder if native is None else native
+    views=read(source/'views.json')
+    if native is not None:
+        web=read(folder/'web/film.json')
+        if (web['requests'] or web['errors'] or not web['closed']
+                or [v['name'] for v in views]!=list(web['states'])):
+            raise ValueError('Expected a matching, closed set of offline gates')
+        for v in views:
+            if v.get('eyes_neutral') or any(k not in v or not np.allclose(v[k],value,atol=1.e-6,rtol=0.)
+                    for k,value in web['states'][v['name']].items()):
+                raise ValueError('Mismatched camera or pose: '+v['name'])
     scale=record['meters_per_unit']
     width=record['geometry']['L']['face_width']*scale
-    for v in read(folder/'views.json'):
+    for v in views:
         key=v['name']
-        a=pixels(folder,key)
+        a=pixels(source,key)
         b=pixels(folder/'web',key)
         row=image_pair(a,b,v['size'])
         if row['mean_byte']>5.:
@@ -67,14 +78,14 @@ def registration(folder,record,result):
                 hidden=binary_erosion(~skin)
                 # One station on either side of a boundary is mixed edge ink.
                 # 128 lies between THIS brow's dark pigment and the pale hair.
-                for source,im in (('blender',a),('web',b)):
+                for engine,im in (('blender',a),('web',b)):
                     wrong=(im[y,x,:3].mean(1)<128)!=skin
                     bad=wrong&(inside|hidden)
-                    result['brows'][side+'-'+source]=dict(dark_skin=int(inside.sum()),
+                    result['brows'][side+'-'+engine]=dict(dark_skin=int(inside.sum()),
                         pale_hair=int(hidden.sum()),edge_samples=int((~(inside|hidden)).sum()),
                         edge_mixed=int((wrong & ~bad).sum()),wrong_stable=int(bad.sum()))
                     if bad.any() or not inside.any() or not hidden.any():
-                        result['findings'].append(side+'-'+source+': inspect brow ownership and UV')
+                        result['findings'].append(side+'-'+engine+': inspect brow ownership and UV')
         # Tight crops can be entirely opaque. Compare full bust silhouettes only.
         if v['name']!='face' and abs(v['t']-1./24)<1.e-7:
             ref=width*max(v['size'])/v['span']
@@ -180,13 +191,14 @@ def main():
     cli.add_argument('plan',type=Path)
     cli.add_argument('folder',type=Path)
     cli.add_argument('--out',type=Path,required=True)
+    cli.add_argument('--native',type=Path,help='Matching colour-only gates from a cold-opened Blender file')
     args=cli.parse_args()
     check=read(args.folder/'check/audit.json')
     if not check['ok']:
         cli.error("Resolve structural findings first")
     args.out.mkdir(exist_ok=False,parents=True)
     r=dict(paired={},brows={},eyes=[],findings=[])
-    registration(args.folder,check,r)
+    registration(args.folder,check,r,native=args.native)
     eyes(args.folder,check,r,read(args.plan))
     boards(args.folder,check,args.out)
     r['ok']=not r['findings']

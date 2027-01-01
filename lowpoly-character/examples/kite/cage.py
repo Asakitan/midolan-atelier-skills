@@ -47,6 +47,18 @@ def head(plan, sides=144, *, layout=None):
         if spec['cheek']['band'][0]<-29./y0[0] or spec['jaw']['band'][0]<=0.:
             raise ValueError('Keep the measured orbital windows clear')
         rings=shift(rings,y0/y0[0],**spec)
+    if 'cheek_revision' in plan['design']:
+        # Deliberately separate from the fixed-front ridge study. Do this
+        # after setting the original heights/depths, before the orbital cut.
+        from charfit.ridges import cheek_band
+        spec=plan['design']['cheek_revision']
+        moved=cheek_band(rings,profile=np.c_[y0,.5*width],**spec)
+        # Until the bottom cut is passed, only the skin *beyond* both
+        # orbital windows may change. Keep even their boundary vertices.
+        lock=(y0[:,None]>=-29.) & (np.abs((np.arange(sides)+sides//2)%sides-sides//2)<=26)
+        if np.any(moved[lock]!=rings[lock]) or np.any(moved[y0>=0.]!=rings[y0>=0.]):
+            raise ValueError('Keep the entire socket chart and forehead fixed')
+        rings=moved
     points = [rings.reshape(-1,3)]
     ang = [np.tile(np.arange(sides)*2*np.pi/sides,len(rings))]
     # These chart limits are measured on Kite's cage, not on another head.
@@ -248,4 +260,10 @@ def head(plan, sides=144, *, layout=None):
         layout.update(rings=rings.copy(),ids=new_id[:len(rings)*sides].reshape(-1,sides))
     keys = {name:(new_id[start:end], levels, shifts)
             for name,(start,end,levels,shifts) in spans.items()}
-    return vertices[used],[new_id[f] for f in faces],uv,materials,keys
+    bind=vertices[used]
+    if 'front_fit' in plan['design']:
+        # Measure the neutral and every blink first. Only the skin rails move.
+        # UV, aperture, cap, lodged cup and eye controls remain independent.
+        from front_field import fitted
+        bind=fitted(bind,plan['design']['front_fit'])
+    return bind,[new_id[f] for f in faces],uv,materials,keys

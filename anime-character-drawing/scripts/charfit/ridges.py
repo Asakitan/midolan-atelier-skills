@@ -86,3 +86,57 @@ def shift(rings,q,*,pin,rail_fraction,jaw,cheek):
     out=np.array(rings,dtype=float,copy=True)
     out[:,:,0]+=basis@coeff
     return out
+
+
+def cheek_band(points,*,axis_x,eye_y,chin_y,profile,band,core,ratio,shield=None):
+    """Adjust facial width below the lids without moving the skull or central ink.
+
+    Unlike shift(), this intentionally moves the front silhouette. A constant
+    protected half-width and the activation band must be OUTSIDE all labelled
+    regions that should stay put. profile is (Y, neutral halfwidth), not a
+    bounding box including hair. A ratio of .03 means 3% of local width, not
+    of D or of the whole head. Points can include arbitrary leading dimensions.
+    """
+    p=np.asarray(points,float)
+    land=np.asarray(profile,float)
+    q0,q1,q2,q3=band
+    if (p.shape[-1:]!=(3,) or not np.isfinite(p).all() or
+            land.ndim!=2 or land.shape[1]!=2 or len(land)<2 or not np.isfinite(land).all()
+            or np.any(np.diff(land[:,0])<=0.) or np.any(land[:,1]<=0.) or
+            not np.isfinite([axis_x,eye_y,chin_y,*band,core,ratio]).all() or
+            eye_y<=chin_y or not 0.<=q0<q1<=q2<q3<=1. or core<=0. or not 0.<=ratio<1.):
+        raise ValueError('Check measured contour, chin, core and transition band')
+    x=p[...,0]-axis_x
+    y=p[...,1]
+    q=(eye_y-y)/(eye_y-chin_y)
+    def smooth(v):
+        v=np.clip(v,0.,1.)
+        return v*v*(3.-2.*v)
+    f=smooth((q-q0)/(q1-q0))*smooth((q3-q)/(q3-q2))
+    if np.any((f>0.) & ((y<land[0,0]) | (y>land[-1,0]))):
+        raise ValueError('Supply the full active contour')
+    w=np.interp(y,*land.T)
+    free=np.maximum(0.,w-core)
+    # Fade before the last vertex approaches the margin of the core.
+    span=smooth(free/core)
+    t=np.divide(abs(x)-core,free,out=np.zeros_like(x),where=free>0.)
+    # Bound the maximum derivative of x*S(t), with max S'=1.5.
+    bound=ratio*f*span*(1.+1.5*np.divide(w,free,out=np.zeros_like(x),where=free>0.))
+    if np.any(bound>=1.):
+        raise ValueError('Local X map may reverse; reduce amplitude or reserve less width')
+    weight=ratio*f*span*smooth(t)
+    if shield is not None:
+        # If the correction starts beside the aperture, keep its entire
+        # uncut window fixed. Release squared lateral support below it.
+        radius,q_start,q_stop=shield
+        if not (0.<radius<1. and q0<=q_start<q_stop<=1.):
+            raise ValueError('Use a finite protected width and ordered release interval')
+        side=np.clip((abs(x)/w-radius)/(1.-radius),0.,1.)**2
+        release=smooth((q-q_start)/(q_stop-q_start))
+        extra=ratio*f*span*(1.-release)*2./(1.-radius)
+        if np.any(bound+extra>=1.):
+            raise ValueError('Not enough transverse room outside the eye chart')
+        weight*=side+(1.-side)*release
+    out=p.copy()
+    out[...,0]-=weight*x
+    return out

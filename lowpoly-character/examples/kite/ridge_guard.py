@@ -200,7 +200,12 @@ def pen_points(st, pressure):
 
 
 def shell(g, a, b, order):
-    x,y,z = a.base.T
+    base=a.base
+    if 'cheek_revision' in b.plan['design']:
+        source=deepcopy(a.plan)
+        source['design'].pop('ridge_field',None)
+        base=head(source)[0]
+    x,y,z = base.T
     p = np.maximum.reduce([np.clip(t,0.,1.) for t in ((abs(x)-61)/11, (-y-32)/19, (10-z)/9)])
     p = np.maximum(p, np.clip((5.8-abs(x))/3.,0.,1.)*np.clip((z-59.)/8.,0.,1.))
     ref = pen_points(a,p)
@@ -318,12 +323,35 @@ def face(g, a, b):
     ma, mb = lip(a, a.xyz), lip(b, b.xyz)
     for k in ma:
         g.delta('mouth_U', ma[k], mb[k], k, POS)
-    # At every original F1 latitude the two frontal support rails stay fixed.
+    # The oblique experiment keeps both extrema. In a separately declared
+    # width edit compare against its predicted supports; also enforce the
+    # untouched midline, sockets, eye movement, normals, paint and profile.
+    narrow='cheek_revision' in b.plan['design']
+    front=b.base if narrow else p
+    if narrow:
+        spec=b.plan['design']['cheek_revision']
+        # Reconstruct the source cut independently. Above y=-29 the
+        # lateral meridians may move, but none of the orbital windows can.
+        layout={}
+        head(a.plan,layout=layout)
+        chart=layout['ids']
+        r=layout['rings']
+        columns=np.minimum(np.arange(144),144-np.arange(144))
+        allowed=(chart>=0)&(r[:,:,1]<0.)&(abs(r[:,:,0])>spec['core'])
+        allowed&=((r[:,:,1]<-29.)|((columns>26)&(columns<72-26)))
+        core=np.ones(len(p),bool)
+        core[chart[allowed]]=False
+        g.delta('fixed_core_U',p[core],q[core],tol=POS)
+        g.test('Moved the orbital support',not np.any(abs(dx[np.concatenate(
+            [v[0] for v in a.spans.values()])])>POS))
+        g.test('Unsigned expansion', not np.any(abs(q[:,0])>abs(p[:,0])+POS))
+        g.test('Expected a real local correction',np.max(abs(dx))>POS)
     ys, ix = np.unique(p[:,1],return_inverse=True)
     order = np.argsort(ix)
     start = np.flatnonzero(np.r_[True, np.diff(ix[order])!=0])
     for op in (np.minimum,np.maximum):
-        g.delta('front_extrema_U',op.reduceat(p[order,0],start),
+        g.delta('planned_extrema_error_U' if narrow else 'front_extrema_U',
+                op.reduceat(front[order,0],start),
                 op.reduceat(q[order,0],start),tol=POS)
     for label,st in zip(('A','B'),(a,b)):
         g.delta('recipe_U',st.xyz,st.base[st.bind],label,POS)
@@ -400,9 +428,13 @@ def poses(g,a,b,maps,dx):
 
 def compare(g,a,b):
     pa,pb = deepcopy(a.plan),deepcopy(b.plan)
-    for plan in (pa,pb):
-        plan['design'].pop('ridge_field',None)
-    g.test('Plan differs outside design.ridge_field',pa==pb)
+    if 'cheek_revision' in pb['design']:
+        pb['design'].pop('cheek_revision')
+        g.test('Plan differs outside the approved cheek revision',pa==pb)
+    else:
+        for plan in (pa,pb):
+            plan['design'].pop('ridge_field',None)
+        g.test('Plan differs outside design.ridge_field',pa==pb)
     rig(g,a,b)
     dx = face(g,a,b)
     maps = compare_meshes(g,a,b,dx)

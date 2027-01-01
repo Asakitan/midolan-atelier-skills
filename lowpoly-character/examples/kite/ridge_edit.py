@@ -47,7 +47,8 @@ def check_diagonals(mesh,original):
 
 def edit(scene,plan):
     old=deepcopy(plan)
-    old['design'].pop('ridge_field')
+    cheek='cheek_revision' in old['design']
+    old['design'].pop('cheek_revision' if cheek else 'ridge_field')
     layout={}
     base,f,_,_,_=head(old)
     target=head(plan,layout=layout)[0]
@@ -58,7 +59,10 @@ def edit(scene,plan):
     refs={ob.name:splits(ob.data) for ob in (face,shell)}
     if len(me.vertices)!=len(base) or np.max(abs(vertices(me.vertices)@AXIS/unit-base))>.0002:
         raise ValueError('Not the expected unmodified Aster')
-    width,pressure,_=pen('Face',base,None)
+    # Preserve pressure even if the source is the earlier oblique variant.
+    chart=deepcopy(old)
+    chart['design'].pop('ridge_field',None)
+    width,pressure,_=pen('Face',head(chart)[0] if cheek else base,None)
     start,_,ix,_=silhouette(base,f,normals(me),width,pressure)
     stored=vertices(shell.data.vertices)@AXIS/unit
     if start.shape!=stored.shape or np.max(abs(start-stored))>.0002:
@@ -82,6 +86,11 @@ def edit(scene,plan):
     new[changed]=(goal[changed]@AXIS.T)*unit
     shell.data.vertices.foreach_set('co',new.ravel())
     shell.data.update()
+    if cheek:
+        for tag,side in (('L',1),('R',-1)):
+            active=np.flatnonzero((abs(delta[:,0])>1.e-7)&(base[:,0]*side>0))
+            face.vertex_groups.new(name='Edit.Taper.'+tag).add(active.tolist(),1.,'REPLACE')
+        return refs
     # Name connected meridians on the working quads. These groups are not bones.
     q=layout['rings'][:,0,1]/layout['rings'][0,0,1]
     for label,j in (('Front',36),('Jaw',58),('Cheek',20)):

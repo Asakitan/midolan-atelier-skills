@@ -1,18 +1,22 @@
 ---
 name: lowpoly-character
-description: "按二次元角色设定和同尺原画制作、修整可编辑的 Blender 低模与带动作 GLB。适用于原画反求、米多岚式赛璐璐造型、眼窝与视线、手足拓扑、衣发、骨骼蒙皮、动作穿插及导出复查。"
+description: "按二次元角色设定和同尺原画制作、修整可编辑的 Blender 低模与带动作 GLB。适用于原画反求、米多岚式赛璐璐造型、脸宽与眼窝修正、手足拓扑、薄层白袜、衣发、骨骼蒙皮、动作穿插及导出复查。"
 ---
 
 # 二次元角色建模：用真实曲面承载原画
 
 **美术硬标准是米多岚最终版的二次元完成度，不是任意卡通模型。** 换人设要换比例、发束、眼型、配色与拓扑，不要换成橡皮人。鼓眼或眼睛贴墙、颅颊过圆、下颌平底、香肠肢体、塑胶高光、全局平滑糊发、发片透眉，任一出现都退回。数字通过但神态、轮廓或用线仍错，先修结构再交付。
 
+**定稿标尺仅三份**：[米多岚 v016b、发电机 Gen、日寄郁 Yuji](references/standards.md)。先看本角色原画，再借对应标准的比例关系、结构和线条。蓝眼的发电机与琥珀星眼的 Aster 分开。定稿文件只读；另一份试改、合成自测、相同人设异画法，都不是可替换的独立真值。
+
 ## 输入、分支、输出
 
 - 输入：确认过的同尺正侧、关键角度和表情，局部基、尺度、分层笔形、裁片、需独立控制的部位、动作和目标设备预算。标明观测、推定与锁定项。先读[从原画到工程](references/transfer.md)。
 - **原画比旧模型优先。** 数据首选用户认可的米多岚原画、四视图和原画参数；新角色用本人的观测定身份。其次才用来源与用途明确的日式动画设定图，按画法与体型分组。没有可信样本就保留先验范围，不虚构统一动漫标准。旧模型的错误和合成自测成绩均非真值。[私有标点与证据边界](../anime-character-drawing/references/measurement.md)
 - **只有人设或原图** → 先用 [anime-character-drawing](../anime-character-drawing/SKILL.md) 画眼型、颅面、体块与关键动作。没有侧图就明确深度先验和候选；不要凭单张彩图直接堆几何。
+- **正脸显宽** → [裸线与发间开窗分量](../anime-character-drawing/references/frontal.md) → [局部横移与动态眼眶保护](references/front-fit.md)。守住五官、眼裂、颏长、视线与侧面，复查鬓发、耳和隐藏颈顶。
 - **正侧合格但斜脸显宽** → 先看[独立棱线画板](../anime-character-drawing/references/ridges.md)，再做[固定镜头的几何对照](references/ridges.md)。检查连续转面、真实遮挡下的近远眼宽比与新图误差；局部收窄不等于更像原画。
+- **赤足、无鞋或白袜** → [足形、厚度与趾缘画板](../anime-character-drawing/references/stocking.md) → [切面、接地与薄层首交](references/soles.md)。先区分裸足、单层连袜和真正双层，原件没有的结构不能列成观测。
 - **已有工程** → 只读重开，记故障镜位、时刻和归属面。沿用已批准部分，独立出修订；先比较关材质、关描线和关跟动的同帧，再决定改哪一层。保留原件、旧版本、图例与脚本。
 - **新人物** → 在 `scripts/charbuild/` 选几何与验收接口，按该人物重写装配、裁片、控制名和阈值。**米多岚**才用下方历代工序。**Kite** 是转移比例、重新设计的全身样例，另有合成头肩对照；两者都不是通用模板。
 - 输出：有命名层和独立控制的源工程、可追溯贴图与参数、与需求相符的 GLB/动作、实渲对照和验证记录。说明采样范围、推定项和未覆盖部分。按目标平台分别计本体、外扩壳与额外层；没有通用的固定面数、骨数、色值或贴图规格。
@@ -29,7 +33,8 @@ description: "按二次元角色设定和同尺原画制作、修整可编辑的
 
 ## 可执行入口
 
-- **主线：[共同脸型与实际原画](references/editions.md)** → [三种姿态与手部近景](references/reach.md) → [实测与未通过项](references/field-results.md)。主体只有一个三维形状，不按相机重捏。用[同一原画尺](../anime-character-drawing/references/editions.md)对照解析线、白模、实物墨线和成片。保留原始测试；事后用原图重解相机或换组合必须另记为登记试验。新图能标出眼角和部分颊线时，按[同点成对复核](references/guides.md)隔离控制点与验收点；口颏间距超出投影上限时先停下查原画。
+- **先读尺**：从两套技能上级执行 `python -B anime-character-drawing/examples/rulers.py --out output/rulers`。看[三份实物及可复用接口](references/standards.md)和[原画、头眼与实渲分项验收](references/benchmark.md)。现成工程直接读回，缺源图时不造独立验证。G/R 只有头眼动作，M 另有全身和衣发流程。
+- **历史反求练习：[共同脸型与实际原画](references/editions.md)** → [三种姿态与手部近景](references/reach.md) → [实测与未通过项](references/field-results.md)。主体只有一个三维形状，不按相机重捏。用[同一原画尺](../anime-character-drawing/references/editions.md)对照解析线、白模、实物墨线和成片。保留原始测试；事后用原图重解相机或换组合必须另记为登记试验。新图能标出眼角和部分颊线时，按[同点成对复核](references/guides.md)隔离控制点与验收点；口颏间距超出投影上限时先停下查原画。
 - [可运行的 A / J / B 几何试验](references/ridge-run.md)：保留原工程与相机，只改局部 X。先看正侧、双向 30/45/60°、俯仰的白模/墨线/平涂，再分别读原画误差与 A/B 变化。
 - [初次实测基线](references/measured.md)。先检视实测眼稿、双视头稿和全身板，再运行 [studio.py](examples/kite/studio.py)。[重投影](examples/kite/reproject.py)、[眼部](examples/kite/audit.py)、[全身截面](examples/kite/bodycheck.py)、[肩袖与裙摆](examples/kite/seams.py)各验不同问题。读[实测结果与反例](references/results.md)，包括留出角度失配。原画、白模、线稿、成片必须同尺，正面、侧面、斜视、俯仰与表情逐张实看。
 - [合成头肩工程](references/kite.md)用于眼型迁移和旧版对照；示范的头眼四骨、表情和静态身体校形不是全身动作绑定。完整步态与衣发流程见下方历史示例。[公共函数与个案边界](references/lessons.md)。

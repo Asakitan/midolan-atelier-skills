@@ -190,3 +190,21 @@ def cup(keys, center, radius, *, side, axis, clearance, directions, layers=6, ta
     if side<0:
         quads,fan=quads[:,[0,3,2,1]],fan[:,[0,2,1]]
     return vertices,quads,fan
+
+
+def pupil_bed(points,radius,iris,relief):
+    """Keep the entire spherical shell to the limbus and remap its cap only.
+
+    The chart and the closed mesh's connectivity are unchanged. Points are
+    already local to the +Z paint axis. Apply this *before* mounting/posing
+    and to both the opaque vertices and their transparent cap, not the socket.
+    A positive convex rise is required. Never use this to fix protruding eyes.
+    """
+    L=np.sqrt(radius**2-iris**2)
+    if not 0.<iris<radius or not 0.<relief<=radius-L:
+        raise ValueError('A positive relief within the original spherical cap is required')
+    p=np.array(points,dtype=float,copy=True)
+    select=p[:,2]>=L
+    t=p[select,2]-L
+    p[select,2]=L+t*relief/(radius-L)
+    return p

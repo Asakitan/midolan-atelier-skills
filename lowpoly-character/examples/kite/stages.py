@@ -143,6 +143,8 @@ def main():
     cli.add_argument('views', type=Path)
     cli.add_argument('--out', type=Path, required=True)
     cli.add_argument('--only', nargs='+', metavar='NAME')
+    cli.add_argument('--material-only', action='store_true',
+                     help='Write the native colour gates and exact schedule for proof.py --native')
     args = cli.parse_args(sys.argv[sys.argv.index('--')+1:])
     scene = bpy.context.scene
     rig = scene.objects.get('Kite')
@@ -156,7 +158,8 @@ def main():
     view = setup_camera(scene, 1.)
     meshes = [ob for ob in scene.objects if ob.type == 'MESH']
     # Finish every original-material render before diagnostic substitutions.
-    for stage in ('beauty', 'ink', 'clay'):
+    modes = ('beauty',) if args.material_only else ('beauty', 'ink', 'clay')
+    for stage in modes:
         if stage == 'ink':
             ink(meshes)
         elif stage == 'clay':
@@ -173,8 +176,11 @@ def main():
             view(v)
             if [scene.render.resolution_x, scene.render.resolution_y] != v['size']:
                 raise ValueError('Blender clamped the requested gate: ' + v['name'])
-            scene.render.filepath = str(out / (v['name'] + '-' + stage + '.png'))
+            suffix = '' if args.material_only else '-' + stage
+            scene.render.filepath = str(out / (v['name'] + suffix + '.png'))
             bpy.ops.render.render(write_still=True)
+    if args.material_only:
+        (out/'views.json').write_text(json.dumps(views, indent=2)+'\n', encoding='utf8')
 
 
 if __name__ == '__main__':

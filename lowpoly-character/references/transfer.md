@@ -2,6 +2,8 @@
 
 先读[设定与标定](../../anime-character-drawing/references/brief.md)和[二次元原画退回条件](../../anime-character-drawing/references/style.md)。目标是米多岚成片那种**精确的二次元线、面和神情**，不是给同一副 3D 娃娃换发色。这里讲如何选择和组装算法；[实测 Kite](measured.md)展示按原画重新拟合的颅面、全身与两张姿势，[合成对照](kite.md)保留眼部算例，[米多岚](ink.md)保留全身生产例。
 
+从[三份指定成品的量尺](standards.md)选局部参照，再用[独立原画和读回分账](benchmark.md)判断可迁移性。Aster 的[宽脸修正](front-fit.md)只属于那一个版本。
+
 ## 输入、分支与交接
 
 - **从人设开始**：先画同表情的正/侧/斜，确定哪些结构是设计而非观测。`charfit.plan/1` 是眼裂与角色自定义数据的交接格式；从整张图出发先用[原画注册](../../anime-character-drawing/references/measurement.md)和[联合求解](../../anime-character-drawing/references/inverse.md)。新人物写自己的截面表、笔形与裁片适配器；读取 `design` 时核对单位、字段、版本与参考，不能把变量名改成 Kite 就当作完成。

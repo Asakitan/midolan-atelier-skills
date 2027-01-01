@@ -4,6 +4,8 @@
 
 实现：[相机](../scripts/charfit/camera.py) · [眼几何](../scripts/charfit/eyes.py) · [标点求参](../scripts/charfit/marks.py) · [数据约定](brief.md) · [三维接缝与帧间净空](../../lowpoly-character/references/eye-rig.md)。
 
+要从立绘的双眼标志、虹膜色弦反求弧高时，先读[转面约束与色座](limits.md)。三份实物的虹膜装配、内外角深差与球隙在[读回表](../../lowpoly-character/references/standards.md)中逐个列出。
+
 ## 1　坐标、局部基与四种间距
 
 取颅心或自定固定面中锚为原点，明确两者间的偏移。以下在未摆姿势的头局部坐标中，**图右 +X、上 +Y、朝前 +Z**，右手系。正面未翻转的人物左眼 L 在图右，侧标记 σ=+1；人物右眼 R 在图左，σ=−1。翻过的原稿先登记变换，痣、发夹和偏眼逐侧保留。所有空间点、半径、偏移同单位 U；像素坐标向下。角输入为度，三角函数先转弧度。下面的 r 是眼球半径，R 是临时颅球半径。

@@ -1,5 +1,7 @@
 # 正面不动，单测斜颌和颊线
 
+若正面本身过宽，先做[眼外余量与局部横向修订](front-fit.md)。刚性修形仍不合时，先查[同一画法与角度控制](../../anime-character-drawing/references/limits.md)，再决定是否需要驱动。
+
 接[三条棱线的定义与推导](../../anime-character-drawing/references/ridges.md)。造型思路来自 [Arc System Works 的原讲义，第二部分，第 35、43–46、54–57 页](https://www.docswell.com/s/ASW_Academy/5D2VY6-GG-Modeling)。下面是工程中实际做过的隔离试验；数值、实现、原画与判分均为本例自定。
 
 **结论。** 正面和纯侧的几何支撑保持不变，斜面下半脸变窄。两张设计输入的弧带重叠有所改善，中央眼形与旧误差均未被暗改。独立分镜中有通过、有退步，总通过数没有增加。优先要紧凑斜颌时可采用 B；若目标镜头不需要收窄，保留 A。不能把该场当作给每个人自动瘦脸的滤镜。

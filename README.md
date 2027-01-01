@@ -19,11 +19,30 @@
 | 全身与衣发 | [头身截面](anime-character-drawing/references/volumes.md)、[结构装配](lowpoly-character/references/transfer.md) | 控制笼、关节、裁片与蒙皮；再做[布料](lowpoly-character/references/cloth.md)和[步态](lowpoly-character/references/motion.md) |
 | 导出文件、难看的局部或动作帧 | [视觉退回表](anime-character-drawing/references/style.md)、[历次返修](lowpoly-character/references/lessons.md)和[GLB 读回](lowpoly-character/references/delivery.md) | 同相机对照、首命中归属、问题位置与修前修后证据 |
 
+### 先看三份标准的实际差异
+
+**米多岚 v016b** 示范连续眼窝、精细用线、十指和衣发动作；**不稳定发电机（Gen）** 示范蓝眼、不同的脸型与高挑分层服装；**日寄郁（Yuji）** 示范花心瞳、黑白分发和宽袖外套。后两份是可编辑的头眼研究成品，身体静态。三者都不是可套用到任意人设的平均模板。
+
+```powershell
+python -B anime-character-drawing/examples/rulers.py --out output/rulers
+```
+
+只需 NumPy 和 Pillow，读取[随附实测数表](anime-character-drawing/examples/style-rulers.json)，得到 `faces.png`、`figures.png`、`foot.png`。无需私有原稿或模型。先对比眼高、颧下、下颌及发间开窗，再量胸腰、袖端、裙摆、足底和前缘。**轮廓和神态是硬验收，数值只是定位原因。**
+
+| 想解决的问题 | 先画 | 再建模和复查 |
+|---|---|---|
+| 换角色后比例与体量不对 | [三个独立标尺和坐标变换](anime-character-drawing/references/rulers.md) | [读回三份网格、统一镜位与可复用接口](lowpoly-character/references/standards.md) |
+| 正脸太宽，眼角和鬓发难同时保住 | [分别量裸颅、露肤、眼距和外侧空白](anime-character-drawing/references/frontal.md) | [Aster 的三档局部修形、实际眼窗与颈顶干涉](lowpoly-character/references/front-fit.md) |
+| 无鞋足形呆板、白袜下像五根管子 | [足弓、前掌、趾缘与短褶](anime-character-drawing/references/stocking.md) | [原件六视图、骨骼接地与独立薄层实验](lowpoly-character/references/soles.md) |
+| 转面或表情不合原画 | [色座、姿态分歧与有界修形](anime-character-drawing/references/limits.md) | [原图留出报告和保留的反例](lowpoly-character/references/benchmark.md) |
+
+实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库只保留获准的分析数字、程序示范与原有例图，不含私有输入和生成工程。
+
 ### 实测示范：Kite 短发飞行员
 
 [从原图标点](anime-character-drawing/references/measurement.md) · [解脸部曲面](anime-character-drawing/references/inverse.md) · [全身尺度和不确定性](anime-character-drawing/references/body-data.md) · [联合版运行步骤](lowpoly-character/references/editions.md) · [结果、反例与未通过项](lowpoly-character/references/field-results.md)
 
-**先量，不套模板。** 使用经认可的米多岚头像、四视图和多张立绘的数值观测，设计有自己眼型、短发、制服、掌指与鞋的另一位角色。角色的具体尺寸、头身、发束与骨骼预算都不是统一标准。找其他资料时先确认出处、授权与角度，再按画法和体型分组。公开部分不附私有原图，也不从历史模型反推画稿真值。
+**Kite / Aster 是另一份历史练习，不是发电机，也不是第四个标准。** 使用经认可的米多岚头像、四视图和多张立绘的数值观测，设计有自己眼型、短发、制服、掌指与鞋的另一位角色。角色的具体尺寸、头身、发束与骨骼预算都不是统一标准。找其他资料时先确认出处、授权与角度，再按画法和体型分组。公开部分不附私有原图，也不从历史模型反推画稿真值。
 
 完成下方环境准备后，在仓库根运行。第一次看 `observed.csv` 是图像读数，`sections.csv` 是估计的三维截面；再看 `board.png`、`draft.png` 和 `uniform/figure.png`。先把设计画对，再进入 Blender。
 

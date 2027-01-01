@@ -6,7 +6,7 @@ length unit U, seconds and degrees. Matrices multiply homogeneous columns.
 import numpy as np
 
 __all__ = ["two_bone_ik", "validate_weights", "skin_lbs", "world_points",
-           "foot_report", "curve_report", "ortho_reach"]
+           "foot_report", "curve_report", "ortho_reach", "ramp_travel", "transfer_times", "support_bridge"]
 
 
 def _finite(value, name):
@@ -170,6 +170,24 @@ def world_points(local, translation, yaw_deg=0.):
     return np.stack((c*x + s*z, y, c*z - s*x), axis=-1) + t.reshape(outer + (3,))
 
 
+def ramp_travel(seconds, speed, ramps):
+    """Signed distance for a known smoothstep velocity schedule (not a fit).
+
+    ramps=(a,b,c,d) in seconds: rise over [a,b], constant over [b,c],
+    fall over [c,d]. Speed is in U/s. Set a prior to first motion, never
+    infer this trajectory uniquely from samples of the travel alone.
+    """
+    time = _finite(seconds, "seconds")
+    rate = _finite(speed, "speed")
+    a,b,c,d = _finite(ramps, "ramps")
+    if rate.ndim or not a < b <= c < d:
+        raise ValueError("Need scalar speed and two ordered velocity ramps")
+    def integral(start, end):
+        t = np.clip((time-start)/(end-start), 0., 1.)
+        return (end-start)*t**3*(1.-.5*t) + np.maximum(time-end, 0.)
+    return rate*(integral(a,b)-integral(c,d))
+
+
 def _time(seconds, minimum):
     t = _finite(seconds, "seconds")
     if t.ndim != 1 or len(t) < minimum or np.any(np.diff(t) <= 0):
@@ -242,6 +260,64 @@ def foot_report(seconds, sole, planted, *, tolerance, floor=0., contact_band=Non
                 max_step=step if worst else None,
                 max_speed=float(speed) if worst else None,
                 missing_s=missing, isolated_s=t[isolated].tolist())
+
+
+def support_bridge(first, last, phase):
+    """Endpoint-derived vertical offset for a transfer between support IDs.
+
+    first/last: same material heights at adjacent authored key endpoints.
+    The minimum of affine functions is concave. Its excess over the chord
+    joining the two minima is non-negative; subtract it from the root once.
+    Valid only during known support. Validate true skinned motion separately.
+    """
+    a,b,t = _finite(first, "first"),_finite(last, "last"),_finite(phase, "phase")
+    if a.ndim != 1 or not len(a) or b.shape != a.shape or np.any((t < 0.) | (t > 1.)):
+        raise ValueError("Use matching height vectors and phase in [0,1]")
+    return -np.min((1.-t[...,None])*(a-a.min()) + t[...,None]*(b-b.min()), axis=-1)
+
+
+def transfer_times(missing_s, evaluate, *, tolerance, contact_band, floor=0., max_depth=16):
+    """Resolve contacts between adjacent declared-stance instants by bisection.
+
+    evaluate(t) re-evaluates the actual rig and returns a stable vertex set
+    (N,3) in world units. Never lerp endpoint positions, relax the contact
+    band, or use this to fill undocumented support phases. Merge the returned
+    times and rerun foot_report to check whether movement actually improved.
+    """
+    if (not isinstance(max_depth, int) or max_depth < 0 or
+            not np.isfinite([floor,tolerance,contact_band]).all() or min(tolerance,contact_band)<0):
+        raise ValueError("Invalid contact resolution")
+    active, added, unresolved = {}, set(), []
+    count = None
+    def support(t):
+        nonlocal count
+        if t not in active:
+            xyz = _finite(evaluate(t), "contact")
+            if xyz.ndim != 2 or xyz.shape[1] != 3 or not len(xyz):
+                raise ValueError("Need an ordered set of XYZ support vertices")
+            if count is not None and count != len(xyz):
+                raise ValueError("Contact material IDs have changed")
+            count = len(xyz)
+            low = xyz[:,1].min()
+            active[t] = (set(np.flatnonzero(xyz[:,1] <= low+contact_band))
+                         if abs(low-floor) <= tolerance else set())
+        return active[t]
+    def resolve(a,b,level):
+        x,y = support(a),support(b)
+        if x & y:
+            return
+        t = .5*(a+b)
+        if not x or not y or level >= max_depth or not a < t < b:
+            unresolved.append([a,b])
+            return
+        added.add(t)
+        resolve(a,t,level+1)
+        resolve(t,b,level+1)
+    for a,b in missing_s:
+        if not (np.isfinite([a,b]).all() and a < b):
+            raise ValueError("Invalid time bracket")
+        resolve(float(a),float(b),0)
+    return dict(added_s=sorted(added),unresolved_s=unresolved)
 
 
 def curve_report(seconds, values, *, cycle_delta=0.):
