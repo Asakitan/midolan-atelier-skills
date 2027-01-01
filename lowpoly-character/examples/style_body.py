@@ -1,7 +1,7 @@
-"""Neutral body and clothing rulers on the three delivered triangle meshes.
+"""Neutral body and clothing rulers on the delivered triangle meshes.
 
-Run: python -B style_body.py MIDOLAN_GLB GENTIAN_GLB REEN_GLB --out NEW.json
-The last two arguments also accept the model directories used by style_pair.py.
+Run: python -B style_body.py MIDOLAN_GLB GENTIAN_GLB REEN_GLB [--glm GLM_GLB] --out NEW.json
+Gentian and Reen also accept the model directories used by style_pair.py.
 No model, source drawing, motion clip or design table is modified or regenerated.
 """
 import argparse
@@ -14,7 +14,7 @@ from scipy.sparse.csgraph import dijkstra
 
 HERE = Path(__file__).resolve().parent
 PAIR = HERE.parents[1]
-sys.path[:0] = [str(PAIR/'anime-character-drawing/scripts'), str(PAIR/'lowpoly-character/scripts')]
+sys.path[:0] = [str(PAIR/'anime-character-drawing/scripts'), str(PAIR/'lowpoly-character/scripts'), str(HERE)]
 from charbuild.delivery import read_scene
 from charbuild.observatory import layout, save
 from charbuild.surfaces import first_hit
@@ -40,6 +40,14 @@ ROLES = {
               hand=None, leg='Leg.*', foot='Leg.*',
               costume='Bow. Coat. Dress. Garment. Jacket. Lacing. Leg. Pleat. Sailor. Sleeve. Wrap.',
               signature=('Dress.Pressed', 7728)),
+    'Z': dict(id='GLM-v002b', unit=.002, crown='Hair.Hairline',
+              neck='Bodice.Neck', chest='Bodice.Cut.Corset', sleeve='Sleeve.Bishop.*',
+              sleeve_end='Sleeve.Bishop.*', hand='Hands.Skin.*', leg='Legs.Stocking.*',
+              foot='Legs.Welt.* Legs.BlockHeel.* Legs.RoundVamp.* Legs.Topline.*',
+              skirt='Skirt.Apron.* Skirt.Train Skirt.Flounce Skirt.Accordion '
+                    'Skirt.Lace Skirt.Lining Skirt.Lining.Facing',
+              tail='Tail.FoxBrush', costume='Bodice. Sleeve. Hands. Legs. Skirt.',
+              signature=('Bodice.Cut.Corset', 2880)),
 }
 # No face measurements: head, locks and accessories remain occluders in the owner passes.
 SAMPLES = 2000
@@ -101,7 +109,10 @@ class Ruler:
         self.spec = ROLES[key]
         self.unit = self.spec['unit']
         scene = read_scene(glb)
-        posed = scene.sample()[1]
+        world, posed = scene.sample()
+        if key == 'Z':
+            from glm_edition import verify_glm
+            verify_glm(scene, posed)
         nodes = {scene.nodes[i][0]['name']: i for i in posed}
         if len(nodes) != len(posed):
             raise ValueError('Duplicate mesh names')
@@ -109,9 +120,9 @@ class Ruler:
         if name not in nodes or len(posed[nodes[name]][1]) != count:
             raise ValueError('Expected ' + self.spec['id'])
         self.mesh = {n: (posed[i][0]/self.unit, posed[i][1]) for n, i in nodes.items()
-                     if not n.startswith('Stroke.')}
+                     if not n.startswith(('Stroke.', 'Pen.')) and n not in ('head.Contour','Tail.Ink')}
         self.parts = {k: sorted(set(bilateral(self.spec[k], 'L') + bilateral(self.spec[k], 'R')))
-                      for k in ('crown','neck','chest','sleeve','sleeve_end','hand','leg','foot','skirt','coat')
+                      for k in ('crown','neck','chest','sleeve','sleeve_end','hand','leg','foot','skirt','coat','tail')
                       if self.spec.get(k)}
         if key == 'M':
             self.parts['costume'] = self.spec['costume'].split()
@@ -127,6 +138,12 @@ class Ruler:
         self.ground = points(self.mesh, self.parts['foot'])[:, 1].min()
         for vertices, _ in self.mesh.values():
             vertices[:, 1] -= self.ground
+        if key == 'Z':
+            # The turned-in proximal hand extends into the sleeve. Locate the
+            # wrist from the bind joint, not the highest vertex or cuff lip.
+            joints = {scene.nodes[i][0]['name']:i for i in scene.source.doc['skins'][0]['joints']}
+            self.wrist = {s:world[joints['Hand.'+s]][:3, 3]/self.unit - [0., self.ground, 0.]
+                          for s in SIDES}
         self.H = points(self.mesh, self.parts['crown'])[:, 1].max()
         self.step = self.H/SAMPLES
         self.tags = {n: i+1 for i, n in enumerate(self.mesh)}
@@ -169,6 +186,15 @@ class Ruler:
             hem = self.mesh['Corset.Hem'][0]
             return dict(kind='velvet panel and piping', upper=self.support(seam[seam[:, 1] >= top-.001]),
                         lower=self.support(hem), middle_y_U=(top+np.median(hem[:, 1]))*.5)
+        if self.key == 'Z':
+            # The front busk establishes heights, not girth. Cross the actual
+            # wraparound corset at both heights, without the flared peplum.
+            y = self.mesh['Bodice.Braid.Busk'][0][:, 1]
+            def at(level):
+                cut, _ = section(*self.mesh[self.parts['chest'][0]], [0, 1, 0], level)
+                return self.support(cut.reshape(-1, 3))
+            return dict(kind='corset at front busk extrema', upper=at(y.max()), lower=at(y.min()),
+                        middle_y_U=(y.min()+y.max())*.5)
         return None
 
     def exposed(self, labels):
@@ -233,7 +259,8 @@ class Ruler:
         distal = np.vstack((p[p[:, 1] <= cut], edge[edge[:, 0]*sign > 0]))
         toe = distal[distal[:, 2].argmax()]
         heel = distal[distal[:, 2].argmin()]
-        foot_reading = dict(kind='boot with heel' if self.key == 'G' else 'stocking',
+        kind = {'G':'boot with heel', 'Z':'Mary Jane with heel'}.get(self.key, 'stocking')
+        foot_reading = dict(kind=kind,
                             below_U=cut, envelope=self.support(distal),
                             foremost_xyz_U=toe, hindmost_xyz_U=heel,
                             heel_to_toe_Z=self.length(toe[2]-heel[2]),
@@ -248,6 +275,11 @@ class Ruler:
                         front_exposure=self.visible_front([name], sign),
                         tips_xyz_U=tips, lowest=self.length(tips[:, 1].min()),
                         unobstructed=self.tips_visible(tips))
+            if self.key == 'Z':
+                wrist = self.wrist[side]
+                target = tips[tips[:, 1].argmin()]
+                hand.update(bind_wrist_xyz_U=wrist, tip_drop=self.length(wrist[1]-target[1]),
+                            tip_chord=self.length(np.linalg.norm(target-wrist)))
         # Conventional common levels, not inferred knee, arch or ankle joints.
         return dict(hand=hand, foot=foot_reading,
                     leg_front_exposure=self.visible_front(calf, sign),
@@ -300,8 +332,16 @@ class Ruler:
         if 'coat' in self.parts:
             lowest = points(self.mesh, self.parts['coat'])[:, 1].min()
             cuts['near_coat_hem'] = self.station(self.parts['coat'], lowest+.02*self.H)
+        window_groups = ['neck','leg','hand','sleeve_end','skirt','coat']
+        if self.key == 'Z':
+            # Keep the plume in all owner passes but out of skirt and costume
+            # dimensions. Compare its support with the same hip cloth cut.
+            cuts['tail_at_hip'] = self.station(self.parts['tail'], waist_y-.10*self.H)
+            wrist_y = np.mean([p[1] for p in self.wrist.values()])
+            cuts['sleeves_at_wrist'] = self.station(self.parts['sleeve'], wrist_y)
+            window_groups.append('tail')
         visible = {}
-        for group in ('neck','leg','hand','sleeve_end','skirt','coat'):
+        for group in window_groups:
             if group in self.parts:
                 visible[group] = {}
                 for view in VIEWS:
@@ -310,7 +350,7 @@ class Ruler:
             else:
                 visible[group] = None
         # Report individual tier depths; the lowest lining need not be the widest tier.
-        panels = {n:self.support(self.mesh[n][0]) for g in ('sleeve_end','skirt','coat','sleeve')
+        panels = {n:self.support(self.mesh[n][0]) for g in ('sleeve_end','skirt','coat','sleeve','tail')
                   for n in self.parts.get(g, [])}
         return dict(id=spec['id'], unit_m=self.unit, source_floor_Y_U=self.ground,
                     cap_to_sole_U=self.H, cap_to_sole_m=self.unit*self.H, sample_step_U=self.step,
@@ -337,7 +377,7 @@ def rounded(value):
     return round(value, 7) if isinstance(value, float) else value
 
 
-def measure(midolan, gentian, reen):
+def measure(midolan, gentian, reen, glm=None):
     report = dict(schema='style-body/1', notes=[
         'Delivered GLB default scene, world axes unchanged except subtracting the lowest footwear Y. '
         '+X wearer left, +Y up, +Z forward. No fitted body, bone lengths or facial measurements.',
@@ -369,7 +409,20 @@ def measure(midolan, gentian, reen):
         'The named adapters check body topology only. Supply the requested unmodified editions; '
         'a face-only revision cannot be distinguished by this body ruler.'
     ])
-    for key, source, filename in [('M',midolan,None),('G',gentian,'Gentian.glb'),('R',reen,'Reen.glb')]:
+    sources = [('M',midolan,None),('G',gentian,'Gentian.glb'),('R',reen,'Reen.glb')]
+    if glm is not None:
+        sources.append(('Z',glm,None))
+        report['notes'].extend([
+            'Z is GLM-v002b, 2 mm/U. In addition to body topology, Z verifies the recessed temple '
+            'as in the head ruler. Use Hair.Hairline '
+            'to physical shoe soles, excluding Pen.*, head.Contour and Tail.Ink. The eight skirt layers '
+            'and costume exclude the fox tail, but the tail remains an occluder in all four views.',
+            'Z measures the corset at the front busk heights; neither a natural waist nor the belt gem. '
+            'Its cuff belongs to the entire bishop sleeve. Hand envelope includes concealed proximal skin; '
+            'tip_drop and tip_chord use the Hand joint and the lowest distal minimum. Sleeves are cut at '
+            'mean bind wrist height. Leg exposure uses stocking only, shoe dimensions exclude ankle trim.'
+        ])
+    for key, source, filename in sources:
         path = Path(source)
         if filename and path.is_dir():
             path = path/filename
@@ -382,14 +435,17 @@ def main():
     parser.add_argument('midolan',type=Path)
     parser.add_argument('gen_directory',type=Path)
     parser.add_argument('reen_directory',type=Path)
+    parser.add_argument('--glm',type=Path,metavar='GLM_GLB',help='Also measure GLM-v002b as ruler Z')
     parser.add_argument('--out',type=Path,required=True,metavar='NEW.json')
     args = parser.parse_args()
     if args.out.exists():
         parser.error('Output already exists. Choose a new JSON file.')
-    out = measure(args.midolan, args.gen_directory, args.reen_directory)
+    out = measure(args.midolan, args.gen_directory, args.reen_directory, glm=args.glm)
     args.out.parent.mkdir(parents=True,exist_ok=True)
     save(args.out, out)
     for key in ROLES:
+        if key not in out:
+            continue
         data = out[key]
         print(data['id'], 'cap to sole (U):', data['cap_to_sole_U'],
               'footwear depth L (U):', data['extremities']['L']['foot']['envelope']['depth']['U'])

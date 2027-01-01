@@ -1,7 +1,8 @@
-"""Three fixed style rulers, derived from delivered meshes, not the design tables.
+"""Style rulers derived from delivered meshes, not the design tables.
 
 M = existing Midolan v016b. G = existing Gen/Gentian, 'as drawn' before the
-separate cheek experiment. R = existing Reen (Yuji). Read-only models. No reference art embedded.
+separate cheek experiment. R = existing Reen (Yuji). Optional --glm FILE adds
+Z = GLM v002b. Read-only models. No reference art embedded.
 Run this on the paired skills; the originals may be external to the repo.
 """
 import argparse
@@ -10,16 +11,17 @@ import sys
 
 import numpy as np
 from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
+from scipy.sparse.csgraph import connected_components,dijkstra
 from scipy.spatial import cKDTree
 
 HERE=Path(__file__).resolve().parent
 PAIR=HERE.parents[1]
-sys.path[:0]=[str(PAIR/'anime-character-drawing/scripts'),str(PAIR/'lowpoly-character/scripts')]
+sys.path[:0]=[str(PAIR/'anime-character-drawing/scripts'),str(PAIR/'lowpoly-character/scripts'),str(HERE)]
 from charfit.camera import rotation
 from charfit.eyes import sphere_from_samples
 from charbuild.delivery import read_scene
 from charbuild.observatory import Edition,layout,read,save
+from glm_edition import GLM_UNIT,GLM_ORIGIN,verify_glm
 from charbuild.visibility import section,front_map
 from charbuild.surfaces import closest_point
 
@@ -28,12 +30,15 @@ VIEWS=[(a,0.,0.) for a in (0,-30,30,-45,45,-60,60,-90,90,180)]
 VIEWS+=[(0.,-20.,0.),(0.,20.,0.),(35.,13.,-11.)]
 
 
+def adjacency(p,t):
+    return coo_matrix((np.ones(t.size),(t.ravel(),np.roll(t,1,axis=1).ravel())),
+                      shape=(len(p),len(p))).tocsr()
+
+
 def legacy_openings(p,t):
     # This atlas has split cup islands plus a single front island. Extract
     # actual UV seam neighbours in bind XYZ, not a hand-placed ellipse.
-    graph=coo_matrix((np.ones(t.size),(t.ravel(),np.roll(t,1,axis=1).ravel())),
-                     shape=(len(p),len(p)))
-    count,ids=connected_components(graph,directed=False)
+    count,ids=connected_components(adjacency(p,t),directed=False)
     source=p[ids==np.bincount(ids).argmax()]
     groups={}
     for i in range(count):
@@ -46,6 +51,49 @@ def legacy_openings(p,t):
     if count!=7 or len(groups)!=2:
         raise ValueError('This adapter is only for the original v016b atlas')
     return groups
+
+
+def glm_openings(p,t):
+    """Recover each 64-point skin/cup seam after UV vertex splitting."""
+    count,ids=connected_components(adjacency(p,t),directed=False)
+    sizes=np.bincount(ids)
+    source=p[ids==sizes.argmax()]
+    index=cKDTree(source)
+    rims={}
+    for i in range(count):
+        # GLM-v002b has five islands: face, back, two cups and the mouth.
+        if sizes[i]!=1104:
+            continue
+        dist,hit=index.query(p[ids==i])
+        seam=source[np.unique(hit[dist<.001])]  # remove the split meridian
+        if len(seam)==64:
+            rims['L' if seam[:,0].mean()>0 else 'R']=seam
+    if count!=5 or len(rims)!=2:
+        raise ValueError('Missing GLM orbital seams')
+    return rims
+
+
+def glm_limbus(p,t):
+    """In this export the artwork assigns row six to the iris boundary.
+
+    Use the actual 40 meridians incident on the anterior pole. Fit the
+    chord from that ring; its offset is not the optical axis of the rig.
+    """
+    poles=np.flatnonzero(np.bincount(t.ravel())==40)
+    if len(poles)!=2:
+        raise ValueError('Expected both GLM eye poles')
+    pole=poles[p[poles,2].argmax()]
+    hops=dijkstra(adjacency(p,t),indices=pole,directed=False,unweighted=True)
+    ring=p[hops==6]
+    if len(ring)!=40:
+        raise ValueError('Expected the original GLM iris ring')
+    c,_,_,_=sphere_from_samples(p)
+    center=ring.mean(0)
+    offset=center-c
+    radial=np.linalg.norm(ring-center,axis=1)
+    if np.ptp(radial)>.001 or abs(offset[1])>.001 or offset[2]<=0.:
+        raise ValueError('GLM limbus is not on the expected plane')
+    return radial.mean(),np.linalg.norm(offset),np.degrees(np.arctan2(offset[0],offset[2]))
 
 
 def profile(face,facial,surround,h,d,*,q=Q,density=4096):
@@ -206,14 +254,52 @@ def measure(glb,gen_plan=None):
     if old:
         face.append((*meshes['Lashes'],4))
         included.add('Lashes')
+    crown=max(meshes[k][0][:,1].max() for k in
+              (('HairFront','Bangs','HairShell') if old else (('Cap.Crown',) if third else ('Coif.Crown',))))
+    return summarize(doc,meshes,unit,org,raw,face,included,eyes,crown,old,
+                     'Midolan-v016b' if old else ('Yuji-Reen' if third else 'Gen-as-drawn'),
+                     nodes[label]['extras']['ink_width_grid'] if old else gen_plan['design']['line'])
+
+
+def measure_glm(path):
+    """GLM v002b: measured in the same local chart as M, G and R."""
+    scene=read_scene(path)
+    parts=scene.sample()[1]
+    verify_glm(scene,parts)
+    meshes={}
+    for k,(p,t) in parts.items():
+        name=scene.nodes[k][0]['name']
+        if name.startswith('Pen.') or name in ('Tail.Ink','head.Contour'):
+            name='Stroke.'+name
+        elif name.startswith('head.Eye.'):
+            name='Globe.'+name[-1]
+        meshes[name]=(p/GLM_UNIT-GLM_ORIGIN,t)
+    raw=meshes['head.Face']
+    rims=glm_openings(*raw)
+    eyes={}
+    face=[(*raw,1)]
+    for code,s,sign in [(2,'R',-1),(3,'L',1)]:
+        globe=meshes['Globe.'+s]
+        face.append((*globe,code))
+        eyes[s]=eye(*globe,*glm_limbus(*globe),rims[s],sign,raw)
+    # The explicit silhouette shell has variable pressure. Measure its
+    # nominal offset only at the uncut temples, not over the mouth or rims.
+    shell=meshes['Stroke.head.Contour'][0]
+    band=shell[(abs(shell[:,0])>43)&(shell[:,1]>18)&(shell[:,1]<50)]
+    pen=np.median(cKDTree(raw[0]).query(band)[0])
+    crown=meshes['Hair.Hairline'][0][:,1].max()
+    return summarize(scene.source.doc,meshes,GLM_UNIT,GLM_ORIGIN,raw,face,
+                     {'head.Face','Globe.L','Globe.R'},eyes,crown,False,'GLM-v002b',pen)
+
+
+def summarize(doc,meshes,unit,org,raw,face,included,eyes,crown,old,edition_id,pen):
+    p,t=raw
     surround=[(*q,10) for k,q in meshes.items() if k not in included
               and not k.startswith(('Stroke.','Cornea.')) and q[0][:,1].max()>p[:,1].min()]
     pair=np.array([eyes[s]['chord_center_U'] for s in 'RL'])
     h=-p[:,1].min()
     d=float(np.linalg.norm(np.diff(pair[:,:2],axis=0)))
     rows=profile(raw,face,surround,h,d)
-    crown=max(meshes[k][0][:,1].max() for k in
-              (('HairFront','Bangs','HairShell') if old else (('Cap.Crown',) if third else ('Coif.Crown',))))
     floor=min(v[:,1].min()for k,(v,_) in meshes.items() if not k.startswith('Stroke.'))
     cranial=p[:,1].max()
     stages={}
@@ -230,7 +316,7 @@ def measure(glb,gen_plan=None):
             steps.append([x.min()/d,x.max()/d] if len(x)else None)
         stages[key]=dict(chord_U=pupil,skin_intervals_D=steps,
                          first_hit=observed_eye(owner,matrix,d,pupil))
-    return dict(id='Midolan-v016b' if old else ('Yuji-Reen' if third else 'Gen-as-drawn'),unit_m=unit,eye_datum_U=org,
+    return dict(id=edition_id,unit_m=unit,eye_datum_U=org,
                 spacing_chord_U=d,lower_height_U=h,cap_to_sole_U=crown-floor,
                 top_skin_to_sole_U=cranial-floor,heads_with_cap=(crown-floor)/(crown+h),
                 heads_bare=(cranial-floor)/(cranial+h),eyes=eyes,rows=rows,projections=stages,
@@ -240,7 +326,7 @@ def measure(glb,gen_plan=None):
                 animations=[a['name'] for a in doc['animations']],
                 materials=len(doc['materials']),textures=len(doc['images']),
                 unlit=sum('KHR_materials_unlit' in mat.get('extensions',{}) for mat in doc['materials']),
-                face_pen_U=nodes[label]['extras']['ink_width_grid'] if old else gen_plan['design']['line'])
+                face_pen_U=pen)
 
 
 def main():
@@ -248,6 +334,7 @@ def main():
     cli.add_argument('midolan',type=Path)
     cli.add_argument('gen_directory',type=Path)
     cli.add_argument('reen_directory',type=Path)
+    cli.add_argument('--glm',type=Path,metavar='FILE',help='Add GLM v002b as ruler Z')
     cli.add_argument('--out',type=Path,required=True)
     args=cli.parse_args()
     m=measure(args.midolan)
@@ -255,15 +342,21 @@ def main():
     r=measure(args.reen_directory/'Reen.glb',read(args.reen_directory/'plan.json'))
     if r['id']!='Yuji-Reen' or g['id']!='Gen-as-drawn':
         cli.error('Check character roles')
-    save(args.out,dict(schema='style-rulers/1',M=m,G=g,R=r,notes=[
+    models=dict(M=m,G=g,R=r)
+    if args.glm:
+        models['Z']=measure_glm(args.glm)
+    result=dict(schema='style-rulers/1',**models,notes=[
         'Head frame, +X right +Y up +Z near; glTF neutral, eye line at Y=0, dimensions in U.',
         'Bare is horizontal section support. Framed is outermost facial first-hit span without shell ink.',
         'Angles in degrees. Projected skin sections at q=0,.2,.4,.6,.8 below projected eye midpoint.',
         'Unclipped chord centres are not measurements of visible pupil pixels. Exclude horns, plume and curls.',
         'First-hit width covers the exposed globe and iris, not the entire eyelid drawing. No Stroke.* or clear coat.',
         'White pixels are geometric non-iris globe ownership, not a test of albedo or eyelid ink.',
-        'Rim gap measures rim vertices. Closest triangle gap covers the neutral globe, not motion or clear shell.']))
-    for t in (m,g,r):
+        'Rim gap measures rim vertices. Closest triangle gap covers the neutral globe, not motion or clear shell.'])
+    if args.glm:
+        result['notes'].append('Z: Hair.Hairline crown. Exclude Pen.*, head.Contour and Tail.Ink. Pen estimate at uncut temples.')
+    save(args.out,result)
+    for t in models.values():
         print(t['id'],'D/H in U',t['spacing_chord_U'],t['lower_height_U'],
               'bare heads',t['heads_bare'],'framed at eye height',t['rows'][2]['visible_H'])
 

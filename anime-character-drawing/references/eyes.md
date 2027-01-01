@@ -4,7 +4,7 @@
 
 实现：[相机](../scripts/charfit/camera.py) · [眼几何](../scripts/charfit/eyes.py) · [标点求参](../scripts/charfit/marks.py) · [数据约定](brief.md) · [三维接缝与帧间净空](../../lowpoly-character/references/eye-rig.md)。
 
-要从立绘的双眼标志、虹膜色弦反求弧高时，先读[转面约束与色座](limits.md)。三份实物的虹膜装配、内外角深差与球隙在[读回表](../../lowpoly-character/references/standards.md)中逐个列出。
+要从立绘的双眼标志、虹膜色弦反求弧高时，先读[转面约束与色座](limits.md)。四份实物的虹膜装配、内外角深差与球隙在[读回表](../../lowpoly-character/references/standards.md)中逐个列出。
 
 ## 1　坐标、局部基与四种间距
 

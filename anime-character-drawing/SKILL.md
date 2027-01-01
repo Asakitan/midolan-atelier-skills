@@ -1,13 +1,13 @@
 ---
 name: anime-character-drawing
-description: "将二次元人设、参考图或文字设定画成米多岚式精确线条与赛璐璐原画。用于原画地标与身形反求、正侧斜转面、宽脸与眼窝校准、视线与眨眼、手足与白袜、服装动作画板和建模前定稿。"
+description: "将二次元人设、参考图或文字设定画成米多岚式精确线条与赛璐璐原画。用于原画地标与身形反求、正侧斜转面、宽脸与眼窝校准、视线与眨眼、手足与白袜、服装动作画板和建模前定稿。含 GLM 的鬓发开窗、颈领与双手比心案例。"
 ---
 
 # 二次元角色原画：先画出神态，再签发空间参数
 
 **改变人物，不放弃米多岚最终成片的美术标准。** 要清楚的颅面转折、可辨的眼角与压感、成组有根的发束和分层平涂。上脸膨成球、眼珠外凸、四肢像香肠、发片糊成盔、塑料高光或眉毛画到刘海上，均退回。像橡皮人的稿，即使误差和剪影分数合格也不签发。
 
-**先认准三份标准。** [米多岚、发电机、日寄郁的同尺实测](references/rulers.md)分别说明精细线面与动作、蓝眼长双尾与分层裙、花心瞳与宽袖外套。只借量法和美术质量，不套同一头身或调色板。要修已有角色，只对指定版本另存修订。Kite / Aster 是纠错示例，不是发电机。
+**先认准四份标准。** [米多岚、发电机、日寄郁和 GLM 的同尺实测](references/rulers.md)分别示范精细线面与动作、蓝眼长双尾与分层裙、花心瞳与宽袖外套、鬓发围合与比心姿势。只借量法和美术质量，不套同一头身或调色板。要修已有角色，只对指定版本另存修订。Kite / Aster 是纠错示例，不是发电机。
 
 ## 输入与交付
 
@@ -23,6 +23,8 @@ description: "将二次元人设、参考图或文字设定画成米多岚式精
 | 只有单图或只有文字 | 定主尺，显式选深度范围，画多个可行的侧面。被挡位置留空，不能用一张图宣称唯一解。 |
 | 原画、多视图或复现脸型 | 先[标点并隔离留出观测](references/measurement.md)，按[标定与交会](references/calibration.md)解镜头，再做[截面和眼窝联合拟合](references/inverse.md)。分表情和姿态；镜像不是第二份独立证据。 |
 | 正脸盘宽、眼外留白或颧下鼓 | [先按眼尺和面高复测](references/frontal.md)。裸面、发间开窗、描线中点分别画；锁住喜欢的五官，不用全头缩放。 |
+| 喜欢眼睛，换了发型脸却显宽 | 看 [GLM 的同镜位三版眼窗](references/glm.md)。沿同一行保留各段和两侧端点；触到框边先扩大测区。只有发间露肤改变时，先修鬓发而非颅骨。 |
+| 手臂太长、双手张得宽或脖子太长 | 看 [GLM 的肩肘腕、颈领与比心板](references/glm-reach.md)。分开量骨长、正侧投影、露肤和衣缘。锁肩轴，先解腕目标，再查指腹接触和袖口。 |
 | 多角度虹膜大小不对、表情与转向混淆 | [色弦、相机可辨识与受限修形](references/limits.md)。先查上睑、鼻梁、鬓发和视轴，再看局部几何；不用每图独立修形。 |
 | 正侧合，斜视或留出图失配 | 保留原分数。做[双眼弦反解与画法冲突检查](references/editions.md)，先[排除矛盾标点](references/editions.md#先验算控制点能否共存)，把头姿、视线、开合和投影分离。决定哪些图重新列作设计输入，再锁定另一个独立测试。 |
 | 正侧正确，三分之四脸仍过宽 | 按[正面、斜颌、前颊三条棱线](references/ridges.md)画水平切片。锁定镜头与眼姿，先单测后颌 X，确认支撑位置后再试颊线。不压全脸深度。 |
@@ -50,7 +52,8 @@ python -B scripts/score_portrait.py examples/atelier_measurements.json output/fi
 python -B examples/combined_fit.py output/fit/solution.json --out output/aster-study
 ```
 
-- **只需读尺**：第一条即出脸、身、足三张实测图，不需要私有素材。三份标准的[实物投影与脚本](../lowpoly-character/references/standards.md)、[真实留出和失败视图](../lowpoly-character/references/benchmark.md)分开查。
+- **只需读尺**：第一条即出脸、身、足三张实测图，不需要私有素材。四份标准的[实物投影与脚本](../lowpoly-character/references/standards.md)、[真实留出和失败视图](../lowpoly-character/references/benchmark.md)分开查。
+- **先练局部返修**：`python -B examples/glm/plate.py --out output/glm-window` 和 `python -B examples/glm/reach.py --out output/glm-reach` 生成眼窗和动作对照板。两例只用随附量值；原始半身像未露出的鞋、背面和另一只瞳孔始终是设计推断。
 - **练习反求**：其余三条是 Kite 的基础流程。后续[一套脸型、六个已登记机位](../lowpoly-character/references/editions.md)保留重投影与真实失败。进入三维之前须看 `curves/` 去发投影、眼稿和双视身形。先量真实原画，不把上一轮的三维渲染当作原画真值。六个机位是校准，另有同一人物的新图与后量的虹膜检查。看[结果和失败界限](../lowpoly-character/references/field-results.md)。
 - 该练习从[米多岚原画数表](examples/atelier_measurements.json)与[独立全身站位](examples/uniform.json)出发，重新设计银发飞行员 Kite。看 `scores.csv` 的分阶段留出成绩、`observed.csv` 与 `sections.csv` 的观测/估计之别，以及 `board.png`、`draft.png`、`uniform/figure.png` 和 `body-fit.json`。若镜位未约束、出现异常轮廓或留出失配，标明限制并定位再画。演示的数值复现不是对所有原图一致的承诺。
 - 换自己的角色：[私有像素表入口](scripts/prepare_art.py) → 自己的镜位、主尺、先验和点名 → [拟合接口](scripts/charfit/inverse.py) → 自己的画板。镜头不明时用[有界登记、眼动与色块支撑](scripts/charfit/posing.py)；[成对衔接检查](scripts/contrast_views.py)只检查假设。整身及手部看[站姿、交腕与展臂](../lowpoly-character/references/reach.md)。[初次拟合](../lowpoly-character/references/measured.md)保留单独的外推对照。

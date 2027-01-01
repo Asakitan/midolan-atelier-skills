@@ -2,7 +2,7 @@
 
 **看米多岚的足形，不把袜面当裸体扫描。** v016b 双足无鞋，脚和小腿各侧是一张连续、有形状起伏的白袜表面。能量外形、接地、局部凹陷和褶线；从未露出的趾根不能量出解剖趾长。没有独立皮肤层，也没有五条分开的趾缝。换角色若需要真正裸足，先补有权使用的顶、底、侧及屈趾参考，明确哪些来自实测，哪些是补形。
 
-从[三份定稿的量尺](rulers.md)运行 `rulers.py`，打开 `foot.png`。数字见[`M.stocking`](../examples/style-rulers.json)。本页从鞋袜外沿画起；检查网格、骨骼、材质和实际六视图见[三维足部实测](../../lowpoly-character/references/soles.md)。
+从[四份定稿的量尺](rulers.md)运行 `rulers.py`，打开 `foot.png`。数字见[`M.stocking`](../examples/style-rulers.json)。本页从鞋袜外沿画起；检查网格、骨骼、材质和实际六视图见[三维足部实测](../../lowpoly-character/references/soles.md)。
 
 ## 1　先画两条支撑，再量四个方向
 

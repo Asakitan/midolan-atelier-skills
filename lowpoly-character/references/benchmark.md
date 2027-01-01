@@ -1,6 +1,6 @@
 # 验收分账：能投影、能闭眼、像原画，不是同一个结论
 
-**验收顺序不可倒。** 先定模型版本、输入图/保留图、角度与可见性合同；从保存的文件读回；在同一相机看去发、线和实色。按站点列出“已测、缺测、未通过”。最终还须按[原画视觉否决表](../../anime-character-drawing/references/style.md)看眼神、发量、肩颈和衣褶。一个造型可以作为用户指定的风格参照，同时在另一张画稿上有明显失配。三份标准的身份、单位、重放及部件范围见[实物表](standards.md)。
+**验收顺序不可倒。** 先定模型版本、输入图/保留图、角度与可见性合同；从保存的文件读回；在同一相机看去发、线和实色。按站点列出“已测、缺测、未通过”。最终还须按[原画视觉否决表](../../anime-character-drawing/references/style.md)看眼神、发量、肩颈和衣褶。一个造型可以作为用户指定的风格参照，同时在另一张画稿上有明显失配。四份标准的身份、单位、重放及部件范围见[实物表](standards.md)。
 
 ## 1　结构和动作
 
@@ -42,7 +42,7 @@ R 的中心虹膜弦宽比（远/近）实读 .598、.593，预测 .468、.425�
 
 ## 3　可重复执行的核查
 
-按[三份实物](standards.md)的第 1 节变量。旧成品已有下列输出时，直接读原报告或使用新报告目录；脚本会拒绝覆盖。下面从全新案例输出开始，普通 Python 和 Blender 分开执行。离线页依赖见[查看器说明](viewer.md)。
+按[实物测量](standards.md)的第 1 节变量。旧成品已有下列输出时，直接读原报告或使用新报告目录；脚本会拒绝覆盖。下面从全新案例输出开始，普通 Python 和 Blender 分开执行。离线页依赖见[查看器说明](viewer.md)。
 
 ```powershell
 foreach ($entry in @(@{dir=$g; id="Gentian"},@{dir=$r; id="Reen"})) {
@@ -73,4 +73,4 @@ python -B "$e/reen/landmarks.py" $r --out "$r/held.json"
 
 - [`window_match.py`](../scripts/charbuild/window_match.py)比同一套相机、姿态和时刻的 Blender 平涂与浏览器 GLB。这里外轮廓 α≥128，按两方向边界 P95≤2 个原生像素、IoU≥.98；共同不透明区 α≥253，平均通道绝对差≤5/255。G 的 35 个窗口和 R 的 35 个窗口均通过适用项；最大单窗颜色差分别 3.057、2.964 个色阶，最小轮廓 IoU .99525、.99730，最大双向 P95 各 1 px。R 的七个近景两侧都充满画幅，不计轮廓，不记满分。换渲染器、光照、抗锯齿和色彩空间要重新标定，不能把这个阈值当风格判别器。
 - [`known_projection.py`](../examples/known_projection.py)以 M 的自包含 GLB 做独立投影对照：`python -B "$e/known_projection.py" $Mglb --sample-center --out "$w/centre"`。CPU 蒙皮/三角首交与同一采样规则下的浏览器底色、可见头标签，10 镜 × 2 门幅共 20/20。它只证投影实现。去掉 `--sample-center` 并换输出目录，M 生产文件和历史导出都出现相同的反例：四重采样画面对单中心 CPU，外轮廓虽过，6/20 个窗口的头部标签未过，全部发生在整身构图里的小头区域。生产件最差头部 IoU .97248，坐标边界 P95 仍不超过 1.415 px。六窗中，按既定规则 `(网页红通道≥128)≠(软件索引=2)` 找到 1,053 个分歧像素，969 个红值正好是 128。对齐采样规则后其中 1,018 个与 CPU 一致；说明误差主要集中在边缘混合，不能删除那些像素、改阈值或把原成绩涂绿。
-- [角度/表情的有界修形](../../anime-character-drawing/references/limits.md)另作负例。沿用[棱线 A/B](ridge-run.md)的 `$baseline,$old,$candidate`，其中 `$old` 在该篇是原 GLB 文件：`python -B "$k/still_checks.py" $baseline $old $candidate $g --out "$w/prints.json"`。在副本上测，预期返回 1。Sf 的相关正脸保留点过，Ss 侧面弧 P95 .0952 D、地标 .0552 D 未过。单独表情对给出的 .6033 弧度提议触及事前 .14 弧度上限。Aster 对应分镜的弧 P95 从 .3769 降到 .3257 D，G 的同类画稿约 .435 降至 .384 D，仍未过。转面项在保护区还移动约 .219 U。没有把这些键写回三份标准。历史的[联合脸与分镜](field-results.md)、[引导点](guides.md)、[斜颌失败项](ridges.md)照旧保留。
+- [角度/表情的有界修形](../../anime-character-drawing/references/limits.md)另作负例。沿用[棱线 A/B](ridge-run.md)的 `$baseline,$old,$candidate`，其中 `$old` 在该篇是原 GLB 文件：`python -B "$k/still_checks.py" $baseline $old $candidate $g --out "$w/prints.json"`。在副本上测，预期返回 1。Sf 的相关正脸保留点过，Ss 侧面弧 P95 .0952 D、地标 .0552 D 未过。单独表情对给出的 .6033 弧度提议触及事前 .14 弧度上限。Aster 对应分镜的弧 P95 从 .3769 降到 .3257 D，G 的同类画稿约 .435 降至 .384 D，仍未过。转面项在保护区还移动约 .219 U。没有把这些键写回当时的 M/G/R 三份标准。历史的[联合脸与分镜](field-results.md)、[引导点](guides.md)、[斜颌失败项](ridges.md)照旧保留。

@@ -2,7 +2,7 @@
 
 先读[设定与标定](../../anime-character-drawing/references/brief.md)和[二次元原画退回条件](../../anime-character-drawing/references/style.md)。目标是米多岚成片那种**精确的二次元线、面和神情**，不是给同一副 3D 娃娃换发色。这里讲如何选择和组装算法；[实测 Kite](measured.md)展示按原画重新拟合的颅面、全身与两张姿势，[合成对照](kite.md)保留眼部算例，[米多岚](ink.md)保留全身生产例。
 
-从[三份指定成品的量尺](standards.md)选局部参照，再用[独立原画和读回分账](benchmark.md)判断可迁移性。Aster 的[宽脸修正](front-fit.md)只属于那一个版本。
+从[四份指定成品的量尺](standards.md)选局部参照，再用[独立原画和读回分账](benchmark.md)判断可迁移性。Aster 的[宽脸修正](front-fit.md)只属于那一个版本。若眼型和裸脸合格，照 [GLM](glm.md) 从发间开窗、局部深度和活动件接触开始排查。
 
 ## 输入、分支与交接
 

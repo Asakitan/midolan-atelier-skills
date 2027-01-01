@@ -1,16 +1,63 @@
 # 米多岚 · 角色例图库
 
-[返回使用说明](../README.md)　/　[三份模型的实测数据](../lowpoly-character/references/standards.md)　/　[绘画与建模公式](../lowpoly-character/references/ink.md)　/　共 57 张例图
+[返回使用说明](../README.md)　/　[四份模型的实测数据](../lowpoly-character/references/standards.md)　/　[绘画与建模公式](../lowpoly-character/references/ink.md)　/　共 68 张例图
 
-| [米多岚](#米多岚-v016b) | [发电机](#发电机) | [日寄郁](#日寄郁) |
-| :---: | :---: | :---: |
-| ![米多岚 v016b 的正脸近景：银发、黑角与十字瞳](midolan_v016b_face.png) | ![发电机的正脸近景：蓝色虹膜与菱形发饰](gentian_face.png) | ![日寄郁的正脸近景：黑白挑染、花心瞳与贴布](reen_face.png) |
+<table>
+  <tr>
+    <th width="25%" align="center"><a href="#米多岚-v016b">米多岚</a></th>
+    <th width="25%" align="center"><a href="#发电机">发电机</a></th>
+    <th width="25%" align="center"><a href="#日寄郁">日寄郁</a></th>
+    <th width="25%" align="center"><a href="#glm-v002b">GLM</a></th>
+  </tr>
+  <tr>
+    <td width="25%"><a href="midolan_v016b_face.png"><img src="midolan_v016b_face.png" alt="米多岚 v016b：银发、黑角与十字瞳" width="100%"></a></td>
+    <td width="25%"><a href="gentian_face.png"><img src="gentian_face.png" alt="发电机：蓝色虹膜与菱形发饰" width="100%"></a></td>
+    <td width="25%"><a href="reen_face.png"><img src="reen_face.png" alt="日寄郁：黑白挑染、花心瞳与贴布" width="100%"></a></td>
+    <td width="25%"><a href="glm_v002b_face.png"><img src="glm_v002b_face.png" alt="GLM v002b：星光眼、眼罩与双铃" width="100%"></a></td>
+  </tr>
+</table>
 
-[![同尺正面全身：米多岚、发电机、日寄郁](characters_front.png)](characters_front.png)
+[![同尺正面全身：米多岚、发电机、日寄郁、GLM](characters_mgrz.png)](characters_mgrz.png)
 
-上排按眼高到下巴的距离对齐，下排按主发冠到地面的距离对齐。角、羽饰和呆毛不计入身高。点击角色名跳到分图，点击图片查看原尺寸。
+上排按眼高到下巴的距离对齐，下排按主发冠到地面的距离对齐。角、羽饰、狐耳和呆毛不计入身高。点击角色名跳到分图，点击图片查看原尺寸。
 
-往期对照：[早期练习与 v012 至 v015](#早期练习与-v012-至-v015)
+[![四人正脸与同机位去发对照。去发保留皮肤贴图中的投影](characters_heads.png)](characters_heads.png)
+
+往期对照：[原三人全身图](characters_front.png) · [早期练习与 v012 至 v015](#早期练习与-v012-至-v015)
+
+## GLM v002b
+
+**星光眼、狐耳、双铃与单条狐尾。** 以发饰上的 Z 作为测量代号。正面、角色左侧、背面、角色右侧来自同一套模型，左右发饰和尾巴的遮挡随真实角度变化。
+
+![GLM 同尺正侧背四视图](glm_v002b_views.png)
+
+### 先看眼睛，再查鬓发
+
+[眼窗对照](../anime-character-drawing/references/glm.md)的横线是亮色像素区间，不是完整眼睑。中间的退回稿与左边用同一眼型，眼线高度却多露了两段亮区；右边定稿恢复原开窗。再看同一模型侧转、俯仰、闭眼时的遮挡。
+
+![GLM 三版横截、虹膜中心和眼角下行](glm_v002b_window.png)
+
+![GLM 正侧斜与俯仰实渲](glm_v002b_angles.png)
+
+![GLM 眼动、闭眼和眨眼](glm_v002b_expressions.png)
+
+### 肩腕、颈领与指腹接触
+
+先比较正视和侧视的关节轴，再看领边到下巴的距离。[投影与比心画板](../anime-character-drawing/references/glm-reach.md)中的叉号是手部最低皮肤点，不是袖口。比心图的红心是单独的平面装饰，下面的近景可直接看食指和拇指的接触。
+
+![GLM 两个版本的手臂、袖口、颈部与比心姿势](glm_v002b_reach.png)
+
+![GLM 双眼中性和眨眼比心](glm_v002b_duet.png)
+
+![GLM 比心、指端、袖褶、鞋与步态支撑](glm_v002b_contact.png)
+
+### 走路、急停、转身、回稳
+
+`Arrival` 从静止开始，完整经过两个步态周期、制动、转身和回稳，共 8.6 秒。图为固定后斜方向、只跟随根骨平移的非等时抽帧。比较尾根与尾尖、裙面与腿、肩袖与发束，而不是只看整个人移动多远。
+
+![GLM 连续动作中的尾巴与衣发](glm_v002b_arrival.png)
+
+[碰撞复验](../lowpoly-character/references/glm.md) · [布料与尾链试算](../lowpoly-character/references/glm-secondary.md) · [动画读回](../lowpoly-character/references/glm-motion.md)。展示图片和数表，不分发 GLM 的源图或三维文件。
 
 ## 发电机
 

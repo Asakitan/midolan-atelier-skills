@@ -1,13 +1,13 @@
 ---
 name: lowpoly-character
-description: "按二次元角色设定和同尺原画制作、修整可编辑的 Blender 低模与带动作 GLB。适用于原画反求、米多岚式赛璐璐造型、脸宽与眼窝修正、手足拓扑、薄层白袜、衣发、骨骼蒙皮、动作穿插及导出复查。"
+description: "按二次元角色设定和同尺原画制作、修整可编辑的 Blender 低模与带动作 GLB。适用于原画反求、米多岚式赛璐璐造型、脸宽与眼窝修正、手足拓扑、薄层白袜、衣发、骨骼蒙皮、动作穿插及导出复查。含 GLM 的狐尾、铃铛、飘带跟动与急停回摆案例。"
 ---
 
 # 二次元角色建模：用真实曲面承载原画
 
 **美术硬标准是米多岚最终版的二次元完成度，不是任意卡通模型。** 换人设要换比例、发束、眼型、配色与拓扑，不要换成橡皮人。鼓眼或眼睛贴墙、颅颊过圆、下颌平底、香肠肢体、塑胶高光、全局平滑糊发、发片透眉，任一出现都退回。数字通过但神态、轮廓或用线仍错，先修结构再交付。
 
-**定稿标尺仅三份**：[米多岚 v016b、发电机 Gen、日寄郁 Yuji](references/standards.md)。先看本角色原画，再借对应标准的比例关系、结构和线条。蓝眼的发电机与琥珀星眼的 Aster 分开。定稿文件只读；另一份试改、合成自测、相同人设异画法，都不是可替换的独立真值。
+**四份定稿标尺**：[米多岚 v016b、发电机 Gen、日寄郁 Yuji、GLM v002b](references/standards.md)。先看本角色原画，再借对应标准的比例关系、结构和线条。蓝眼的发电机与琥珀星眼的 Aster 分开。定稿文件只读；另一份试改、合成自测、相同人设异画法，都不是可替换的独立真值。
 
 ## 输入、分支、输出
 
@@ -15,6 +15,8 @@ description: "按二次元角色设定和同尺原画制作、修整可编辑的
 - **原画比旧模型优先。** 数据首选用户认可的米多岚原画、四视图和原画参数；新角色用本人的观测定身份。其次才用来源与用途明确的日式动画设定图，按画法与体型分组。没有可信样本就保留先验范围，不虚构统一动漫标准。旧模型的错误和合成自测成绩均非真值。[私有标点与证据边界](../anime-character-drawing/references/measurement.md)
 - **只有人设或原图** → 先用 [anime-character-drawing](../anime-character-drawing/SKILL.md) 画眼型、颅面、体块与关键动作。没有侧图就明确深度先验和候选；不要凭单张彩图直接堆几何。
 - **正脸显宽** → [裸线与发间开窗分量](../anime-character-drawing/references/frontal.md) → [局部横移与动态眼眶保护](references/front-fit.md)。守住五官、眼裂、颏长、视线与侧面，复查鬓发、耳和隐藏颈顶。
+- **眼型已定，改发后脸宽、飘带穿鬓发** → 按 [GLM 的三版开窗](../anime-character-drawing/references/glm.md)定位层，再做[局部退深与共点穿插复验](references/glm.md)。只修导致问题的表面，保留正面线条，补验侧面、动态和墨壳。
+- **袖口、尾巴或长发跟动** → [先定肩腕和手势](../anime-character-drawing/references/glm-reach.md)，再[固定步长试算](references/glm-secondary.md)，最后[读回蒙皮与局部余摆](references/glm-motion.md)。覆盖连续起步、走路、制动、转身和静止，分开根骨移动、骨端、尾尖顶点和接触。
 - **正侧合格但斜脸显宽** → 先看[独立棱线画板](../anime-character-drawing/references/ridges.md)，再做[固定镜头的几何对照](references/ridges.md)。检查连续转面、真实遮挡下的近远眼宽比与新图误差；局部收窄不等于更像原画。
 - **赤足、无鞋或白袜** → [足形、厚度与趾缘画板](../anime-character-drawing/references/stocking.md) → [切面、接地与薄层首交](references/soles.md)。先区分裸足、单层连袜和真正双层，原件没有的结构不能列成观测。
 - **已有工程** → 只读重开，记故障镜位、时刻和归属面。沿用已批准部分，独立出修订；先比较关材质、关描线和关跟动的同帧，再决定改哪一层。保留原件、旧版本、图例与脚本。
@@ -33,7 +35,8 @@ description: "按二次元角色设定和同尺原画制作、修整可编辑的
 
 ## 可执行入口
 
-- **先读尺**：从两套技能上级执行 `python -B anime-character-drawing/examples/rulers.py --out output/rulers`。看[三份实物及可复用接口](references/standards.md)和[原画、头眼与实渲分项验收](references/benchmark.md)。现成工程直接读回，缺源图时不造独立验证。G/R 只有头眼动作，M 另有全身和衣发流程。
+- **先读尺**：从两套技能上级执行 `python -B anime-character-drawing/examples/rulers.py --out output/rulers`。看[四份实物及可复用接口](references/standards.md)和[原画、头眼与实渲分项验收](references/benchmark.md)。现成工程直接读回，缺源图时不造独立验证。G/R 只有头眼动作，M 与 Z 另有全身和衣发流程。
+- **复现 GLM 诊断**：从本 Skill 根执行 `python -B examples/glm/clearance.py --out output/clearance` 与 `python -B examples/glm/secondary.py --out output/secondary`，无需原件即可练习辨别接触和回摆。`python -B examples/glm/motion.py --out output/motion` 只读公开摘要；另传 `--glm FILE` 才重新测量本地成品。
 - **历史反求练习：[共同脸型与实际原画](references/editions.md)** → [三种姿态与手部近景](references/reach.md) → [实测与未通过项](references/field-results.md)。主体只有一个三维形状，不按相机重捏。用[同一原画尺](../anime-character-drawing/references/editions.md)对照解析线、白模、实物墨线和成片。保留原始测试；事后用原图重解相机或换组合必须另记为登记试验。新图能标出眼角和部分颊线时，按[同点成对复核](references/guides.md)隔离控制点与验收点；口颏间距超出投影上限时先停下查原画。
 - [可运行的 A / J / B 几何试验](references/ridge-run.md)：保留原工程与相机，只改局部 X。先看正侧、双向 30/45/60°、俯仰的白模/墨线/平涂，再分别读原画误差与 A/B 变化。
 - [初次实测基线](references/measured.md)。先检视实测眼稿、双视头稿和全身板，再运行 [studio.py](examples/kite/studio.py)。[重投影](examples/kite/reproject.py)、[眼部](examples/kite/audit.py)、[全身截面](examples/kite/bodycheck.py)、[肩袖与裙摆](examples/kite/seams.py)各验不同问题。读[实测结果与反例](references/results.md)，包括留出角度失配。原画、白模、线稿、成片必须同尺，正面、侧面、斜视、俯仰与表情逐张实看。

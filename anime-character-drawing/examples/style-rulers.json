@@ -2757,6 +2757,589 @@
    }
   }
  },
+ "Z": {
+  "id": "GLM-v002b",
+  "unit_m": 0.002,
+  "eye_datum_U": [0.0,716.0,0.0],
+  "spacing_chord_U": 37.03699998501847,
+  "lower_height_U": 34.31119108200073,
+  "cap_to_sole_U": 808.3999987373654,
+  "top_skin_to_sole_U": 804.6270247230832,
+  "heads_with_cap": 6.3798627441853,
+  "heads_bare": 6.54497073939462,
+  "eyes": {
+   "R": {
+    "center_U": [-14.2142000044207,-0.1617134645647614,22.961399621367995],
+    "radius_U": 13.043799962562694,
+    "iris_U": 8.392999479804894,
+    "standoff_U": 9.984902048843844,
+    "paint_yaw_deg": -25.536172697982217,
+    "chord_center_U": [-18.518499992509234,-0.1617134645647614,31.970909626776006],
+    "sphere_rms_U": 8.798493825162456e-06,
+    "limbus_n": 40,
+    "relief_U": 3.05889663787565,
+    "pigment_pole_U": [-19.837131732466737,-0.1617134645647614,34.73099277327424],
+    "rim_n": 64,
+    "inner_U": [-9.855999611318111,1.771017074584961,39.501000143587554],
+    "outer_U": [-31.22350014746189,1.0087332725524902,24.331999890506232],
+    "rim_minmax_Y_U": [-8.091107845306396,6.742282867431641],
+    "rim_gap_U": 2.478359069060309,
+    "near_U": [-11.575229263971382,-13.495218023322014,22.66106902607071],
+    "globe_skin_gap_U": 0.5516665190928638
+   },
+   "L": {
+    "center_U": [14.2142000044207,-0.16171346456476096,22.961399621367995],
+    "radius_U": 13.043799962562694,
+    "iris_U": 8.392999479804894,
+    "standoff_U": 9.984902048843844,
+    "paint_yaw_deg": 25.536172697982217,
+    "chord_center_U": [18.518499992509234,-0.16171346456476096,31.970909626776006],
+    "sphere_rms_U": 8.798493825128655e-06,
+    "limbus_n": 40,
+    "relief_U": 3.05889663787565,
+    "pigment_pole_U": [19.837131732466737,-0.16171346456476096,34.73099277327424],
+    "rim_n": 64,
+    "inner_U": [9.855999611318111,1.771017074584961,39.501000143587554],
+    "outer_U": [31.22350014746189,1.0087332725524902,24.331999890506232],
+    "rim_minmax_Y_U": [-8.091107845306396,6.742282867431641],
+    "rim_gap_U": 2.478359069060309,
+    "near_U": [14.801038387651456,-13.495217646912261,20.371034697316105],
+    "globe_skin_gap_U": 0.5516663225071028
+   }
+  },
+  "rows": [
+   {
+    "q": -0.3,
+    "bare_U": [-44.84633569717407,44.84633569717407],
+    "depth_U": [0.12166538127242671,0.12166538127242671],
+    "framed_U": [-35.68518565451059,29.617845080792968],
+    "connected_H": 1.3814560590326843,
+    "bare_H": 2.6140937859018223,
+    "visible_H": 1.9032574701133242,
+    "visible_D": 1.7631835937500002,
+    "visible_fraction": 0.567155912489615
+   },
+   {
+    "q": -0.16,
+    "bare_U": [-43.38292124810223,43.38292124810223],
+    "depth_U": [1.4310771239189157,1.4310771239189157],
+    "framed_U": [-35.323496201531896,35.332538437856364],
+    "connected_H": 2.059270821305111,
+    "bare_H": 2.5287913290110424,
+    "visible_H": 2.059270821305111,
+    "visible_D": 1.9077148437499998,
+    "visible_fraction": 0.5241873560276428
+   },
+   {
+    "q": 0.0,
+    "bare_U": [-41.117977768288874,41.117977768288874],
+    "depth_U": [2.9260174236607686,2.9260174236607686],
+    "framed_U": [-33.65068248150543,33.668766954154364],
+    "connected_H": 1.9620260128764466,
+    "bare_H": 2.3967677292240026,
+    "visible_H": 1.9620260128764466,
+    "visible_D": 1.817626953125,
+    "visible_fraction": 0.5501678979180658
+   },
+   {
+    "q": 0.1,
+    "bare_U": [-39.28894573910541,39.28894573910541],
+    "depth_U": [4.449759647198639,4.449759647198639],
+    "framed_U": [-32.17679796061724,32.24913585121298],
+    "connected_H": 1.8776944716916966,
+    "bare_H": 2.290153416429542,
+    "visible_H": 1.8776944716916966,
+    "visible_D": 1.739501953125,
+    "visible_fraction": 0.5748771929824562
+   },
+   {
+    "q": 0.2,
+    "bare_U": [-36.78317157858978,36.78317157858978],
+    "depth_U": [6.350371586689602,6.350371586689602],
+    "framed_U": [-30.259843859830152,29.98857677009613],
+    "connected_H": 1.755940809106214,
+    "bare_H": 2.1440917915487825,
+    "visible_H": 1.755940809106214,
+    "visible_D": 1.626708984375,
+    "visible_fraction": 0.614738105958277
+   },
+   {
+    "q": 0.3,
+    "bare_U": [-33.886970268546925,33.886970268546925],
+    "depth_U": [8.408127655693516,8.408127655693516],
+    "framed_U": [-32.800712267005494,32.82783897597889],
+    "connected_H": 1.5864871185381073,
+    "bare_H": 1.9752721604773231,
+    "visible_H": 1.9127447684966083,
+    "visible_D": 1.77197265625,
+    "visible_fraction": 0.5643427941581702
+   },
+   {
+    "q": 0.4,
+    "bare_U": [-30.844973424653887,30.844973424653887],
+    "depth_U": [11.05657870801293,11.05657870801293],
+    "framed_U": [-29.283282336787675,29.039141956027056],
+    "connected_H": 1.699807627005115,
+    "bare_H": 1.7979541048829877,
+    "visible_H": 1.699807627005115,
+    "visible_D": 1.57470703125,
+    "visible_fraction": 0.6350387596899224
+   },
+   {
+    "q": 0.5,
+    "bare_U": [-27.93250463031973,27.93250463031973],
+    "depth_U": [14.343577159155311,14.343577159155311],
+    "framed_U": [-23.478166616479605,26.950385365075086],
+    "connected_H": 1.4697406412104692,
+    "bare_H": 1.6281862418336628,
+    "visible_H": 1.4697406412104692,
+    "visible_D": 1.361572265625,
+    "visible_fraction": 0.7344450421373497
+   },
+   {
+    "q": 0.6,
+    "bare_U": [-25.142257522824753,25.142257522824753],
+    "depth_U": [18.05044399127868,18.05044399127868],
+    "framed_U": [-25.141938100181605,25.141938100181605],
+    "connected_H": 1.4655240641512317,
+    "bare_H": 1.4655426833033554,
+    "visible_H": 1.4655240641512317,
+    "visible_D": 1.357666015625,
+    "visible_fraction": 0.7365581729904693
+   },
+   {
+    "q": 0.7,
+    "bare_U": [-21.506959821781372,21.506959821781372],
+    "depth_U": [22.782829199454188,22.782829199454188],
+    "framed_U": [-21.50695909774571,21.50695909774571],
+    "connected_H": 1.2536410669245477,
+    "bare_H": 1.2536411091286004,
+    "visible_H": 1.2536410669245477,
+    "visible_D": 1.161376953125,
+    "visible_fraction": 0.8610468782846331
+   },
+   {
+    "q": 0.8,
+    "bare_U": [-16.093861899295582,16.093861899295582],
+    "depth_U": [28.008640463215105,28.008640463215105],
+    "framed_U": [-16.090659539389737,16.090659539389737],
+    "connected_H": 0.9379248596141402,
+    "bare_H": 0.9381115252357557,
+    "visible_H": 0.9379248596141402,
+    "visible_D": 0.868896484375,
+    "visible_fraction": 1.1508850800786738
+   },
+   {
+    "q": 0.9,
+    "bare_U": [-9.441004051424715,9.441004051424715],
+    "depth_U": [32.49536787878086,32.49536787878086],
+    "framed_U": [-9.444615840906199,9.444615840906199],
+    "connected_H": 0.5505268422966954,
+    "bare_H": 0.550316311017099,
+    "visible_H": 0.5505268422966954,
+    "visible_D": 0.510009765625,
+    "visible_fraction": 1.9607467687888942
+   },
+   {
+    "q": 0.95,
+    "bare_U": [-5.498818855653236,5.498818855653236],
+    "depth_U": [34.17444607987201,34.17444607987201],
+    "framed_U": [-5.502200803438413,5.502200803438413],
+    "connected_H": 0.32072339256825194,
+    "bare_H": 0.3205262587656338,
+    "visible_H": 0.32072339256825194,
+    "visible_D": 0.297119140625,
+    "visible_fraction": 3.3656532456861132
+   }
+  ],
+  "projections": {
+   "+0,+0,+0": {
+    "chord_U": [[-18.518499992509234,-0.1617134645647614,31.970909626776006],[18.518499992509234,-0.16171346456476096,31.970909626776006]],
+    "skin_intervals_D": [
+     [-1.1080033869857928,1.1080033869857928],
+     [-0.9895364206090975,0.9895364206090975],
+     [-0.8288854635981794,0.8288854635981794],
+     [-0.674999301092097,0.674999301092097],
+     [-0.4264571388731248,0.4264571388731248]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": null,
+     "visible": {
+      "R": {
+       "globe": {"pixels": 63708,"width_D": 0.46875,"height_D": 0.4},
+       "iris": {"pixels": 54795,"width_D": 0.4078125,"height_D": 0.3984375},
+       "white_pixels": 8913
+      },
+      "L": {
+       "globe": {"pixels": 63708,"width_D": 0.46875,"height_D": 0.4},
+       "iris": {"pixels": 54795,"width_D": 0.4078125,"height_D": 0.3984375},
+       "white_pixels": 8913
+      }
+     },
+     "far_near_globe": null
+    }
+   },
+   "-30,+0,+0": {
+    "chord_U": [[-32.02294624688294,-0.1617134645647614,18.428369922629873],[0.052036620106933995,-0.16171346456476096,36.946869915139104]],
+    "skin_intervals_D": [
+     [-1.1244651325126127,1.095502381231745],
+     [-1.0652555107048012,0.9459536162837688],
+     [-0.9862018566445614,0.7290748235654766],
+     [-0.9190447451095047,0.4703229087520076],
+     [-0.7846492763100921,0.06586237046583406]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "L",
+     "visible": {
+      "R": {
+       "globe": {"pixels": 26472,"width_D": 0.23125,"height_D": 0.384375},
+       "iris": {"pixels": 26431,"width_D": 0.23125,"height_D": 0.384375},
+       "white_pixels": 41
+      },
+      "L": {"globe": {"pixels": 85370,"width_D": 0.6484375,"height_D": 0.4},"iris": {"pixels": 61080,"width_D": 0.4515625,"height_D": 0.4},"white_pixels": 24290}
+     },
+     "far_near_globe": 0.3566265060240964
+    }
+   },
+   "+30,+0,+0": {
+    "chord_U": [[-0.052036620106933995,-0.1617134645647614,36.946869915139104],[32.02294624688294,-0.16171346456476096,18.428369922629873]],
+    "skin_intervals_D": [
+     [-1.095502381231745,1.1244651325126127],
+     [-0.9459536162837688,1.0652555107048012],
+     [-0.7290748235654766,0.9862018566445614],
+     [-0.4703229087520076,0.9190447451095047],
+     [-0.06586237046583406,0.7846492763100921]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "R",
+     "visible": {
+      "R": {"globe": {"pixels": 85366,"width_D": 0.6484375,"height_D": 0.4},"iris": {"pixels": 61080,"width_D": 0.4515625,"height_D": 0.4},"white_pixels": 24286},
+      "L": {
+       "globe": {"pixels": 26039,"width_D": 0.23125,"height_D": 0.384375},
+       "iris": {"pixels": 25998,"width_D": 0.23125,"height_D": 0.384375},
+       "white_pixels": 41
+      }
+     },
+     "far_near_globe": 0.3566265060240964
+    }
+   },
+   "-45,+0,+0": {
+    "chord_U": [[-35.7014039199019,-0.1617134645647614,9.512290075689279],[-9.512290075689279,-0.16171346456476096,35.7014039199019]],
+    "skin_intervals_D": [
+     [-1.0963385426970216,1.1057694084888834],
+     [-1.09698033267433,0.9575034189597024],
+     [-1.0561546346835065,0.7286372367348937],
+     [-1.0188276921908392,0.41927801321922065],
+     [-0.9182475664752944,-0.0690002265749486]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "L",
+     "visible": {
+      "R": {
+       "globe": {"pixels": 9598,"width_D": 0.11875,"height_D": 0.2859375},
+       "iris": {"pixels": 9598,"width_D": 0.11875,"height_D": 0.2859375},
+       "white_pixels": 0
+      },
+      "L": {"globe": {"pixels": 81531,"width_D": 0.6375,"height_D": 0.4},"iris": {"pixels": 57442,"width_D": 0.428125,"height_D": 0.4},"white_pixels": 24089}
+     },
+     "far_near_globe": 0.18627450980392157
+    }
+   },
+   "+45,+0,+0": {
+    "chord_U": [[9.512290075689279,-0.1617134645647614,35.7014039199019],[35.7014039199019,-0.16171346456476096,9.512290075689279]],
+    "skin_intervals_D": [
+     [-1.1057694084888834,1.0963385426970216],
+     [-0.9575034189597024,1.09698033267433],
+     [-0.7286372367348937,1.0561546346835065],
+     [-0.41927801321922065,1.0186098451255305],
+     [0.06919784189988425,0.9182475664752944]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "R",
+     "visible": {
+      "R": {"globe": {"pixels": 81532,"width_D": 0.6375,"height_D": 0.4},"iris": {"pixels": 57442,"width_D": 0.428125,"height_D": 0.4},"white_pixels": 24090},
+      "L": {
+       "globe": {"pixels": 9157,"width_D": 0.11875,"height_D": 0.2796875},
+       "iris": {"pixels": 9157,"width_D": 0.11875,"height_D": 0.2796875},
+       "white_pixels": 0
+      }
+     },
+     "far_near_globe": 0.18627450980392157
+    }
+   },
+   "-60,+0,+0": {
+    "chord_U": [[-36.946869915139104,-0.1617134645647614,-0.05203662010692511],[-18.428369922629866,-0.16171346456476096,32.02294624688294]],
+    "skin_intervals_D": [
+     [-1.0599702353358986,1.122145073925251],
+     [-1.1180522324025821,0.9802807346823155],
+     [-1.1109388719257955,0.7460358342320834],
+     [-1.0949979888620103,0.39490028606820216],
+     [-1.0133221695997252,-0.16643069217657824]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "L",
+     "visible": {
+      "R": {
+       "globe": {"pixels": 961,"width_D": 0.0234375,"height_D": 0.1453125},
+       "iris": {"pixels": 961,"width_D": 0.0234375,"height_D": 0.1453125},
+       "white_pixels": 0
+      },
+      "L": {"globe": {"pixels": 66788,"width_D": 0.546875,"height_D": 0.4},"iris": {"pixels": 49592,"width_D": 0.375,"height_D": 0.4},"white_pixels": 17196}
+     },
+     "far_near_globe": 0.04285714285714286
+    }
+   },
+   "+60,+0,+0": {
+    "chord_U": [[18.428369922629866,-0.1617134645647614,32.02294624688294],[36.946869915139104,-0.16171346456476096,-0.05203662010692511]],
+    "skin_intervals_D": [
+     [-1.122145073925251,1.0600370268440058],
+     [-0.9802807346823155,1.1180522324025821],
+     [-0.7460358342320834,1.1109388719257955],
+     [-0.39490028606820216,1.0949979888620103],
+     [0.16643069217657824,1.0132675871342574]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "R",
+     "visible": {
+      "R": {"globe": {"pixels": 66788,"width_D": 0.546875,"height_D": 0.4},"iris": {"pixels": 49592,"width_D": 0.375,"height_D": 0.4},"white_pixels": 17196},
+      "L": {
+       "globe": {"pixels": 1032,"width_D": 0.0234375,"height_D": 0.1671875},
+       "iris": {"pixels": 1032,"width_D": 0.0234375,"height_D": 0.1671875},
+       "white_pixels": 0
+      }
+     },
+     "far_near_globe": 0.04285714285714286
+    }
+   },
+   "-90,+0,+0": {
+    "chord_U": [[-31.970909626776006,-0.1617134645647614,-18.51849999250923],[-31.970909626776006,-0.16171346456476096,18.518499992509238]],
+    "skin_intervals_D": [
+     [-1.110623844325311,1.140612353824948],
+     [-1.2503297633119088,1.0080522244557215],
+     [-1.211866724625539,0.7740536101073268],
+     [-1.1607580050531086,0.38550893893403404],
+     [-1.088073617596593,-0.24423529988111]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "L",
+     "visible": {
+      "R": {"globe": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"iris": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"white_pixels": 0},
+      "L": {
+       "globe": {"pixels": 31421,"width_D": 0.29375,"height_D": 0.3796875},
+       "iris": {"pixels": 24962,"width_D": 0.2078125,"height_D": 0.378125},
+       "white_pixels": 6459
+      }
+     },
+     "far_near_globe": 0.0
+    }
+   },
+   "+90,+0,+0": {
+    "chord_U": [[31.970909626776006,-0.1617134645647614,18.518499992509238],[31.970909626776006,-0.16171346456476096,-18.51849999250923]],
+    "skin_intervals_D": [
+     [-1.140612353824948,1.110623844325311],
+     [-1.0080522244557215,1.2503297633119088],
+     [-0.7740536101073268,1.211866724625539],
+     [-0.38550893893403404,1.1607580050531086],
+     [0.24423529988111,1.088073617596593]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "R",
+     "visible": {
+      "R": {
+       "globe": {"pixels": 31405,"width_D": 0.29375,"height_D": 0.3796875},
+       "iris": {"pixels": 24962,"width_D": 0.2078125,"height_D": 0.378125},
+       "white_pixels": 6443
+      },
+      "L": {"globe": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"iris": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"white_pixels": 0}
+     },
+     "far_near_globe": 0.0
+    }
+   },
+   "+180,+0,+0": {
+    "chord_U": [[18.518499992509238,-0.1617134645647614,-31.970909626776002],[-18.51849999250923,-0.16171346456476096,-31.97090962677601]],
+    "skin_intervals_D": [
+     [-1.1080033869857928,1.1080033869857928],
+     [-0.9895364206090975,0.9895364206090975],
+     [-0.8288854635981794,0.8288854635981794],
+     [-0.6749993010920969,0.6749993010920972],
+     [-0.4264571388731247,0.42645713887312486]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": null,
+     "visible": {
+      "R": {"globe": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"iris": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"white_pixels": 0},
+      "L": {"globe": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"iris": {"pixels": 0,"width_D": 0.0,"height_D": 0.0},"white_pixels": 0}
+     },
+     "far_near_globe": null
+    }
+   },
+   "+0,-20,+0": {
+    "chord_U": [[-18.518499992509234,10.782734143468701,30.098137118422706],[18.518499992509234,10.782734143468701,30.098137118422706]],
+    "skin_intervals_D": [
+     [-1.2254320651868496,1.2254320651868496],
+     [-1.1644241748326067,1.1644241748326067],
+     [-1.0736068964705225,1.0736068964705225],
+     [-0.9175557140633559,0.917340699557336],
+     [-0.6768220479026805,0.6768220479026805]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": null,
+     "visible": {
+      "R": {
+       "globe": {"pixels": 57677,"width_D": 0.46875,"height_D": 0.40625},
+       "iris": {"pixels": 48726,"width_D": 0.4078125,"height_D": 0.3953125},
+       "white_pixels": 8951
+      },
+      "L": {
+       "globe": {"pixels": 57677,"width_D": 0.46875,"height_D": 0.40625},
+       "iris": {"pixels": 48726,"width_D": 0.4078125,"height_D": 0.3953125},
+       "white_pixels": 8951
+      }
+     },
+     "far_near_globe": null
+    }
+   },
+   "+0,+20,+0": {
+    "chord_U": [[-18.518499992509234,-11.08665604213516,29.987518593766445],[18.518499992509234,-11.08665604213516,29.987518593766445]],
+    "skin_intervals_D": [
+     [-0.9713677005121408,0.9714411314509939],
+     [-0.8356928624505324,0.8356928624505324],
+     [-0.7072151403394114,0.7072151403394114],
+     [-0.5702266096576597,0.5702266096576597],
+     [-0.33909192998739046,0.33909192998739046]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": null,
+     "visible": {
+      "R": {
+       "globe": {"pixels": 54969,"width_D": 0.46875,"height_D": 0.3734375},
+       "iris": {"pixels": 45845,"width_D": 0.4078125,"height_D": 0.35625},
+       "white_pixels": 9124
+      },
+      "L": {
+       "globe": {"pixels": 54994,"width_D": 0.46875,"height_D": 0.3734375},
+       "iris": {"pixels": 45870,"width_D": 0.4078125,"height_D": 0.35625},
+       "white_pixels": 9124
+      }
+     },
+     "far_near_globe": null
+    }
+   },
+   "+35,+13,-11": {
+    "chord_U": [[4.720167192613686,-7.67862720097749,35.83097488993073],[33.58985955301811,2.8012741756256103,15.131895247527858]],
+    "skin_intervals_D": [
+     [-1.1938783392110874,1.0920988174345907],
+     [-1.048120625727343,1.0735019113462911],
+     [-0.811514886192653,1.060555668093948],
+     [-0.47273867271440345,1.0082069607657584],
+     [-0.07116268639397326,0.9018167464626614]
+    ],
+    "first_hit": {
+     "density_px_D": 640,
+     "near": "R",
+     "visible": {
+      "R": {
+       "globe": {"pixels": 80918,"width_D": 0.646875,"height_D": 0.421875},
+       "iris": {"pixels": 55666,"width_D": 0.44375,"height_D": 0.3984375},
+       "white_pixels": 25252
+      },
+      "L": {
+       "globe": {"pixels": 16360,"width_D": 0.1734375,"height_D": 0.3875},
+       "iris": {"pixels": 16316,"width_D": 0.1734375,"height_D": 0.384375},
+       "white_pixels": 44
+      }
+     },
+     "far_near_globe": 0.26811594202898553
+    }
+   }
+  },
+  "bones": 292,
+  "meshes": 349,
+  "face_triangles": 12214,
+  "triangles": 310852,
+  "physical_triangles": 170124,
+  "animations": ["Idle","Walk","Run","Turn","Heart","Tails","Eyes","Arrival"],
+  "materials": 13,
+  "textures": 3,
+  "unlit": 13,
+  "face_pen_U": 0.6344805826374659,
+  "standing": {
+   "per_mille": "height, width, depth; then length of visible union from front, back, +X, -X if surveyed",
+   "named": {
+    "neck_window": [839.0,30.027613,34.8224559,30.5,null,23.5,23.5],
+    "shoulder_with_sleeves": [800.5,160.203755,77.7537336,51.0,null,59.0,59.0],
+    "shoulder_panel": [800.5,120.9829933,77.7537336,8.0,null,16.0,16.0],
+    "shoulder_all_layers": [800.5,160.203755,93.7690276,160.5,null,94.0,94.0],
+    "chest_panel": [771.0,111.771886,109.6362096,43.9999999,null,52.0,52.0],
+    "chest_with_sleeves": [771.0,176.2897713,115.4657842,176.5,null,115.5000001,115.5000001],
+    "belt_or_join": [702.0,87.0881454,86.0909124,62.0,null,47.0,46.5],
+    "belt_or_join_all_layers": [702.0,199.7125203,88.0254967,162.5,null,88.0,88.0],
+    "hip_cloth": [602.0,177.7085066,167.1435716,123.0,59.0,107.5,107.5],
+    "hip_all_layers": [602.0,290.741743,177.6350012,290.5,83.5,178.0,178.0],
+    "near_skirt_hem": [349.0,308.2279591,292.9386557,308.5,308.5,293.0,293.0],
+    "tail_at_hip": [602.0,268.7168076,186.977947,131.0,227.0,177.0,96.5],
+    "sleeves_at_wrist": [547.0,314.0427376,47.8903751,95.0,41.9999999,26.0,26.0]
+   },
+   "common": [
+    [40.0,105.5573713,84.7402205,77.0,77.0,84.5,84.5],
+    [80.0,111.0687533,38.1806059,66.0,66.0,38.0000001,38.0000001],
+    [120.0,92.7778313,34.6472058,57.0,57.0,34.5000001,34.5000001],
+    [160.0,104.0229605,41.1129154,69.0,69.0,40.9999999,40.9999999],
+    [200.0,117.0122092,51.8006757,88.0,88.0,51.5,51.5],
+    [240.0,125.0527648,58.4331795,101.0,101.0,58.5,58.5],
+    [280.0,119.8057351,55.6270704,96.0,96.0,55.5,55.5],
+    [320.0,109.1044068,52.4091069,94.0,94.0,52.5,52.5],
+    [400.0,314.9797525,279.8706707,314.5,314.5,280.0,280.0],
+    [500.0,263.2762932,240.748814,263.5000001,175.0,241.0,241.0],
+    [600.0,290.3922966,179.3464774,290.5,81.5,179.5,179.5],
+    [680.0,213.1215665,90.870209,170.5,2.5,91.0,91.0],
+    [720.0,190.4102409,100.1758585,165.5,null,100.5,100.5],
+    [760.0,187.9645557,121.3747504,187.5000001,null,121.4999999,121.4999999]
+   ],
+   "has_band": true,
+   "sleeve_cap_height": 813.2112887,
+   "sleeve_low": 533.3940208,
+   "skirt_low": 329.0401667,
+   "coat_low": null,
+   "tail": {"width": 278.9442553,"rise": 247.2494264,"depth": 261.479957},
+   "R": {
+    "footwear": "Mary Jane with heel",
+    "length": 121.7312446,
+    "width": 53.8767871,
+    "hand_height": 96.9146459,
+    "hand_front": 69.0,
+    "exposed_leg": 302.5,
+    "lower_leg": [[120.0,28.5343884,34.6472058],[160.0,34.2539349,41.1129154],[200.0,43.739075,51.8006757],[240.0,50.1341381,58.4331795]],
+    "wrist_height": 546.7590312,
+    "wrist_drop": 58.0256717,
+    "wrist_chord": 61.0478278
+   },
+   "L": {
+    "footwear": "Mary Jane with heel",
+    "length": 121.7312446,
+    "width": 53.8767871,
+    "hand_height": 96.9146459,
+    "hand_front": 69.0,
+    "exposed_leg": 301.0,
+    "lower_leg": [[120.0,28.5343884,34.6472058],[160.0,34.2539349,41.1129154],[200.0,43.739075,51.8006757],[240.0,50.1341381,58.4331795]],
+    "wrist_height": 546.7590312,
+    "wrist_drop": 58.0256717,
+    "wrist_chord": 61.0478278
+   }
+  }
+ },
  "notes": [
   "Head frame, +X right +Y up +Z near; glTF neutral, eye line at Y=0, dimensions in U.",
   "Bare is horizontal section support. Framed is outermost facial first-hit span without shell ink.",
@@ -2765,6 +3348,7 @@
   "First-hit width covers the exposed globe and iris, not the entire eyelid drawing. No Stroke.* or clear coat.",
   "White pixels are geometric non-iris globe ownership, not a test of albedo or eyelid ink.",
   "Rim gap measures rim vertices. Closest triangle gap covers the neutral globe, not motion or clear shell.",
+  "Z: Hair.Hairline crown. Exclude Pen.*, head.Contour and Tail.Ink. Pen estimate at uncut temples.",
   "Delivered GLB default scene, world axes unchanged except subtracting the lowest footwear Y. +X wearer left, +Y up, +Z forward. No fitted body, bone lengths or facial measurements.",
   "One native U is 2 mm in M and G and 1.65 mm in R. per_1000H is a common dimensionless ruler: 1000 units from physical footwear to main crown. Horns, tall decorations and loop excluded.",
   "Piece ranges are geometric mesh supports, including concealed cloth and returns. Named cuts use exact horizontal triangle intersections on the nearest H/2000 lattice row. Across gaps, width and depth are outer spans, not tissue diameters or circumferences.",
@@ -2774,6 +3358,9 @@
   "sleeve_end names the part containing the low edge: M separate cuff, G lower sleeve, R full bell. Leg front exposure includes the foot on continuous M/R stockings, but G Calf excludes the boot. Exposure is the union of heights where the part is seen, not wrist-to-finger or hip-to-ankle length.",
   "Leg cuts at 120,160,200,240 per 1000 H are independent shell supports even under garments. Footwear is the joint span of heel and toe below 65/1000 H, including the cutting plane. Depth is projected Z length, not skin length or path length. Boots are not interchangeable with stockings.",
   "Tips are geometric local Y minima sorted forward to back, not rig targets. Visibility uses exact first hits in each named view, tolerance .001 U. Absent geometry or unresolved visibility stays null. R has no hand mesh; its bell sleeves are not fingertip measurements.",
-  "The named adapters check body topology only. Supply the requested unmodified editions; a face-only revision cannot be distinguished by this body ruler."
+  "The named adapters check body topology only. Supply the requested unmodified editions; a face-only revision cannot be distinguished by this body ruler.",
+  "Z is GLM-v002b, 2 mm/U. In addition to body topology, Z verifies the recessed temple as in the head ruler. Use Hair.Hairline to physical shoe soles, excluding Pen.*, head.Contour and Tail.Ink. The eight skirt layers and costume exclude the fox tail, but the tail remains an occluder in all four views.",
+  "Z measures the corset at the front busk heights; neither a natural waist nor the belt gem. Its cuff belongs to the entire bishop sleeve. Hand envelope includes concealed proximal skin; tip_drop and tip_chord use the Hand joint and the lowest distal minimum. Sleeves are cut at mean bind wrist height. Leg exposure uses stocking only, shoe dimensions exclude ankle trim.",
+  "Z.standing: wrist_height above physical sole, vertical wrist_drop and straight wrist_chord to the lowest skin tip, and tail envelope, all per 1000 of cap height. These are distinct from the exposed hand span and separate from the skirt."
  ]
 }

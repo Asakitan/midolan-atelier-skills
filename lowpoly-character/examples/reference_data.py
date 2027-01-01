@@ -6,6 +6,7 @@ identified editions, after checking that the analysis may be shared.
 import argparse
 import json
 from pathlib import Path
+from math import isclose
 
 
 def selected(obj, keys):
@@ -42,6 +43,11 @@ def figure(table):
     for label in ('sleeve_cap_height', 'sleeve_low', 'skirt_low', 'coat_low'):
         row = table[label]
         result[label] = row['per_1000H'] if row else None
+    if table['id'] == 'GLM-v002b':
+        # A tail can dominate the silhouette without contributing to any
+        # clothing cut. Keep its envelope separate from the hip section.
+        brush = table['piece_extents']['Tail.FoxBrush']
+        result['tail'] = {k: brush[k]['per_1000H'] for k in ('width', 'rise', 'depth')}
     for side in 'RL':
         row = table['extremities'][side]
         foot, hand = row['foot'], row['hand']
@@ -51,6 +57,10 @@ def figure(table):
                             hand_front=hand['front_exposure']['covered']['per_1000H'] if hand else None,
                             exposed_leg=row['leg_front_exposure']['covered']['per_1000H'],
                             lower_leg=[station(v, height) for v in row['lower_leg']])
+        if hand and 'bind_wrist_xyz_U' in hand:
+            result[side].update(wrist_height=1000*hand['bind_wrist_xyz_U'][1]/height,
+                                wrist_drop=hand['tip_drop']['per_1000H'],
+                                wrist_chord=hand['tip_chord']['per_1000H'])
     return rounded(result)
 
 
@@ -90,22 +100,40 @@ def stocking(shape, toes, motion, layer):
     return rounded(result)
 
 
+EDITIONS = {'M': ('Midolan-v016b', .002), 'G': ('Gen-as-drawn', .002),
+            'R': ('Yuji-Reen', .00165), 'Z': ('GLM-v002b', .002)}
+
+
+def join_ruler(role, head, body):
+    expected, unit = EDITIONS[role]
+    if (head['id'] != expected or body['id'] != expected
+            or head['unit_m'] != unit or body['unit_m'] != unit
+            or not isclose(head['cap_to_sole_U'], body['cap_to_sole_U'], rel_tol=0., abs_tol=.001)):
+        raise ValueError('Mismatched editions: '+role)
+    return dict(head, standing=figure(body))
+
+
 def combine(head, body, shape, toes, motion, layer):
-    for role, expected in zip('MGR', ('Midolan-v016b', 'Gen-as-drawn', 'Yuji-Reen')):
-        a, b = head[role], body[role]
-        if (a['id'] != expected or b['id'] != expected or a['unit_m'] != b['unit_m']
-                or abs(a['cap_to_sole_U'] - b['cap_to_sole_U']) > .001):
-            raise ValueError('Mismatched editions: '+role)
-        a['standing'] = figure(b)
+    if ('Z' in head) != ('Z' in body):
+        raise ValueError('Pass --glm to both the head and body measurements, or to neither')
+    roles = 'MGRZ' if 'Z' in head else 'MGR'
+    data = {'schema': head['schema']}
+    for role in roles:
+        data[role] = join_ruler(role, head[role], body[role])
     if not motion['has_schedule'] or layer['source'] != 'OPAQUE v016b':
         raise ValueError('Use the matching travel schedule and opaque foot study')
     for side in 'RL':
         length = shape['sides'][side]['ap_length_U']
         if abs(length - toes['sides'][side]['length_U']) > .001:
             raise ValueError('Inconsistent AP support')
-    head['M']['stocking'] = stocking(shape, toes, motion, layer)
-    head['notes'].extend(body['notes'])
-    return head
+    data['M']['stocking'] = stocking(shape, toes, motion, layer)
+    data['notes'] = head['notes'] + body['notes']
+    if 'Z' in data:
+        data['notes'].append(
+            'Z.standing: wrist_height above physical sole, vertical wrist_drop and straight wrist_chord '
+            'to the lowest skin tip, and tail envelope, all per 1000 of cap height. '
+            'These are distinct from the exposed hand span and separate from the skirt.')
+    return data
 
 
 def format_rows(value, level=0):

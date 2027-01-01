@@ -8,7 +8,23 @@ from PIL import Image, ImageDraw, ImageFont
 
 PAPER, INK, GREY, RULE = '#faf9f6', '#192838', '#4b5d70', '#d6dcdf'
 TEAL, RUST, BLUE = '#0c716b', '#ad4937', '#354e90'
-NAMES = ('Midolan   /   v016b', 'Gen   /   as drawn', 'Yuji   /   Reen')
+EDITIONS = {
+    'M': ('Midolan-v016b', 'Midolan   /   v016b'),
+    'G': ('Gen-as-drawn', 'Gen   /   as drawn'),
+    'R': ('Yuji-Reen', 'Yuji   /   Reen'),
+    'Z': ('GLM-v002b', 'GLM   /   v002b'),
+}
+COLUMN = 556
+
+
+def columns(table):
+    """Append GLM at the same scale; never compress or re-label a legacy sheet."""
+    keys = 'MGRZ' if 'Z' in table else 'MGR'
+    for key in keys:
+        expected, _ = EDITIONS[key]
+        if table[key]['id'] != expected:
+            raise ValueError(f'{key}: expected {expected}; check the measurement edition')
+    return keys
 
 
 def page(title, note, w, h):
@@ -28,17 +44,28 @@ def mark(d, xy, color, radius=4):
 
 
 def faces(table):
+    keys = columns(table)
+    # GLM's cheek row q=.30 includes a patch outside the temple lock.
+    # Report connected width as measured, without inventing symmetric edges.
+    readings = [(0, 'q', 'Station', INK), (102, 'bare_H', 'W bare / H', BLUE),
+                (257, 'visible_H', 'W framed / H', TEAL), (408, 'visible_fraction', 'D / W frame', INK)]
+    stations = (0., .3, .5, .7)
+    if 'Z' in keys:
+        readings = [(0, 'q', 'Station', INK), (88, 'bare_H', 'W bare / H', BLUE),
+                    (192, 'visible_H', 'W frame / H', TEAL), (301, 'connected_H', 'W linked / H', TEAL),
+                    (414, 'visible_fraction', 'D / W frame', INK)]
+        stations = (-.3, *stations)
     img, draw, text = page('01     /     FACE   +   VISIBLE WINDOW',
         'H = eye line to chin. Blue: bare support. Teal: outermost visible face. Red: eye corner and iris chord centre. No optical refit.',
-        1740, 1080)
-    for j, k in enumerate('MGR'):
+        72 + COLUMN*len(keys), 1080)
+    for j, k in enumerate(keys):
         model = table[k]
-        left = 46 + 556*j
+        left = 46 + COLUMN*j
         center = left + 242
         eye = 326
         scale = 173
         h = model['lower_height_U']
-        text(left, 154, k+'    '+NAMES[j], 24)
+        text(left, 154, k+'    '+EDITIONS[k][1], 24)
         text(left, 202, 'H = %.3f U     D / H = %.3f     %.3f bare heads' % (
             h, model['spacing_chord_U']/h, model['heads_bare']), 17, GREY)
         def xy(x, y):
@@ -57,12 +84,12 @@ def faces(table):
             for name in ('inner_U', 'chord_center_U', 'outer_U'):
                 p = model['eyes'][side][name]
                 mark(draw, xy(p[0], p[1]), RUST, 5 if name == 'chord_center_U' else 3.5)
-        for x, title in zip((0, 102, 257, 408), ('Station', 'W bare / H', 'W framed / H', 'D / W frame')):
+        for x, _, title, _ in readings:
             text(left+x, 544, title, 16, GREY)
-        for i, row in enumerate(r for r in model['rows'] if r['q'] in (0., .3, .5, .7)):
-            for x, field, tint in [(0, 'q', INK), (102, 'bare_H', BLUE), (257, 'visible_H', TEAL),
-                                   (408, 'visible_fraction', INK)]:
-                text(left+x, 582+i*31, '%.3f' % row[field], 18, tint)
+        for i, row in enumerate(r for r in model['rows'] if r['q'] in stations):
+            for x, field, _, tint in readings:
+                value = row[field]
+                text(left+x, 582+i*31, '%.3f' % value if value is not None else '-', 18, tint)
         text(left, 740, 'EXPOSED GLOBE   /   FAR : NEAR', 20)
         for n, angle in enumerate((30, 45, 60, 90)):
             y = 792 + n*44
@@ -75,18 +102,22 @@ def faces(table):
                 draw.line((x, y+dy, x+234*ratio/.5, y+dy), tint, 5)
                 text(left+tx, y, '%.3f' % ratio, 17, tint, 'lm')
     text(46, 990, 'Negative yaw in blue, positive in red. Spans from 640 px / D triangle ownership, not the eyelid drawing. Zero: far globe hidden.', 18, GREY)
-    text(46, 1022, 'Upper visible widths include hair occlusion. Compare with rows[].connected_H when a lock splits the facial field. D is not a catchlight ruler.', 18, GREY)
+    note = ('Frame: outermost visible face. Linked: stop at the first break outward from each eye column. A dash is unobserved. D is the iris chord-centre spacing.'
+            if 'Z' in keys else
+            'Upper visible widths include hair occlusion. Compare with rows[].connected_H when a lock splits the facial field. D is not a catchlight ruler.')
+    text(46, 1022, note, 18, GREY)
     return img
 
 
 def figures(table):
+    keys = columns(table)
     img, draw, text = page('02     /     CLOTH   +   BODY STATIONS',
         '1,000 = ground to main hair cap, excluding ornaments. Character left and right are not screen labels. All bars are spans, not fitted anatomy.',
-        1740, 1170)
-    for j, k in enumerate('MGR'):
-        left = 46 + 556*j
+        72 + COLUMN*len(keys), 1170)
+    for j, k in enumerate(keys):
+        left = 46 + COLUMN*j
         data = table[k]['standing']
-        text(left, 151, k+'    '+NAMES[j], 24)
+        text(left, 151, k+'    '+EDITIONS[k][1], 24)
         text(left, 198, 'Main cap    %.2f U      %.2f heads' % (
             table[k]['cap_to_sole_U'], table[k]['heads_with_cap']), 18, GREY)
         # Centre bars on an abstract ruler: widths and depths may be asymmetric
@@ -114,8 +145,18 @@ def figures(table):
             text(left+188, 928+31*i, 'at %5.1f' % h)
             text(left+307, 928+31*i, 'W %5.1f' % w, 17, BLUE)
             text(left+415, 928+31*i, 'Z %5.1f' % z, 17, TEAL)
+        if 'Z' in keys:
+            distal = data['L']
+            visible = distal['hand_front']
+            text(left, 1052, 'L hand, visible Y', 17, GREY)
+            text(left+188, 1052, '%.1f' % visible if visible is not None else '-')
+            text(left+307, 1052, 'L foot AP', 17, GREY)
+            text(left+415, 1052, '%.2f' % distal['length'])
     text(46, 1088, 'Blue: full horizontal width, teal: full depth, shifted vertically by 3 / 4 px for reading. Values below each chart isolate the named part.', 18, GREY)
-    text(46, 1120, 'A sleeve does not locate a wrist, a boot is not a bare foot, and the visible coat may hide the skirt. Unknown stations stay empty.', 18, GREY)
+    note = ('L = wearer left. Hand: visible vertical union from the front, not wrist to fingertip. Foot: heel to toe in socks or shoes. Ear tips excluded from cap height.'
+            if 'Z' in keys else
+            'A sleeve does not locate a wrist, a boot is not a bare foot, and the visible coat may hide the skirt. Unknown stations stay empty.')
+    text(46, 1120, note, 18, GREY)
     return img
 
 
@@ -191,9 +232,11 @@ def foot(data):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--table', type=Path, default=Path(__file__).with_name('style-rulers.json'),
+                     help='Merged style-rulers/1 table (M/G/R or M/G/R/Z); defaults to the bundled edition.')
     cli.add_argument('--out', type=Path, required=True)
     args = cli.parse_args()
-    table = json.loads(Path(__file__).with_name('style-rulers.json').read_text('utf8'))
+    table = json.loads(args.table.read_text('utf-8-sig'))
     sheets = [('faces', faces(table)), ('figures', figures(table)), ('foot', foot(table['M']['stocking']))]
     args.out.mkdir(exist_ok=False, parents=True)
     for name, img in sheets:

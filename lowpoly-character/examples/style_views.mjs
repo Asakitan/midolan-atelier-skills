@@ -7,8 +7,11 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 // player's pose editor, earlier models' fallback pens or animation mixer.
 const sheets={Collar:1,Cuffs:2,Jabot:3,Skirt:4,Sleeves:5,Torso:6,Placket:7};
 const noInk=new Set(['EyeLeft','EyeRight','Lashes','HairSilk']);
-const core=new Set(['Face','Stroke.Face','Globe.R','Globe.L','Cornea.R','Cornea.L',
-                    'Head','EyeLeft','EyeRight','Lashes']);
+const legacyCore=new Set(['Face','Stroke.Face','Globe.R','Globe.L','Cornea.R','Cornea.L',
+                          'Head','EyeLeft','EyeRight','Lashes']);
+// Use original node names, not the period-stripped names in Object3D.
+// head.Face has multiple primitives; head.Contour is its authored ink.
+const glmCore=new Set(['head.Face','head.Contour','head.Eye.R','head.Eye.L']);
 function paper(obj,name,pixel,renderer) {
   const {map,side}=obj.material;
   if(!map || side!==T.DoubleSide) throw Error('Expected the original opaque atlas');
@@ -86,8 +89,14 @@ window.loadStudy=async ({bytes,edition,count})=>{
     }
   });
   if(roots.size!==count || !gl.getContextAttributes().antialias) throw Error('Mesh count or MSAA mismatch');
+  const core=edition==='Z'?glmCore:legacyCore;
+  const retained=[...roots.values()].filter(n=>core.has(n));
+  if(edition==='Z' && new Set(retained).size!==core.size)throw Error('Incomplete GLM face');
   if(edition==='M')for(const [obj,name]of roots)paper(obj,name,pixel,renderer);
   else if(primitives.some(p=>!p.material.isMeshBasicMaterial))throw Error('Expected unlit colour and ink');
+  if(edition==='Z')for(const p of primitives){
+    if(p.material.map)p.material.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  }
   window.studyFrame=({mode,size,angles,center,span})=>{
     const [w,h]=size,[a,b,c]=angles.map(n=>n*Math.PI/180);
     if(renderer.domElement.width!==w || renderer.domElement.height!==h)renderer.setSize(w,h,false);
@@ -104,5 +113,5 @@ window.loadStudy=async ({bytes,edition,count})=>{
             triangles:renderer.info.render.triangles,draws:renderer.info.render.calls};
   };
   return {three:T.REVISION,meshes:roots.size,primitives:primitives.length,msaa:gl.getParameter(gl.SAMPLES),
-          core:[...roots.values()].filter(n=>core.has(n))};
+          core:retained};
 };

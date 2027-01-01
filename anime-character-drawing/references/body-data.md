@@ -1,6 +1,6 @@
 # 一把尺量身体：外形、骨架和衣料分开
 
-[三位角色的实物横截面](rulers.md) · [无鞋足形与袜面](stocking.md) · [标点原则](measurement.md) · [同截面和笔路](volumes.md) · [纸面到关节与动作](../../lowpoly-character/references/motion.md)
+[四位角色的实物横截面](rulers.md) · [无鞋足形与袜面](stocking.md) · [标点原则](measurement.md) · [同截面和笔路](volumes.md) · [纸面到关节与动作](../../lowpoly-character/references/motion.md)
 
 ## 站姿基准和量法
 

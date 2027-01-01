@@ -138,13 +138,17 @@ def _solve(p, direction, faces):
     return np.sqrt(squared), bary
 
 
-def _query(points, directions, vertices, triangles):
+def _triangles(vertices, triangles):
     vertices = _rows("vertices", vertices)
     indices = np.asarray(triangles)
     if (indices.ndim != 2 or indices.shape[1] != 3 or indices.dtype.kind not in "iu"
             or (indices.size and (indices.min() < 0 or indices.max() >= len(vertices)))):
         raise ValueError("triangles must be (F, 3) integer vertex indices in range")
-    faces = vertices[indices]
+    return vertices[indices]
+
+
+def _query(points, directions, vertices, triangles):
+    faces = _triangles(vertices, triangles)
     best = np.full(len(points), np.inf)
     face = np.full(len(points), -1, dtype=np.intp)
     weights = np.full_like(points, np.nan)
@@ -161,6 +165,59 @@ def _query(points, directions, vertices, triangles):
         k = rows[winners]
         best[k], face[k], weights[k] = distance[winners], ids[winners], bary[winners]
     return best, face, weights
+
+
+def _piercings(source, target, margin):
+    """Yield every source face whose open edge crosses a target interior."""
+    a, b = source[:, 0], source[:, 1]
+    n = np.cross(b - a, source[:, 2] - a)
+    edges = np.roll(source, -1, axis=1) - source
+    length = np.linalg.norm(edges, axis=-1)
+    valid = np.linalg.norm(n, axis=-1) > _EPS * length.max(axis=1)**2
+    owner, edge = np.nonzero((length > 0.) & valid[:, None])
+    start = source[owner, edge]
+    end = source[owner, (edge + 1) % 3]
+    span = length[owner, edge]
+    unit = (end - start) / span[:, None]
+    for i, j in _pairs(start, unit, target, span):
+        # A non-coplanar segment incident to a corner of the other face
+        # already meets its plane at that endpoint. Test the opposite edge
+        # even if the two faces share a vertex (including split UVs).
+        corners = target[j]
+        shared = ((corners == start[i, None]).all(axis=2) |
+                  (corners == end[i, None]).all(axis=2)).any(axis=1)
+        if shared.all():
+            continue
+        i, j = i[~shared], j[~shared]
+        distance, bary = _solve(start[i], unit[i], target[j])
+        keep = ((distance > margin * span[i]) & (distance < (1. - margin) * span[i])
+                & (bary.min(axis=1) > margin))
+        if keep.any():
+            yield np.column_stack((owner[i[keep]], j[keep]))
+
+
+def transverse_pairs(vertices, triangles, other_vertices=None, other_triangles=None, *, margin=1.e-7):
+    """Sorted unique face-ID pairs with an interior edge/face crossing.
+
+    With one mesh, test self intersections (i < j). With two, column 0
+    indexes the first mesh. The margin is dimensionless, on both segment
+    fraction and barycentric coordinates. Not a test for coincident, grazing,
+    coplanar, degenerate or contained faces, or between-sample collisions.
+    """
+    if not np.isfinite(margin) or not 0. <= margin < 1./3.:
+        raise ValueError('Use a finite fraction in [0, 1/3)')
+    if (other_vertices is None) != (other_triangles is None):
+        raise ValueError('Supply both arrays for the other mesh')
+    a = _triangles(vertices, triangles)
+    if other_vertices is None:
+        blocks = [np.sort(pairs, axis=1) for pairs in _piercings(a, a, margin)]
+    else:
+        b = _triangles(other_vertices, other_triangles)
+        blocks = list(_piercings(a, b, margin))
+        blocks.extend(pairs[:, ::-1] for pairs in _piercings(b, a, margin))
+    if not blocks:
+        return np.empty((0, 2), np.intp)
+    return np.unique(np.vstack(blocks), axis=0)
 
 
 def first_hit(origins, directions, vertices, triangles):

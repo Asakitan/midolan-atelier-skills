@@ -4,17 +4,28 @@
 
 **[打开 3D 预览画室 ↗](https://asakitan.github.io/midolan-atelier-skills/)**　[米多岚](https://asakitan.github.io/midolan-atelier-skills/#midolan) · [发电机](https://asakitan.github.io/midolan-atelier-skills/#gentian) · [日寄郁](https://asakitan.github.io/midolan-atelier-skills/#reen)
 
-拖动旋转，滚轮或双指缩放。选择全身、半身或面部，再切换动作与眼部表情。米多岚有 7 段全身动作和 2 个定格姿势；发电机、日寄郁保持站姿，展示眼动、眨眼和预览页添加的轻微点头、转头。
+[GLM v002b · 四视图与动作图解](gallery/README.md#glm-v002b)　·　[脸型返修](anime-character-drawing/references/glm.md)　·　[肩腕与比心](anime-character-drawing/references/glm-reach.md)　·　[尾巴、衣发与碰撞](lowpoly-character/references/glm.md)
 
-[MITNC-1.1 · No Capture](LICENSE) · [浏览全部 57 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
+[MITNC-1.1 · No Capture](LICENSE) · [浏览全部 68 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
 
-| [米多岚](gallery/README.md#米多岚-v016b) | [发电机](gallery/README.md#发电机) | [日寄郁](gallery/README.md#日寄郁) |
-| :---: | :---: | :---: |
-| ![米多岚 v016b 的正脸近景：银发、黑角与十字瞳](gallery/midolan_v016b_face.png) | ![发电机的正脸近景：蓝色虹膜与菱形发饰](gallery/gentian_face.png) | ![日寄郁的正脸近景：黑白挑染、花心瞳与贴布](gallery/reen_face.png) |
+<table>
+  <tr>
+    <th width="25%" align="center"><a href="gallery/README.md#米多岚-v016b">米多岚</a></th>
+    <th width="25%" align="center"><a href="gallery/README.md#发电机">发电机</a></th>
+    <th width="25%" align="center"><a href="gallery/README.md#日寄郁">日寄郁</a></th>
+    <th width="25%" align="center"><a href="gallery/README.md#glm-v002b">GLM</a></th>
+  </tr>
+  <tr>
+    <td width="25%"><a href="gallery/midolan_v016b_face.png"><img src="gallery/midolan_v016b_face.png" alt="米多岚 v016b：银发、黑角与十字瞳" width="100%"></a></td>
+    <td width="25%"><a href="gallery/gentian_face.png"><img src="gallery/gentian_face.png" alt="发电机：蓝色虹膜与菱形发饰" width="100%"></a></td>
+    <td width="25%"><a href="gallery/reen_face.png"><img src="gallery/reen_face.png" alt="日寄郁：黑白挑染、花心瞳与贴布" width="100%"></a></td>
+    <td width="25%"><a href="gallery/glm_v002b_face.png"><img src="gallery/glm_v002b_face.png" alt="GLM v002b：星光眼、眼罩与双铃" width="100%"></a></td>
+  </tr>
+</table>
 
-[![三位角色的全身正面实渲，从左到右为米多岚、发电机、日寄郁](gallery/characters_front.png)](gallery/characters_front.png)
+[![四位角色的同尺全身正面实渲：米多岚、发电机、日寄郁、GLM](gallery/characters_mgrz.png)](gallery/characters_mgrz.png)
 
-上排是正脸近景，下排是全身正面，均由三维模型直接渲染。点击角色名，查看多角度立姿与表情。
+上排按眼高至下巴的距离对齐，下排按主发冠至地面的高度对齐。对照[相同镜位的去发与带发图](gallery/characters_heads.png)，可以看出鬓发如何改变脸的可见宽度。
 
 ## 换角色，从哪一步开始
 
@@ -27,9 +38,9 @@
 | 全身与衣发 | [头身截面](anime-character-drawing/references/volumes.md)、[结构装配](lowpoly-character/references/transfer.md) | 控制笼、关节、裁片与蒙皮；再做[布料](lowpoly-character/references/cloth.md)和[步态](lowpoly-character/references/motion.md) |
 | 导出文件、难看的局部或动作帧 | [视觉退回表](anime-character-drawing/references/style.md)、[历次返修](lowpoly-character/references/lessons.md)和[GLB 读回](lowpoly-character/references/delivery.md) | 同相机对照、首命中归属、问题位置与修前修后证据 |
 
-### 先看三份标准的实际差异
+### 先看四份标准的实际差异
 
-**米多岚 v016b** 示范连续眼窝、精细用线、十指和衣发动作；**不稳定发电机（Gen）** 示范蓝眼、不同的脸型与高挑分层服装；**日寄郁（Yuji）** 示范花心瞳、黑白分发和宽袖外套。后两份是可编辑的头眼研究成品，身体静态。三者都不是可套用到任意人设的平均模板。
+**米多岚 v016b** 示范连续眼窝、精细用线、十指和衣发动作；**不稳定发电机（Gen）** 示范蓝眼、不同的脸型与高挑分层服装；**日寄郁（Yuji）** 示范花心瞳、黑白分发和宽袖外套。**GLM v002b（Z）** 示范如何保住眼型、修鬓发和颈领，再把肩腕、比心、裙摆与狐尾放入同一套动作中。Gen 和 Yuji 的身体为静态；米多岚和 GLM 有全身动作。四份定稿都是具体人物，不是平均人体模板。
 
 ```powershell
 python -B anime-character-drawing/examples/rulers.py --out output/rulers
@@ -39,18 +50,36 @@ python -B anime-character-drawing/examples/rulers.py --out output/rulers
 
 | 想解决的问题 | 先画 | 再建模和复查 |
 |---|---|---|
-| 换角色后比例与体量不对 | [三个独立标尺和坐标变换](anime-character-drawing/references/rulers.md) | [读回三份网格、统一镜位与可复用接口](lowpoly-character/references/standards.md) |
+| 换角色后比例与体量不对 | [四份角色数据和坐标变换](anime-character-drawing/references/rulers.md) | [读回四份网格、统一镜位与可复用接口](lowpoly-character/references/standards.md) |
 | 正脸太宽，眼角和鬓发难同时保住 | [分别量裸颅、露肤、眼距和外侧空白](anime-character-drawing/references/frontal.md) | [Aster 的三档局部修形、实际眼窗与颈顶干涉](lowpoly-character/references/front-fit.md) |
 | 无鞋足形呆板、白袜下像五根管子 | [足弓、前掌、趾缘与短褶](anime-character-drawing/references/stocking.md) | [原件六视图、骨骼接地与独立薄层实验](lowpoly-character/references/soles.md) |
 | 转面或表情不合原画 | [色座、姿态分歧与有界修形](anime-character-drawing/references/limits.md) | [原图留出报告和保留的反例](lowpoly-character/references/benchmark.md) |
 
-实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库公开三位角色的模型渲染例图、网页预览数据、测量数据和示例程序，不含私有原画、贴图源文件或制作工程。
+实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库提供四人的模型例图、测量数据和示例程序；GLM 的原始参考、网格、完整动画和制作工程不随 Skill 发布。
+
+### GLM v002b · 从“脸显宽”查到“飘带穿发”
+
+[![GLM 中性与眨眼比心](gallery/glm_v002b_duet.png)](gallery/README.md#glm-v002b)
+
+同一镜位下，退回版眼线附近的亮区横跨 253 px，初测的 248 px 是裁框截断的下界。锁住眼型、恢复鬓发轮廓，定稿回到选定头像的 203 px。接着查立体深度：旧版跑步的一个时刻，左侧蓝带与鬓发有 28 对三角面相穿；只让局部发束向后退，复测为 0 对。看[同镜位眼窗对照](anime-character-drawing/references/glm.md)、[肩袖与双手](anime-character-drawing/references/glm-reach.md)和[局部修形及复验](lowpoly-character/references/glm.md)。
+
+安装下方依赖后，在仓库根目录运行。以下五条都不需要角色原件，输出请指定新目录。
+
+~~~powershell
+python -B anime-character-drawing/examples/glm/plate.py --out output/glm-window
+python -B anime-character-drawing/examples/glm/reach.py --out output/glm-reach
+python -B lowpoly-character/examples/glm/clearance.py --out output/glm-contact
+python -B lowpoly-character/examples/glm/secondary.py --out output/glm-secondary
+python -B lowpoly-character/examples/glm/motion.py --out output/glm-motion
+~~~
+
+前两条重画测量板，中间两条用**小型合成几何**练习穿插与[惯性解算](lowpoly-character/references/glm-secondary.md)。最后一条读取 8 段动作的公开摘要，另传 `--glm FILE` 才会[从本机 v002b 实物重测](lowpoly-character/references/glm-motion.md)。解算结果已烘焙，不能据此推断 GLB 播放时会实时解布。
 
 ### 实测示范：Kite 短发飞行员
 
 [从原图标点](anime-character-drawing/references/measurement.md) · [解脸部曲面](anime-character-drawing/references/inverse.md) · [全身尺度和不确定性](anime-character-drawing/references/body-data.md) · [联合版运行步骤](lowpoly-character/references/editions.md) · [结果、反例与未通过项](lowpoly-character/references/field-results.md)
 
-**Kite / Aster 是另一份历史练习，不是发电机，也不是第四个标准。** 使用经认可的米多岚头像、四视图和多张立绘的数值观测，设计有自己眼型、短发、制服、掌指与鞋的另一位角色。角色的具体尺寸、头身、发束与骨骼预算都不是统一标准。找其他资料时先确认出处、授权与角度，再按画法和体型分组。公开部分不附私有原图，也不从历史模型反推画稿真值。
+**Kite / Aster 是另一份历史练习，不是发电机，也不属于这四份定稿。** 使用经认可的米多岚头像、四视图和多张立绘的数值观测，设计有自己眼型、短发、制服、掌指与鞋的另一位角色。角色的具体尺寸、头身、发束与骨骼预算都不是统一标准。找其他资料时先确认出处、授权与角度，再按画法和体型分组。公开部分不附私有原图，也不从历史模型反推画稿真值。
 
 完成下方环境准备后，在仓库根运行。第一次看 `observed.csv` 是图像读数，`sections.csv` 是估计的三维截面；再看 `board.png`、`draft.png` 和 `uniform/figure.png`。先把设计画对，再进入 Blender。
 
@@ -190,6 +219,8 @@ node "$m/stage-pack.mjs" "$out.glb"
 历史对照章节中提到的原始参考图、旧工程、字体和原版导出文件不在仓库内。跨渲染器自动实拍步骤单独使用 Playwright 和本地 Chromium，不是绘图、建模或人工看离线页的前置条件。
 
 ## 在线画室与本地预览
+
+在线画室收录前三位角色。拖动旋转，滚轮或双指缩放。选择全身、半身或面部，再切换动作与眼部表情。米多岚有 7 段全身动作和 2 个定格姿势；发电机、日寄郁保持站姿，展示眼动、眨眼和预览页添加的轻微点头、转头。
 
 [GitHub Pages](https://asakitan.github.io/midolan-atelier-skills/) 从 `main` 的 [docs/](docs/) 发布，无需安装 Skill。使用支持 WebGL 2 和 gzip 流解压的浏览器。页面只按需加载选中角色的模型（约 5.7–7.9 MB）；**浏览器可取得预览用的网格、绑定、动作和内嵌颜色贴图**。网页版本保留平涂与描线需要的数据，不是 Blender 工程。
 

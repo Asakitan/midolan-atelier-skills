@@ -1,4 +1,4 @@
-"""Registered neutral views of the three fixed standards. No edits, motion or per-image fits.
+"""Registered neutral views of M/G/R and, with --glm, Z. No edits, motion or per-image fits.
 
 Run beside style_pair.py with that program's measured JSON, not the names of
 other subjects. The normalisers are different for face and full-length shots.
@@ -17,14 +17,21 @@ from playwright.sync_api import sync_playwright
 from style_pair import VIEWS, read, read_scene, save, section
 
 HERE = Path(__file__).resolve().parent
-LABEL = {'M': 'Midolan   /   v016b', 'G': 'Gen   /   as drawn', 'R': 'Yuji   /   Reen'}
+LABEL = {'M': 'Midolan   /   v016b', 'G': 'Gen   /   as drawn', 'R': 'Yuji   /   Reen',
+         'Z': 'GLM   /   v002b'}
 
 
 def verify_source(src, spec):
-    """The old and new Gen cheeks have equal primitive counts. Check shape too."""
+    """Counts alone cannot distinguish cheek revisions or the GLM temple relief."""
     scene = read_scene(src)
     parts = scene.sample()[1]
-    head, = [item for i, item in parts.items() if scene.nodes[i][0]['name'] in ('Head', 'Face')]
+    if spec['id'] == 'GLM-v002b':
+        from glm_edition import verify_glm
+        verify_glm(scene, parts)
+        labels = ('head.Face',)
+    else:
+        labels = ('Head', 'Face')
+    head, = [item for i, item in parts.items() if scene.nodes[i][0]['name'] in labels]
     p, t = head
     p = p/spec['unit_m'] - spec['eye_datum_U']
     if (len(parts) != spec['meshes'] or len(t) != spec['face_triangles']
@@ -37,7 +44,7 @@ def verify_source(src, spec):
             raise ValueError('Mismatch in bare support at q=' + str(row['q']))
 
 
-def gates(spec):
+def gates(spec, *, wide=False):
     """Angles in degrees, x right/y up/z near. A fixed target per mode, in metres."""
     u = spec['unit_m']
     h = spec['lower_height_U']
@@ -50,7 +57,11 @@ def gates(spec):
                 if i not in (0, 3, 4, 7, 8, 9):
                     continue
                 center = origin + [0, floor + .55 * height, 0]
-                span, size = height * 1.22, [864, 1440]
+                # Z's tail reaches 312.45 U at -45 degrees, beyond the old
+                # half-width of 295.87 U. Extend the whole set horizontally;
+                # never shrink, recentre, or re-fit any individual view.
+                width = 960 if wide or spec['id'] == 'GLM-v002b' else 864
+                span, size = height * 1.22, [width, 1440]
             else:
                 center = origin + [0, .65 * h, .10 * h]
                 span, size = 4.15 * h, [1088, 1088]
@@ -104,7 +115,7 @@ def capture(paths, spec, dest, *, schedules=None):
     dest.mkdir(exist_ok=False, parents=True)
     report = dict(schema='registered-standards/1', errors=[], requests=[], units='metres',
                   projection='orthographic; Rz(-roll) Rx(pitch) Ry(yaw); x right, y up, z near',
-                  pose='GLB neutral. M uses paper ink. G and R use native embedded unlit strokes.',
+                  pose='GLB neutral. M uses paper ink. Other editions use native embedded unlit strokes.',
                   scope='face and bare: same field and angle, crop to 4.15 lower faces. Full: 1.22 cap heights.')
     if schedules is not None:
         report['scope'] = 'Registered art windows from fixed measurements. No camera or aperture refit.'
@@ -114,7 +125,7 @@ def capture(paths, spec, dest, *, schedules=None):
             context = browser.new_context(offline=True)
             try:
                 for key in paths:
-                    sequence = gates(spec[key]) if schedules is None else schedules[key]
+                    sequence = gates(spec[key], wide='Z' in paths) if schedules is None else schedules[key]
                     single(context, bundle, report, key, paths[key], spec[key], dest / key, sequence)
             finally:
                 context.close()
@@ -129,13 +140,13 @@ def capture(paths, spec, dest, *, schedules=None):
     return report
 
 
-def board(dest, name, cards, cell):
+def board(dest, name, cards, cell, keys='MGR'):
     """Contact sheet only. Source PNGs are the actual neutral WebGL frames."""
     w, h = cell
-    out = Image.new('RGB', (3 * (w + 16) + 16, 96 + (h + 54) * len(cards)), '#f6f5f2')
+    out = Image.new('RGB', (len(keys) * (w + 16) + 16, 96 + (h + 54) * len(cards)), '#f6f5f2')
     draw = ImageDraw.Draw(out)
     big, small = ImageFont.load_default(size=26), ImageFont.load_default(size=18)
-    for j, key in enumerate('MGR'):
+    for j, key in enumerate(keys):
         x = 16 + j * (w + 16)
         draw.text((x, 18), f'{key}    {LABEL[key]}', font=big, fill='#202534')
         draw.text((x, 54), 'NEUTRAL    /    ORTHOGRAPHIC', font=small, fill='#646c7b')
@@ -155,18 +166,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('midolan', 'gentian', 'reen', 'rulers'):
         parser.add_argument(key, type=Path)
+    parser.add_argument('--glm', type=Path, help='Add GLM v002b using the matching Z record')
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     spec = read(args.rulers)
-    if spec['schema'] != 'style-rulers/1' or [spec[k]['id'] for k in 'MGR'] != [
-            'Midolan-v016b', 'Gen-as-drawn', 'Yuji-Reen']:
-        parser.error('Use the three measurements from style_pair.py')
-    report = capture(dict(M=args.midolan, G=args.gentian, R=args.reen), spec, args.out)
-    board(args.out, 'face', [('face', 0), ('bare', 0)], (570, 570))
-    board(args.out, 'turn', [('face', 3), ('bare', 3), ('face', 8), ('bare', 8)], (465, 465))
-    board(args.out, 'stand', [('full', 0)], (594, 990))
-    board(args.out, 'volume', [('full', i) for i in (4, 7, 9)], (400, 667))
-    print('Views, M/G/R:', [len(report[k]['shots']) for k in 'MGR'])
+    paths = dict(M=args.midolan, G=args.gentian, R=args.reen)
+    if args.glm:
+        paths['Z'] = args.glm
+    editions = dict(M='Midolan-v016b', G='Gen-as-drawn', R='Yuji-Reen', Z='GLM-v002b')
+    if spec.get('schema') != 'style-rulers/1' or any(
+            spec.get(k, {}).get('id') != editions[k] for k in paths):
+        parser.error('Use matching style_pair.py measurements for ' + '/'.join(paths))
+    report = capture(paths, spec, args.out)
+    board(args.out, 'face', [('face', 0), ('bare', 0)], (570, 570), paths)
+    board(args.out, 'turn', [('face', 3), ('bare', 3), ('face', 8), ('bare', 8)], (465, 465), paths)
+    board(args.out, 'stand', [('full', 0)], (660 if args.glm else 594, 990), paths)
+    board(args.out, 'volume', [('full', i) for i in (4, 7, 9)], (445 if args.glm else 400, 667), paths)
+    print('Views, ' + '/'.join(paths) + ':', [len(report[k]['shots']) for k in paths])
 
 
 if __name__ == '__main__':
