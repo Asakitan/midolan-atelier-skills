@@ -27,6 +27,8 @@
 
 ## GLM v002b
 
+**[在线旋转 GLM v003 · 动作与表情 ↗](https://asakitan.github.io/midolan-atelier-skills/#glm)**　精修版保留原脸型和身形，调整了耳绒、双铃、后发、狐尾和服饰细节。下方图解与教学量尺仍对应 v002b。
+
 **星光眼、狐耳、双铃与单条狐尾。** 以发饰上的 Z 作为测量代号。正面、角色左侧、背面、角色右侧来自同一套模型，左右发饰和尾巴的遮挡随真实角度变化。
 
 ![GLM 同尺正侧背四视图](glm_v002b_views.png)
@@ -57,7 +59,7 @@
 
 ![GLM 连续动作中的尾巴与衣发](glm_v002b_arrival.png)
 
-[碰撞复验](../lowpoly-character/references/glm.md) · [布料与尾链试算](../lowpoly-character/references/glm-secondary.md) · [动画读回](../lowpoly-character/references/glm-motion.md)。展示图片和数表，不分发 GLM 的源图或三维文件。
+[碰撞复验](../lowpoly-character/references/glm.md) · [布料与尾链试算](../lowpoly-character/references/glm-secondary.md) · [动画读回](../lowpoly-character/references/glm-motion.md)。本节展示 v002b 的图片和数表。在线画室另提供 v003 的预览网格、颜色贴图与烘焙动作；原始参考和制作工程保留在本地。
 
 ## 发电机
 

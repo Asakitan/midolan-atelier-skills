@@ -1,6 +1,11 @@
-"""Pack the three approved GLBs for the unlit web viewer (Python stdlib only).
+"""Pack the approved GLBs for the unlit web viewer (Python stdlib only).
 
     python tools/web-assets.py MIDOLAN.glb GENTIAN.glb REEN.glb
+    python tools/web-assets.py --glm GLM.glb
+
+The two invocations can be combined. GLM's preview retains its three colour
+atlases, skinned ink, morph targets and all eight baked takes, not a solver.
+It omits the normals used by lit renderers. Never use it as the authoring GLB.
 
 This is not a general glTF optimizer. Never publish a new export without
 reviewing its names, embedded artwork and distribution rights first.
@@ -15,6 +20,9 @@ import struct
 
 DEST = Path(__file__).resolve().parents[1] / "docs" / "assets"
 ROOTS = {"midolan": "ArmGuide", "gentian": "Gentian", "reen": "Reen"}
+GLM_ROOT = "Root"
+GLM_TAKES = {"Idle", "Walk", "Run", "Turn", "Heart", "Tails", "Eyes", "Arrival"}
+GLM_MORPHS = {"Blink.L", "Blink.R", "Smile", "Bend.L", "Bend.R"}
 UNLIT = "KHR_materials_unlit"
 RUNTIME = {
     "ink_color_linear", "ink_width_grid", "stage_length_m", "atelier_edition", "cel_views",
@@ -70,6 +78,63 @@ def objects(value):
             yield from objects(child)
 
 
+def compact_glm(doc, binary):
+    # The GLM writer emits dense, separate views and physical ink surfaces.
+    # Do not assume this layout for the other three characters.
+    if (len(doc["scenes"]) != 1 or doc["scenes"][0]["name"] != "GLM"
+            or len(doc["skins"]) != 1 or len(doc["images"]) != 3
+            or len(doc["animations"]) != len(GLM_TAKES)
+            or {a["name"] for a in doc["animations"]} != GLM_TAKES
+            or any(UNLIT not in m.get("extensions", {}) for m in doc["materials"])):
+        raise ValueError("Expected the GLM unlit rig and eight baked takes")
+    doc["skins"][0]["name"] = "GLM Rig"
+    targets = [(mesh, mesh["extras"]["targetNames"]) for mesh in doc["meshes"] if "weights" in mesh]
+    if {key for _, names in targets for key in names} != GLM_MORPHS:
+        raise ValueError("Review GLM face and sleeve controls")
+    for obj in objects(doc):
+        obj.pop("extras", None)
+    for mesh, names in targets:
+        mesh["extras"] = {"targetNames": names}
+
+    # Rebuild references so the common BIN pass can discard normals and
+    # byte-identical duplicates. Do not resample, quantize or weld vertices.
+    source, views = doc["accessors"], doc["bufferViews"]
+    doc["accessors"] = []
+    data = memoryview(binary)
+    seen, remap = {}, {}
+
+    def keep(ref, key):
+        old = ref[key]
+        if old not in remap:
+            meta = source[old].copy()
+            if "sparse" in meta or "byteStride" in views[meta["bufferView"]]:
+                raise ValueError("Expected dense GLM accessors")
+            view = views[meta.pop("bufferView")]
+            start = view.get("byteOffset", 0)
+            chunk = data[start:start + view["byteLength"]]
+            signature = key, json.dumps(meta, sort_keys=True), chunk
+            # Three normalizes weights in place once per primitive. Never
+            # alias them, even when their original values happen to match.
+            if key == "WEIGHTS_0" or signature not in seen:
+                seen[signature] = len(doc["accessors"])
+                doc["accessors"].append(source[old])
+            remap[old] = seen[signature]
+        ref[key] = remap[old]
+
+    keep(doc["skins"][0], "inverseBindMatrices")
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            primitive["attributes"].pop("NORMAL", None)
+            for attrs in [primitive["attributes"], *primitive.get("targets", [])]:
+                for key in attrs:
+                    keep(attrs, key)
+            keep(primitive, "indices")
+    for clip in doc["animations"]:
+        for sampler in clip["samplers"]:
+            keep(sampler, "input")
+            keep(sampler, "output")
+
+
 def prepare(doc, binary, root):
     if (root not in {n["name"] for n in doc["nodes"]} or len(doc["buffers"]) != 1
             or set(doc.get("extensionsUsed", [])) - {UNLIT}):
@@ -78,6 +143,8 @@ def prepare(doc, binary, root):
     doc.pop("cameras", None)
     for node in doc["nodes"]:
         node.pop("camera", None)
+    if root == GLM_ROOT:
+        compact_glm(doc, binary)
     for group, keys in (("nodes", RUNTIME), ("meshes", {"targetNames"})):
         for obj in doc[group]:
             extra = obj.pop("extras", {})
@@ -91,7 +158,7 @@ def prepare(doc, binary, root):
             raise ValueError("Review unexpected metadata")
 
     # Only base colour feeds the cel pass. Keep shared images shared, e.g.
-    # the two Gentian iris slots. Never renumber nodes, joints or accessors.
+    # the two Gentian iris slots. Never renumber nodes or joints.
     doc["extensionsUsed"] = [UNLIT]
     textures, images = {}, {}
     for material in doc["materials"]:
@@ -134,12 +201,18 @@ def prepare(doc, binary, root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for slug in ROOTS:
-        parser.add_argument(slug, type=Path)
+        parser.add_argument(slug, type=Path, nargs="?")
+    parser.add_argument("--glm", type=Path, help="Pack GLM separately or alongside the original trio")
     paths = vars(parser.parse_args())
+    roots = {slug: root for slug, root in ROOTS.items() if paths[slug]}
+    if len(roots) not in (0, len(ROOTS)) or not (roots or paths["glm"]):
+        parser.error("Supply the original three GLBs together, --glm FILE, or both")
+    if paths["glm"]:
+        roots["glm"] = GLM_ROOT
     DEST.mkdir(parents=True, exist_ok=True)
-    for slug, root in ROOTS.items():
+    for slug, root in roots.items():
         source = paths[slug].read_bytes()
         runtime = prepare(*unpack(source), root)
         compressed = gzip.compress(runtime, compresslevel=9, mtime=0)

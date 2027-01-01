@@ -2,7 +2,7 @@
 
 **Midolan Atelier** · 两套可以配合使用的角色制作 Skill，从数学原画到带骨骼与动作的 Blender 模型。
 
-**[打开 3D 预览画室 ↗](https://asakitan.github.io/midolan-atelier-skills/)**　[米多岚](https://asakitan.github.io/midolan-atelier-skills/#midolan) · [发电机](https://asakitan.github.io/midolan-atelier-skills/#gentian) · [日寄郁](https://asakitan.github.io/midolan-atelier-skills/#reen)
+**[打开 3D 预览画室 ↗](https://asakitan.github.io/midolan-atelier-skills/)**　[米多岚](https://asakitan.github.io/midolan-atelier-skills/#midolan) · [发电机](https://asakitan.github.io/midolan-atelier-skills/#gentian) · [日寄郁](https://asakitan.github.io/midolan-atelier-skills/#reen) · **[GLM v003](https://asakitan.github.io/midolan-atelier-skills/#glm)**
 
 [GLM v002b · 四视图与动作图解](gallery/README.md#glm-v002b)　·　[脸型返修](anime-character-drawing/references/glm.md)　·　[肩腕与比心](anime-character-drawing/references/glm-reach.md)　·　[尾巴、衣发与碰撞](lowpoly-character/references/glm.md)
 
@@ -55,7 +55,7 @@ python -B anime-character-drawing/examples/rulers.py --out output/rulers
 | 无鞋足形呆板、白袜下像五根管子 | [足弓、前掌、趾缘与短褶](anime-character-drawing/references/stocking.md) | [原件六视图、骨骼接地与独立薄层实验](lowpoly-character/references/soles.md) |
 | 转面或表情不合原画 | [色座、姿态分歧与有界修形](anime-character-drawing/references/limits.md) | [原图留出报告和保留的反例](lowpoly-character/references/benchmark.md) |
 
-实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库提供四人的模型例图、测量数据和示例程序；GLM 的原始参考、网格、完整动画和制作工程不随 Skill 发布。
+实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。四人的例图、测量数据和示例程序保留原标尺版本。GLM 的实测基准仍是 v002b；[在线预览](https://asakitan.github.io/midolan-atelier-skills/#glm)使用精修后的 v003，两个版本的拓扑计数不同。
 
 ### GLM v002b · 从“脸显宽”查到“飘带穿发”
 
@@ -220,11 +220,14 @@ node "$m/stage-pack.mjs" "$out.glb"
 
 ## 在线画室与本地预览
 
-在线画室收录前三位角色。拖动旋转，滚轮或双指缩放。选择全身、半身或面部，再切换动作与眼部表情。米多岚有 7 段全身动作和 2 个定格姿势；发电机、日寄郁保持站姿，展示眼动、眨眼和预览页添加的轻微点头、转头。
+**[打开 GLM v003 · 在线 3D 预览 ↗](https://asakitan.github.io/midolan-atelier-skills/#glm)**　拖动旋转，滚轮或双指缩放，双击还原。可切换全身、半身和面部镜头，暂停后拖动时间轴查看任意时刻。
 
-[GitHub Pages](https://asakitan.github.io/midolan-atelier-skills/) 从 `main` 的 [docs/](docs/) 发布，无需安装 Skill。使用支持 WebGL 2 和 gzip 流解压的浏览器。页面只按需加载选中角色的模型（约 5.7–7.9 MB）；**浏览器可取得预览用的网格、绑定、动作和内嵌颜色贴图**。网页版本保留平涂与描线需要的数据，不是 Blender 工程。
+- **GLM** 从眨眼比心开始。试试「半身 → 比心」看指尖接触，或「全身 → 后斜 → 行进急停」看转身后狐尾、发梢与裙摆的回落。八段动作还包括待机、眼神、摇尾、走路、跑步与转身。十种表情选项含「随动作」、左右单眨、视线和两种笑容；左右按角色自身区分。转身与行进急停默认停在末帧，开启循环后从新朝向接着转。衣发与饰物随动作播放已烘焙的解算结果。
+- **米多岚** 有七段全身动作和两个定格姿势；**发电机、日寄郁** 保持站姿，展示眼动、眨眼和预览页添加的轻微点头、转头。
 
-本地在仓库根目录执行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，打开 `http://127.0.0.1:8000/`。修改 [预览器源码](web/) 后，运行 `npm ci` 和 `node tools/build-web.mjs` 重建脚本及[许可与署名](docs/NOTICE.txt)。[资源打包脚本](tools/web-assets.py) 仅供持有这三份原版 GLB 的维护者使用，浏览或重建网页脚本无需原版模型。
+[GitHub Pages](https://asakitan.github.io/midolan-atelier-skills/) 从 `main` 的 [docs/](docs/) 发布，无需安装 Skill。使用支持 WebGL 2 和 gzip 流解压的浏览器。页面只加载当前角色的模型（压缩后前三位约 5.7–7.9 MB，GLM 约 15.1 MB）。**浏览器可取得预览用的网格、绑定、动作和内嵌颜色贴图**。GLM 保留三张 4K 色图、原描线几何和动作采样，省去平涂不需要的顶点法线。原始参考、Blender 工程、完整制作贴图与可重算的物理解算器不随网页发布。
+
+本地在仓库根目录执行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，打开 `http://127.0.0.1:8000/`。修改 [预览器源码](web/) 后，运行 `npm ci` 和 `node tools/build-web.mjs` 重建脚本及[许可与署名](docs/NOTICE.txt)。浏览或重建网页脚本无需原版模型。维护者如需单独更新 GLM，可用 [资源打包脚本](tools/web-assets.py) 执行 `python tools/web-assets.py --glm path/to/GLM_v003.glb`，其余三个角色的资源保持不变。
 
 ## 许可协议
 

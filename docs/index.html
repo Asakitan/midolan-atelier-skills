@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#faf9f7">
 <title>米多岚角色画室 · 3D 预览</title>
-<meta name="description" content="旋转米多岚、发电机、日寄郁的三维模型，切换镜头、动作、视线与表情。">
+<meta name="description" content="旋转、缩放米多岚、发电机、日寄郁和 GLM 的三维模型，切换镜头、动作、视线与表情。">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="atelier.css">
-<script defer src="viewer.js"></script>
+<link rel="stylesheet" href="atelier.css?v=glm3">
+<script defer src="viewer.js?v=glm3"></script>
 </head>
 <body data-person="midolan">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -51,7 +51,7 @@
      </g>
     </svg>
    </div>
-   <div id="heading"><div class="edition">NO. <span id="number">01</span> <i></i> 03</div>
+   <div id="heading"><div class="edition">NO. <span id="number">01</span> <i></i> <span id="total">04</span></div>
     <h2 id="personName">米多岚</h2><div id="roman">MIDOLAN</div>
    </div>
    <canvas id="scene" tabindex="0" aria-label="角色模型：拖动旋转，滚轮或双指缩放，方向键转动镜头"></canvas>
@@ -63,7 +63,7 @@
     <button id="spin" class="icon" aria-label="自动旋转" title="自动旋转" aria-pressed="false"><svg><use href="#i-orbit"/></svg></button>
    </div>
    <div id="stageAngles" class="angles float" role="group" aria-label="观察方向">
-    <button data-angle="0">正面</button><button data-angle="45">斜侧</button><button data-angle="90">侧面</button><button data-angle="180">背面</button>
+    <button data-angle="0">正面</button><button data-angle="45">斜侧</button><button data-angle="90">侧面</button><button data-angle="133">后斜</button><button data-angle="180">背面</button>
    </div>
    <div id="load" role="status" aria-live="polite"><span id="status">正在准备画室…</span><progress id="meter"></progress><button id="retry" hidden>重新加载</button></div>
   </div>
@@ -84,6 +84,7 @@
      <button data-id="midolan" aria-pressed="true"><img src="assets/midolan.png" alt="">米多岚</button>
      <button data-id="gentian" aria-pressed="false"><img src="assets/gentian.png" alt="">发电机</button>
      <button data-id="reen" aria-pressed="false"><img src="assets/reen.png" alt="">日寄郁</button>
+     <button data-id="glm" aria-pressed="false"><img src="assets/glm.png" alt="">GLM</button>
     </div>
    </section>
    <section id="framing"><h3>取景 <small>FRAMING</small></h3>
@@ -107,11 +108,11 @@
  <dl>
   <dt>旋转</dt><dd>按住拖动或单指滑动，双击还原。点击自动旋转键可环视。</dd>
   <dt>缩放</dt><dd>滚轮或双指捏合；按住 Shift 拖动或双指平移。</dd>
-  <dt>播放</dt><dd>切换动作时表情回到「随动作」。拖动时间轴逐帧查看。定格姿势没有播放进度。</dd>
+  <dt>播放</dt><dd>切换动作时表情回到「随动作」。拖动时间轴逐帧查看。定格姿势没有播放进度。GLM 的转身与行进急停默认停在末帧，开启循环后会从新朝向接着转。</dd>
   <dt>表情</dt><dd>左右以角色自身为准。选「随动作」恢复原来的眼神和眨眼。</dd>
   <dt>键盘</dt><dd>空格播放或暂停；方向键旋转，＋／－缩放，Home 还原，Esc 退出专注模式。</dd>
  </dl>
- <p>米多岚有全身动作与定格。发电机、日寄郁保持站姿，演示头部和眼部动作。</p>
+ <p>GLM 有 8 段全身和眼神动作。选「后斜」与「行进急停」，可观察转身后狐尾、裙摆和发梢的回落。衣发动态已烘焙。米多岚有全身动作与定格；发电机和日寄郁保持站姿，演示头部和眼部动作。</p>
 </dialog>
 <noscript>请启用 JavaScript 查看三维角色，或打开上方例图库。</noscript>
 </body>

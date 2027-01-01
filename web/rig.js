@@ -1,9 +1,23 @@
 import { PropertyBinding } from 'three';
 
-const takes = {
-  Idle: '待机', Wave: '挥手', Peace: '比耶', Step: '提步', Walk: '走路',
-  Run: '跑步', Turn: '转身', I00: '拢手 · 定格', I04: '侧首 · 定格',
+const fullBody = {
+  midolan: {
+    source: 'Idle', gaze: { 'look-l': 72 / 30, 'look-r': 20 / 30 },
+    takes: {
+      Idle: '待机', Wave: '挥手', Peace: '比耶', Step: '提步', Walk: '走路',
+      Run: '跑步', Turn: '转身', I00: '拢手 · 定格', I04: '侧首 · 定格',
+    },
+  },
+  glm: {
+    // Extremes of GLM's authored binocular sweep, not mirrored offsets.
+    source: 'Eyes', gaze: { 'look-l': 58 / 120, 'look-r': 146 / 120 },
+    takes: {
+      Idle: '待机', Heart: '比心', Eyes: '眼神', Tails: '摇尾',
+      Walk: '走路', Run: '跑步', Turn: '转身', Arrival: '行进急停',
+    },
+  },
 };
+const portraitProfile = { source: 'Scene', gaze: { 'look-l': 32 / 24, 'look-r': 52 / 24 } };
 
 // bench.py: the export starts at F1, not F0. Padding a short gesture
 // holds its endpoints; the blink itself still runs at the original speed.
@@ -44,7 +58,7 @@ function bindClips(scene, animations) {
   function play(name, seconds) {
     const curves = clips.get(name);
     for (const [path, { binding, rest }] of paths) {
-      // Only the two stills have the additional Lashes.I00 track.
+      // Missing channels (e.g. GLM's gaze outside Idle/Eyes) return to bind pose.
       binding.setValue(curves.get(path)?.evaluate(seconds) ?? rest, 0);
     }
   }
@@ -95,10 +109,33 @@ function portraitLids(morphs) {
   };
 }
 
+function glmFace(morphs) {
+  // Both face primitives have these three targets. Never overwrite Bend.L/R
+  // on the bishop sleeves or their animated ink when changing expressions.
+  const targets = [];
+  for (const { binding: { node } } of morphs) {
+    for (const [slot, key] of ['Blink.L', 'Blink.R', 'Smile'].entries()) {
+      const index = node.morphTargetDictionary[key];
+      if (index !== undefined) targets.push({ node, index, slot });
+    }
+  }
+  const levels = {
+    open: [0, 0, 0], soft: [.52, .52, 0], closed: [1, 1, 0],
+    'wink-l': [1, 0, .84], 'wink-r': [0, 1, .84],
+    smile: [0, 0, 1], happy: [1, 1, 1],
+    glance: [0, 0], // Expose both irises but keep the motion's mouth shape.
+  };
+  return expression => {
+    const weights = levels[expression];
+    for (const { node, index, slot } of targets) {
+      if (slot < weights.length) node.morphTargetInfluences[index] = weights[slot];
+    }
+  };
+}
+
 export function makeRig({ scene, animations }, id) {
-  const midolan = id === 'midolan';
+  const { source, gaze, takes } = fullBody[id] ?? portraitProfile;
   const { clips, paths, play, dispose } = bindClips(scene, animations);
-  const source = midolan ? 'Idle' : 'Scene';
   const original = clips.get(source);
   const bones = new Map();
   scene.traverse(obj => {
@@ -110,26 +147,26 @@ export function makeRig({ scene, animations }, id) {
       morphs.push({ binding, curve: original.get(path) });
     }
   }
-  const lids = midolan ? midolanLids(original, bones, morphs) : portraitLids(morphs);
+  const lids = id === 'midolan' ? midolanLids(original, bones, morphs)
+    : id === 'glm' ? glmFace(morphs) : portraitLids(morphs);
   // Sample both local eye rotations independently, preserving their bind
   // axes. Left / right are the character's, not the observer's.
   const eyes = ['L', 'R'].map(side => {
     const bone = bones.get('Eye.' + side);
     return { bone, curve: original.get(bone.name + '.quaternion') };
   });
-  const gaze = midolan ? { 'look-l': 72 / 30, 'look-r': 20 / 30 }
-    : { 'look-l': 32 / 24, 'look-r': 52 / 24 };
   function aim(time) {
     for (const { bone, curve } of eyes) bone.quaternion.fromArray(curve.evaluate(Math.fround(time)));
   }
 
-  const actions = midolan
+  const actions = takes
     ? Object.entries(takes).map(([id, label]) => ({
       id, label, duration: animations.find(clip => clip.name === id).duration,
     }))
     : portraits.map(([id, label, start, end, duration = (end - start) / 24]) =>
       ({ id, label, duration }));
-  const expressions = Object.entries(looks).map(([id, label]) => ({ id, label }));
+  const options = id === 'glm' ? { ...looks, smile: '微笑', happy: '眯眼笑' } : looks;
+  const expressions = Object.entries(options).map(([id, label]) => ({ id, label }));
 
   function portrait(action, t) {
     const [, , start, end] = portraits.find(([id]) => id === action.id);
@@ -150,10 +187,11 @@ export function makeRig({ scene, animations }, id) {
   function sample(actionId, seconds, expressionId = 'auto') {
     const action = actions.find(a => a.id === actionId);
     const t = Math.max(0, Math.min(seconds, action.duration));
-    if (midolan) play(action.id, Math.fround(t));
+    if (takes) play(action.id, Math.fround(t));
     else portrait(action, t);
     if (Object.hasOwn(gaze, expressionId)) {
       if (action.id === 'I00') lids('open');
+      if (id === 'glm') lids('glance');
       aim(gaze[expressionId]);
     } else if (expressionId !== 'auto') {
       lids(expressionId);

@@ -1,6 +1,6 @@
 import { Euler, MathUtils, Vector3 } from 'three';
 
-// Bind-pose metres, +X right, +Y up, +Z near. Include hair tips and ink,
+// Metres, +X right, +Y up, +Z near. Include hair tips and ink,
 // not just the cap-to-sole ruler. Radius is max hypot(x,z-pivotZ) over
 // the actual vertices, so a narrow viewport still fits during a full turn.
 const subjects = {
@@ -10,19 +10,23 @@ const subjects = {
     eyeY: 0, chin: .071692, headY: -.063120, headZ: 0 },
   reen: { bottom: -1.31583, top: .28369, pivotZ: -.035, radius: .346,
     eyeY: 0, chin: .072919, headY: -.065933, headZ: 0 },
+  // Full motion envelope about Root (not the bind pose): the raised ear
+  // reaches 1.679 m in Heart, the fox tail sweeps a 0.658 m radius in Turn.
+  glm: { bottom: 0, top: 1.684, pivotZ: 0, radius: .66,
+    eyeY: 1.431677, headY: 1.374, headZ: .012 },
 };
 
 export function makeOrbit(canvas, camera, onChange) {
   let subject = subjects.midolan, mode = 'full';
   let yaw = 0, pitch = 0, zoom = 1;
   let width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
-  const target = new Vector3(), pan = new Vector3(), follow = new Vector3();
+  const target = new Vector3(), pan = new Vector3(), follow = new Vector3(), travel = new Vector3();
   const rotation = new Euler(0, 0, 0, 'ZXY');
   const pointers = new Map();
 
   function position() {
     camera.position.set(0, 0, 5).applyQuaternion(camera.quaternion).add(target).add(pan);
-    if (mode !== 'full') camera.position.add(follow);
+    camera.position.add(mode === 'full' ? travel : follow);
     camera.updateMatrixWorld();
   }
 
@@ -30,9 +34,17 @@ export function makeOrbit(canvas, camera, onChange) {
     const { bottom, top, pivotZ, radius, eyeY, chin } = subject;
     const body = top - bottom, aspect = width / height;
     let span;
-    if (mode === 'face') {
+    if (subject === subjects.glm && mode !== 'full') {
+      // The moving ears fit a 22 cm ball swept over a horizontal 6 cm
+      // disc. Its vertical span gains 12|sin(pitch)| cm; no dependence
+      // on pose or yaw, so turning and walking never pump the framing.
+      const face = mode === 'face';
+      const tilt = Math.abs(Math.sin(MathUtils.degToRad(pitch)));
+      span = face ? Math.max(.44 + .12 * tilt, .49 / aspect) : Math.max(.91, .79 / aspect);
+      target.set(0, eyeY + (face ? .059 : -.172 - .32 * (span - .91)), 0);
+    } else if (mode === 'face') {
       // Match the registered face view on square canvases; keep the eye
-      // datum at the same screen height across all three characters.
+      // datum at the same screen height across portraits.
       span = chin * Math.max(4.15, 3.9 / aspect);
       target.set(0, eyeY + span * (.65 / 4.15), .10 * chin);
     } else if (mode === 'bust') {
@@ -135,6 +147,7 @@ export function makeOrbit(canvas, camera, onChange) {
     select(id) {
       subject = subjects[id];
       follow.set(0, 0, 0);
+      travel.set(0, 0, 0);
       reset();
     },
     frame, angle, reset,
@@ -145,11 +158,12 @@ export function makeOrbit(canvas, camera, onChange) {
       height = h;
       update();
     },
-    // Supply the Head *bone* world position after mixer.update, not the
-    // similarly named mesh. Render-loop tracking must not request a frame.
-    focusOn(worldVec3) {
-      follow.set(worldVec3.x, worldVec3.y - subject.headY, worldVec3.z - subject.headZ);
-      if (mode !== 'full') position();
+    // Sample the bones after posing. Follow only absolute Root translation
+    // for travelling full shots, never its rotation or the bob of the head.
+    focusOn(head, root) {
+      follow.set(head.x, head.y - subject.headY, head.z - subject.headZ);
+      if (root) travel.copy(root);
+      if (root || mode !== 'full') position();
     },
     get state() { return { yaw, pitch, zoom, frame: mode }; },
     dispose() {

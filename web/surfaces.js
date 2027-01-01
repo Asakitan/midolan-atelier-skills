@@ -94,8 +94,12 @@ export function prepareSurfaces(gltf, id, renderer) {
     }
   }
   try {
-    // Gentian and Reen already have unlit Stroke.* geometry and native face morphs.
-    if (id === 'midolan') {
+    // GLM comes with its own unlit Pen.* shells and a few inward culled
+    // surfaces. Keep their sidedness and use the offline player's filtering.
+    if (id === 'glm') {
+      const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      for (const { map } of materials) if (map) map.anisotropy = anisotropy;
+    } else if (id === 'midolan') {
       const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       for (const mesh of meshes) {
         const { map, side } = mesh.material;

@@ -7,12 +7,16 @@ import { prepareSurfaces } from './surfaces.js';
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), timeline = $('timeline');
 const cast = [...$('people').children];
-const roman = { midolan: 'MIDOLAN', gentian: 'GEN', reen: 'YUJI' };
+const roman = { midolan: 'MIDOLAN', gentian: 'GEN', reen: 'YUJI', glm: 'NOCTURNE' };
+$('total').textContent = String(cast.length).padStart(2, '0');
 const camera = new OrthographicCamera();
-const headPosition = new Vector3();
+const headPosition = new Vector3(), rootPosition = new Vector3();
 let renderer, orbit, request, model, action, expression;
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let spinning = false, loop = true, speed = 1, elapsed = 0, last = 0;
+let spinning = false, speed = 1, elapsed = 0, last = 0;
+// A finite half-turn ends facing the other way. Remember its loop setting
+// separately so inspecting the landing doesn't change the walk cycle.
+const repeat = { cycle: true, turn: false };
 let dirty = false, poseChanged = false;
 
 function press(button, yes) {
@@ -33,6 +37,12 @@ function eyeIcon(id) {
     soft: '<path d="M1 8Q6 6 11 7"/><path fill="currentColor" d="M4 8q2 5 4-.5"/>',
     closed: '<path d="M1 8Q6 12 11 8l1-1"/>',
   };
+  if (id === 'happy' || id === 'smile') {
+    const eyes = id === 'happy' ? '<path d="M2 9Q7 1 12 9M20 9Q25 1 30 9"/>'
+      : '<g transform="scale(.9)">' + paths.open + '<g transform="translate(22)">' + paths.open + '</g></g>';
+    return '<svg aria-hidden="true" viewBox="0 0 32 20">' + eyes
+      + '<path d="M11 13Q16 14 21 13Q16 23 11 13Z"/></svg>';
+  }
   const eye = side => {
     if (id === 'wink-' + side) return paths.closed;
     if (id.startsWith('look')) return paths.open.replace('cx="6"', id === 'look-l' ? 'cx="8"' : 'cx="4"');
@@ -61,6 +71,7 @@ function setLook(id) {
   poseChanged = true;
 }
 function updatePlay() {
+  press($('loop'), repeat[action?.repeatMode ?? 'cycle']);
   for (const control of [timeline, $('play'), $('speed'), $('loop')]) control.disabled = !action?.duration;
   if (playing && action?.duration) icon($('play'), 'pause', '暂停');
   else icon($('play'), 'play', '播放');
@@ -74,7 +85,9 @@ function seek(time) {
 }
 function activate(clip, play = true) {
   const still = ['I00', 'I04'].includes(clip.id);
-  action = { ...clip, duration: still ? 0 : clip.duration };
+  const halfTurn = model.root && (clip.id === 'Turn' || clip.id === 'Arrival');
+  if (model.root) model.scene.rotation.y = 0;
+  action = { ...clip, duration: still ? 0 : clip.duration, repeatMode: halfTurn ? 'turn' : 'cycle' };
   canvas.dataset.action = action.id;
   select('actions', 'id', action.id);
   $('current').textContent = action.label.split(' ·')[0];
@@ -104,16 +117,25 @@ function draw(now) {
   if (!model || document.hidden) return;
   if (playing && action.duration && dt > 0) {
     const next = elapsed + dt * speed;
-    if (next >= action.duration && !loop) {
+    if (next < action.duration) seek(next);
+    else if (!repeat[action.repeatMode]) {
       playing = false;
       updatePlay();
       seek(action.duration);
-    } else seek(next % action.duration);
+    } else {
+      // GLM's two authored 180° takes are not periodic in world space.
+      // Carry their heading across the boundary. Root translation is
+      // already tracked by the camera; never invert the pose or the view.
+      if (action.repeatMode === 'turn') {
+        model.scene.rotation.y = model.scene.rotation.y === 0 ? Math.PI : 0;
+      }
+      seek(next % action.duration);
+    }
   }
   if (spinning) orbit.angle(orbit.state.yaw + 24 * dt, orbit.state.pitch);
   if (poseChanged) model.rig.sample(action.id, elapsed, expression);
   if (!dirty && !poseChanged) return;
-  orbit.focusOn(model.head.getWorldPosition(headPosition));
+  orbit.focusOn(model.head.getWorldPosition(headPosition), model.root?.getWorldPosition(rootPosition));
   model.surfaces.setPixel((camera.top - camera.bottom) / canvas.height);
   renderer.render(model.scene, camera);
   dirty = poseChanged = false;
@@ -176,7 +198,7 @@ async function choose(person) {
   history.replaceState(null, '', '#' + id);
   select('people', 'id', id);
   $('personName').textContent = person.textContent;
-  $('number').textContent = '0' + (cast.indexOf(person) + 1);
+  $('number').textContent = String(cast.indexOf(person) + 1).padStart(2, '0');
   $('roman').textContent = roman[id];
   $('load').hidden = $('meter').hidden = false;
   $('meter').removeAttribute('value');
@@ -184,7 +206,8 @@ async function choose(person) {
   $('status').textContent = '正在载入' + person.textContent + '…';
   $('actions').replaceChildren();
   $('expressions').replaceChildren();
-  $('scope').textContent = id === 'midolan' ? '全身 · 7 动作 / 2 定格' : '头部与眼睛 · 身体静止';
+  $('scope').textContent = id === 'midolan' ? '全身 · 7 动作 / 2 定格'
+    : id === 'glm' ? '全身与眼神 · 8 动作' : '头部与眼睛 · 身体静止';
   $('current').textContent = '—';
   $('time').value = '—';
   timeline.value = 0;
@@ -197,12 +220,21 @@ async function choose(person) {
     surfaces = prepareSurfaces(gltf, signal.aborted ? null : id, renderer);
     if (signal.aborted) return surfaces.dispose();
     const rig = makeRig(gltf, id);
-    let head;
-    gltf.scene.traverse(obj => { if (obj.isBone && obj.userData.name === 'Head') head = obj; });
-    model = { scene: gltf.scene, head, rig, surfaces };
+    let head, root;
+    gltf.scene.traverse(obj => {
+      if (!obj.isBone) return;
+      if (obj.userData.name === 'Head') head = obj;
+      if (id === 'glm' && obj.userData.name === 'Root') root = obj;
+    });
+    model = { scene: gltf.scene, head, root, rig, surfaces };
     choices('actions', rig.actions, a => activate(a));
     choices('expressions', rig.expressions, e => setLook(e.id));
-    activate(rig.actions[0], playing);
+    // Open on GLM's signature gesture. An explicit action selection still
+    // starts at the beginning so the complete hand motion can be inspected.
+    if (id === 'glm') {
+      activate(rig.actions.find(a => a.id === 'Heart'), playing);
+      seek(1.65);
+    } else activate(rig.actions[0], playing);
     draw(performance.now());
     canvas.dataset.model = id;
     $('load').hidden = true;
@@ -250,7 +282,10 @@ function bind() {
     speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
     $('speed').textContent = speed + '×';
   };
-  $('loop').onclick = () => press($('loop'), loop = !loop);
+  $('loop').onclick = () => {
+    const key = action.repeatMode;
+    press($('loop'), repeat[key] = !repeat[key]);
+  };
   window.addEventListener('keydown', event => {
     if ($('tips').open || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target === timeline && event.key !== 'Escape') return;
