@@ -2,11 +2,15 @@
 
 **Midolan Atelier** · 两套可以配合使用的角色制作 Skill，从数学原画到带骨骼与动作的 Blender 模型。
 
-[![米多岚 v016b：全身、眉眼与手势](gallery/midolan_v016b_cover.png)](gallery/midolan_v016b_cover.png)
+[MITNC-1.1 · No Capture](LICENSE) · [浏览全部 57 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
 
-[MITNC-1.1 · No Capture](LICENSE) · [浏览全部 33 张例图](gallery/README.md) · [绘画 Skill](anime-character-drawing/SKILL.md) · [建模 Skill](lowpoly-character/SKILL.md) · [衣发与步态公式](lowpoly-character/references/kinetics.md)
+| [米多岚](gallery/README.md#米多岚-v016b) | [发电机](gallery/README.md#发电机) | [日寄郁](gallery/README.md#日寄郁) |
+| :---: | :---: | :---: |
+| ![米多岚 v016b 的正脸近景：银发、黑角与十字瞳](gallery/midolan_v016b_face.png) | ![发电机的正脸近景：蓝色虹膜与菱形发饰](gallery/gentian_face.png) | ![日寄郁的正脸近景：黑白挑染、花心瞳与贴布](gallery/reen_face.png) |
 
-**v016b · 从同一张画稿到两个立绘姿势。** 闭眼时内外眼角一起落下，眉毛只画在额头。刘海挡住的地方不透眉，发缝里保留原来的笔画。对照[眼睑分解](gallery/midolan_v016b_paper_eyelids.png)、[模型近景](gallery/midolan_v016b_eyes.png)与[正背发层](gallery/midolan_v016b_layers.png)，或查看[计算和复查方法](lowpoly-character/references/ink.md)。
+[![三位角色的全身正面实渲，从左到右为米多岚、发电机、日寄郁](gallery/characters_front.png)](gallery/characters_front.png)
+
+上排是正脸近景，下排是全身正面，均由三维模型直接渲染。点击角色名，查看多角度立姿与表情。
 
 ## 换角色，从哪一步开始
 
@@ -36,7 +40,7 @@ python -B anime-character-drawing/examples/rulers.py --out output/rulers
 | 无鞋足形呆板、白袜下像五根管子 | [足弓、前掌、趾缘与短褶](anime-character-drawing/references/stocking.md) | [原件六视图、骨骼接地与独立薄层实验](lowpoly-character/references/soles.md) |
 | 转面或表情不合原画 | [色座、姿态分歧与有界修形](anime-character-drawing/references/limits.md) | [原图留出报告和保留的反例](lowpoly-character/references/benchmark.md) |
 
-实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库只保留获准的分析数字、程序示范与原有例图，不含私有输入和生成工程。
+实物投影、软件数值检查和独立原画匹配分别记录。G、R 的眼部几何和同镜位实渲检查通过，部分未参与拟合的眼角、色弦和颌线仍有失配。M 的白袜是连续不透明衣面；半透明层为单独计算样片，未替换原件。仓库公开三位角色的模型渲染例图、测量数据和示例程序，不含私有原画、贴图源文件或生成工程。
 
 ### 实测示范：Kite 短发飞行员
 
@@ -63,6 +67,10 @@ $obs = "$d/examples/atelier_measurements.json"
 [此前的合成眼部与头肩对照](lowpoly-character/references/kite.md)继续可跑，用于核对单位、视线、校正键与导出，不是独立美术验收。新工具 `charfit`、`charbuild` 在右手系工作，图右 +X、向上 +Y、朝前 +Z；原画像素向下的 Y 只转换一次。换角色时重做观测表与适配器，不把 `charfit.plan/1` 当作自动整模服务。
 
 ## 两套 Skill 怎么配合（米多岚全身例）
+
+[![米多岚 v016b：全身、眉眼与手势](gallery/midolan_v016b_cover.png)](gallery/midolan_v016b_cover.png)
+
+**v016b · 从同一张画稿到两个立绘姿势。** 闭眼时内外眼角一起落下，眉毛只画在额头。刘海挡住的地方不透眉，发缝里保留原来的笔画。对照[眼睑分解](gallery/midolan_v016b_paper_eyelids.png)、[模型近景](gallery/midolan_v016b_eyes.png)与[正背发层](gallery/midolan_v016b_layers.png)，或查看[计算和复查方法](lowpoly-character/references/ink.md)。
 
 | 入口 | 输入 | 输出 |
 | --- | --- | --- |
